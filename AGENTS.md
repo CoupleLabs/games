@@ -23,3 +23,12 @@
 - Check UI changes in the browser at relevant desktop/mobile sizes. Prose-only changes need document checks, not a full game test run.
 - Finish when the requested behavior is implemented, relevant checks pass, and affected current documentation is updated. Report what changed, evidence, and any remaining limitation; do not repeat successful checks without a new reason.
 - Local work does not itself authorize a push or deployment. Pushing `main` triggers Pages deployment; use the authorization established by the current task.
+
+## Documentation and code discrepancies
+
+- When repository documentation conflicts with the existing code, follow the conventions in the code. Explicit changes requested by the user take precedence.
+- In the final response, report every documentation/code discrepancy found during the task individually, including the documentation location, corresponding code location, specific difference, and how it was handled. Report only verified differences; do not claim unchecked areas are consistent.
+
+## External account operations
+
+- Before external account operations, read and follow `/Users/guojian/Workspace/naijoug/AGENTS.md`. Preserve and follow this reference in worktrees and temporary checkouts created from this project.
