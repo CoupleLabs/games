@@ -1,163 +1,91 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Terminal Games - snake</title>
-  <link rel="stylesheet" href="../../src/style.css">
-  <link rel="stylesheet" href="./styles.css">
-
-  <style>
-    /* Global Terminal Overrides for v1 */
-    body { margin: 0; }
-    
-    /* Strip out old backgrounds and colors */
-    .page, .layout, main, .board-wrap, .panel, .glass, .glass-sub { 
-      background: transparent !important; 
-      color: var(--text-primary) !important;
-      box-shadow: none !important;
-      border-radius: 0 !important;
-    }
-
-    .board, #board, canvas {
-      border: 1px solid var(--border-primary) !important;
-      background: var(--bg-elevated) !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-    }
-
-    button, .btn, .primary-btn {
-      background: transparent !important;
-      border: 1px solid var(--border-primary) !important;
-      color: var(--accent-green) !important;
-      font-family: var(--font-mono-ui) !important;
-      cursor: pointer !important;
-      border-radius: 0 !important;
-      text-transform: lowercase;
-    }
-    
-    button:before { content: "["; color: var(--text-secondary); }
-    button:after { content: "]"; color: var(--text-secondary); }
-
-    button:hover { border-color: var(--accent-green) !important; }
-    
-    /* Typography Overrides */
-    h1, h2, h3, h4, h5, h6 {
-      font-family: var(--font-mono-ui) !important;
-      color: var(--text-emphasis) !important;
-      text-transform: lowercase;
-    }
-
-    /* Strip rounded corners everywhere */
-    * { border-radius: 0 !important; }
-    
-    /* Make game-area take full width and height */
-    .game-area-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 100%;
-    }
-  </style>
-  <script defer src="../../src/library.js" data-game="snake"></script>
-</head>
-<body>
-  <div class="sidebar">
-    <div class="logo">
-      <span class="logo-prompt">&gt;</span>
-      <span class="logo-text">terminal_games</span>
-    </div>
-    <nav class="nav">
-      <a href="../2048/index.html" class="nav-item ">$ 2048</a>
-      <a href="../breakout/index.html" class="nav-item ">$ breakout</a>
-      <a href="../chess/index.html" class="nav-item ">$ chess</a>
-      <a href="../codebreaker/index.html" class="nav-item ">$ codebreaker</a>
-      <a href="../connect4/index.html" class="nav-item ">$ connect4</a>
-      <a href="../hangman/index.html" class="nav-item ">$ hangman</a>
-      <a href="../hackerword/index.html" class="nav-item ">$ hackerword</a>
-      <a href="../invaders/index.html" class="nav-item ">$ invaders</a>
-      <a href="../lightsout/index.html" class="nav-item ">$ lightsout</a>
-      <a href="../memory/index.html" class="nav-item ">$ memory</a>
-      <a href="../minesweeper/index.html" class="nav-item ">$ minesweeper</a>
-      <a href="../pong/index.html" class="nav-item ">$ pong</a>
-      <a href="../simon/index.html" class="nav-item ">$ simon</a>
-      <a href="../slider/index.html" class="nav-item">$ slider</a>
-      <a href="../snake/index.html" class="nav-item active">$ snake</a>
-      <a href="../sokoban/index.html" class="nav-item ">$ sokoban</a>
-      <a href="../tictactoe/index.html" class="nav-item ">$ tictactoe</a>
-      <a href="../xiangqi/index.html" class="nav-item ">$ xiangqi</a>
-    <a href="../maze/index.html" class="nav-item">$ maze</a>
-    <a href="../patterns/index.html" class="nav-item">$ patterns</a>
-    <a href="../sudoku/index.html" class="nav-item">$ sudoku</a>
-    <a href="../tangram/index.html" class="nav-item">$ tangram</a>
-    <a href="../traffic/index.html" class="nav-item">$ traffic</a>
-    <a href="../symmetry/index.html" class="nav-item">$ symmetry</a>
-    <a href="../make-ten/index.html" class="nav-item">$ make-ten</a>
-    <a href="../pipes/index.html" class="nav-item">$ pipes</a>
-    <a href="../robot/index.html" class="nav-item">$ robot</a>
-    <a href="../nonogram/index.html" class="nav-item">$ nonogram</a>
-    </nav>
-  </div>
-  <div class="main-content">
-    <div class="header">
-      <div class="title-container">
-        <span class="title-prompt">&gt;</span>
-        <span class="title-text">game_snake</span>
-      </div>
-      <div class="subtitle">// initialized</div>
-    </div>
-    <div class="game-area">
-      <div class="game-area-wrapper">
-        
-    <main class="page">
-      <section class="panel">
-        <div class="heading">
-          <h1>Snake</h1>
-          <p>Use arrow keys or WASD. Eat food and avoid walls or yourself.</p>
-        </div>
-
-        <div class="scores">
-          <div class="score-card">
-            <span class="label">Score</span>
-            <strong id="score">0</strong>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>贪吃蛇 · Terminal Games</title>
+    <link rel="stylesheet" href="../../src/style.css">
+    <link rel="stylesheet" href="../../src/play.css">
+    <link rel="stylesheet" href="./styles.css">
+    <script defer src="../../src/library.js" data-game="snake"></script>
+    <script defer src="./game-core.js"></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="logo"><span class="logo-prompt">&gt;_</span> terminal_games</div>
+      <nav class="nav">
+        <a href="../2048/index.html" class="nav-item">$ 2048</a>
+        <a href="../breakout/index.html" class="nav-item">$ breakout</a>
+        <a href="../chess/index.html" class="nav-item">$ chess</a>
+        <a href="../codebreaker/index.html" class="nav-item">$ codebreaker</a>
+        <a href="../connect4/index.html" class="nav-item">$ connect4</a>
+        <a href="../hackerword/index.html" class="nav-item">$ hackerword</a>
+        <a href="../hangman/index.html" class="nav-item">$ hangman</a>
+        <a href="../invaders/index.html" class="nav-item">$ invaders</a>
+        <a href="../lightsout/index.html" class="nav-item">$ lightsout</a>
+        <a href="../make-ten/index.html" class="nav-item">$ make-ten</a>
+        <a href="../maze/index.html" class="nav-item">$ maze</a>
+        <a href="../memory/index.html" class="nav-item">$ memory</a>
+        <a href="../minesweeper/index.html" class="nav-item">$ minesweeper</a>
+        <a href="../nonogram/index.html" class="nav-item">$ nonogram</a>
+        <a href="../patterns/index.html" class="nav-item">$ patterns</a>
+        <a href="../pipes/index.html" class="nav-item">$ pipes</a>
+        <a href="../pong/index.html" class="nav-item">$ pong</a>
+        <a href="../robot/index.html" class="nav-item">$ robot</a>
+        <a href="../simon/index.html" class="nav-item">$ simon</a>
+        <a href="../reversi/index.html" class="nav-item">$ reversi</a>
+        <a href="../slider/index.html" class="nav-item">$ slider</a>
+        <a href="../snake/index.html" class="nav-item active">$ snake</a>
+        <a href="../sokoban/index.html" class="nav-item">$ sokoban</a>
+        <a href="../sudoku/index.html" class="nav-item">$ sudoku</a>
+        <a href="../symmetry/index.html" class="nav-item">$ symmetry</a>
+        <a href="../tangram/index.html" class="nav-item">$ tangram</a>
+        <a href="../tictactoe/index.html" class="nav-item">$ tictactoe</a>
+        <a href="../traffic/index.html" class="nav-item">$ traffic</a>
+        <a href="../xiangqi/index.html" class="nav-item">$ xiangqi</a>
+      </nav>
+    </aside>
+    <main>
+      <header>
+        <a href="../../index.html">← 游戏大厅</a>
+        <span>$ run snake</span>
+      </header>
+      <section class="play">
+        <div class="guide">
+          <h1>贪吃蛇</h1>
+          <p>用方向键、WASD 或下方按钮转向。吃到食物加一分，避开墙和身体。空格暂停，切换速度会重新开局。</p>
+          <div class="choices" role="group" aria-label="游戏速度">
+            <button data-speed="slow" aria-pressed="false">慢速</button>
+            <button data-speed="normal" aria-pressed="true">标准</button>
+            <button data-speed="fast" aria-pressed="false">快速</button>
           </div>
-          <div class="score-card">
-            <span class="label">State</span>
-            <strong id="status">Running</strong>
+          <dl>
+            <div><dt>得分</dt><dd id="score">0</dd></div>
+            <div><dt>本档最佳</dt><dd id="best">0</dd></div>
+            <div><dt>状态</dt><dd id="status" role="status">准备</dd></div>
+          </dl>
+          <div class="choices">
+            <button id="pause" class="primary">开始</button>
+            <button id="restart">重新开局</button>
           </div>
         </div>
-
-        <div class="actions">
-          <button id="pause" class="primary-btn" type="button">Pause</button>
-          <button id="restart" class="primary-btn" type="button">Restart</button>
-        </div>
-
-        <section class="mobile-controls" aria-label="Snake touch controls">
-          <button class="control-btn" data-dir="up" type="button">Up</button>
-          <div class="control-row">
-            <button class="control-btn" data-dir="left" type="button">Left</button>
-            <button class="control-btn" data-dir="down" type="button">Down</button>
-            <button class="control-btn" data-dir="right" type="button">Right</button>
+        <div class="puzzle">
+          <div class="board-wrap">
+            <div id="board" role="img" aria-label="贪吃蛇棋盘"></div>
+            <div id="overlay" hidden>
+              <h2 id="overlay-title">本局结束</h2>
+              <button id="overlay-action" class="primary">再玩一次</button>
+            </div>
           </div>
-        </section>
-      </section>
-
-      <section class="board-wrap">
-        <div id="overlay" class="overlay hidden">
-          <h2 id="overlay-title">Game Over</h2>
-          <button id="overlay-action" class="primary-btn" type="button">Play Again</button>
+          <div class="directions" role="group" aria-label="方向控制">
+            <button data-dir="left" aria-label="左">←</button>
+            <button data-dir="up" aria-label="上">↑</button>
+            <button data-dir="down" aria-label="下">↓</button>
+            <button data-dir="right" aria-label="右">→</button>
+          </div>
         </div>
-        <div id="board" class="board" aria-label="Snake game board"></div>
       </section>
     </main>
-
-    
-    
-  
-<script src="./game-core.js"></script>
-<script src="./app.js"></script>
-      </div>
-    </div>
-  </div>
-</body>
+  </body>
 </html>

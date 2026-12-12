@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>黑白棋 · Terminal Games</title>
+    <link rel="stylesheet" href="../../src/style.css">
+    <link rel="stylesheet" href="../../src/play.css">
+    <link rel="stylesheet" href="./styles.css">
+    <script defer src="../../src/library.js" data-game="reversi"></script>
+    <script defer src="./game-core.js"></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="logo"><span class="logo-prompt">&gt;_</span> terminal_games</div>
+      <nav class="nav">
+        <a href="../2048/index.html" class="nav-item">$ 2048</a>
+        <a href="../breakout/index.html" class="nav-item">$ breakout</a>
+        <a href="../chess/index.html" class="nav-item">$ chess</a>
+        <a href="../codebreaker/index.html" class="nav-item">$ codebreaker</a>
+        <a href="../connect4/index.html" class="nav-item">$ connect4</a>
+        <a href="../hackerword/index.html" class="nav-item">$ hackerword</a>
+        <a href="../hangman/index.html" class="nav-item">$ hangman</a>
+        <a href="../invaders/index.html" class="nav-item">$ invaders</a>
+        <a href="../lightsout/index.html" class="nav-item">$ lightsout</a>
+        <a href="../make-ten/index.html" class="nav-item">$ make-ten</a>
+        <a href="../maze/index.html" class="nav-item">$ maze</a>
+        <a href="../memory/index.html" class="nav-item">$ memory</a>
+        <a href="../minesweeper/index.html" class="nav-item">$ minesweeper</a>
+        <a href="../nonogram/index.html" class="nav-item">$ nonogram</a>
+        <a href="../patterns/index.html" class="nav-item">$ patterns</a>
+        <a href="../pipes/index.html" class="nav-item">$ pipes</a>
+        <a href="../pong/index.html" class="nav-item">$ pong</a>
+        <a href="../robot/index.html" class="nav-item">$ robot</a>
+        <a href="../simon/index.html" class="nav-item">$ simon</a>
+        <a href="../reversi/index.html" class="nav-item active">$ reversi</a>
+        <a href="../slider/index.html" class="nav-item">$ slider</a>
+        <a href="../snake/index.html" class="nav-item">$ snake</a>
+        <a href="../sokoban/index.html" class="nav-item">$ sokoban</a>
+        <a href="../sudoku/index.html" class="nav-item">$ sudoku</a>
+        <a href="../symmetry/index.html" class="nav-item">$ symmetry</a>
+        <a href="../tangram/index.html" class="nav-item">$ tangram</a>
+        <a href="../tictactoe/index.html" class="nav-item">$ tictactoe</a>
+        <a href="../traffic/index.html" class="nav-item">$ traffic</a>
+        <a href="../xiangqi/index.html" class="nav-item">$ xiangqi</a>
+      </nav>
+    </aside>
+    <main>
+      <header>
+        <a href="../../index.html">← 游戏大厅</a>
+        <span>$ run reversi</span>
+      </header>
+      <section class="play">
+        <div class="guide">
+          <h1>黑白棋</h1>
+          <p>黑方先行。落子时横、竖或斜向夹住对方的连续棋子，就能把它们翻成己方颜色。无处落子则自动跳过，双方都无法落子时棋多者胜。</p>
+          <div class="choices" role="group" aria-label="对局模式">
+            <button data-mode="ai" aria-pressed="true">人机对战</button>
+            <button data-mode="duo" aria-pressed="false">同机双人</button>
+          </div>
+          <dl>
+            <div><dt>黑方</dt><dd id="black">2</dd></div>
+            <div><dt id="white-label">白方 · 电脑</dt><dd id="white">2</dd></div>
+          </dl>
+          <label><input id="hints" type="checkbox" checked> 标出可落子位置</label>
+        </div>
+        <div class="puzzle">
+          <div id="board" role="group" aria-label="黑白棋棋盘"></div>
+          <p role="status" id="status"></p>
+          <div class="choices">
+            <button id="undo">悔棋</button>
+            <button id="restart" class="primary">重新开局</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -11,6 +11,7 @@
 | `src/style.css` | 门户和当前游戏共用的终端风格样式 |
 | `src/portal.js`、`src/portal.css`、`src/arcade.svg` | 首页静态卡片的搜索、筛选、随机启动、设置及样式 |
 | `src/library.js` | 管理大厅偏好，现行游戏页面通过脚本的 `data-game` 标识记录访问 |
+| `src/play.css` | 黑白棋、扫雷和贪吃蛇的页面布局与共用控件样式 |
 | `src/sidebar.js` | 尚未接入页面的侧栏模块；当前游戏使用 HTML 内联导航 |
 | `v1/` | 历史页面和游戏快照，继续随站点发布，不与当前版本自动同步 |
 | `scripts/build-site.js` | 将当前静态资源打包到 `_site/` |
@@ -22,7 +23,7 @@
 
 ## 游戏模块
 
-当前有 28 个游戏：`2048`、`breakout`、`chess`、`codebreaker`、`connect4`、`hackerword`、`hangman`、`invaders`、`lightsout`、`make-ten`、`maze`、`memory`、`minesweeper`、`nonogram`、`patterns`、`pipes`、`pong`、`robot`、`simon`、`slider`、`snake`、`sokoban`、`sudoku`、`symmetry`、`tangram`、`tictactoe`、`traffic`、`xiangqi`。
+当前有 29 个游戏：`2048`、`breakout`、`chess`、`codebreaker`、`connect4`、`hackerword`、`hangman`、`invaders`、`lightsout`、`make-ten`、`maze`、`memory`、`minesweeper`、`nonogram`、`patterns`、`pipes`、`pong`、`reversi`、`robot`、`simon`、`slider`、`snake`、`sokoban`、`sudoku`、`symmetry`、`tangram`、`tictactoe`、`traffic`、`xiangqi`。
 
 典型模块结构为：
 
@@ -39,11 +40,12 @@ games/<name>/
 
 - 国际象棋还包含 `content.js`、`mode-core.js`、`progress-core.js`、`ai.js` 和本地 `vendor/chess.min.js`。页面使用经典脚本加载本地棋库；旧计划中的 CDN 方案属于历史记录。进度持久化使用 `localStorage`，变更时保留已有存档兼容性或提供迁移。
 - 中国象棋包含独立 `ai.js`。重复局面判罚是常见长将/长捉的近似处理，复杂模糊局面保守判和，不应描述为完整竞赛裁判系统。
+- 黑白棋在 `game-core.js` 处理八方向翻子、自动跳过和局面评分，页面在悔棋、重开和切换模式时取消待执行的电脑落子。
 - 棋类 AI 在浏览器内进行本地搜索。当前项目没有服务端或 OpenAI API 运行依赖。
 
 儿童游戏保持独立页面与局部样式：固定题库使用 `levels.js`（凑十由核心生成可配完的牌局），七巧板使用 `geometry.js`，小车解堵使用分片运行的 `solver.js`。翻牌和 Simon 在原页面增加儿童模式；推箱子另有 `kids-levels.js` 和 `solver.js`，保留经典 `LEVELS` 及旧核心调用。完成记录与模式偏好使用各游戏独立的版本化 localStorage 键；禁用存储仍可正常游戏。
 
-首页以静态链接作为游戏目录，分类和别名由卡片的 `data-tags` 和 `data-alias` 提供。大厅使用 `mini-games:library:v1` 保存默认分类、历史开关和最近三个游戏标识，按进入页面的顺序去重。关闭记录或清空最近列表均不会修改单款游戏的进度。数字滑块用合法移动生成可解的初始布局，最佳步数按棋盘大小分别保存。
+首页以静态链接作为游戏目录，分类和别名由卡片的 `data-tags` 和 `data-alias` 提供。大厅使用 `mini-games:library:v1` 保存默认分类、收藏列表、历史开关和最近三个游戏标识，按进入页面的顺序去重。关闭记录或清空最近列表均不会修改收藏和单款游戏的进度。大厅只读数独和儿童推箱子的原有存档，区分已完成数和可重新开始的关卡。数字滑块用合法移动生成可解的初始布局，最佳步数按棋盘大小分别保存。
 
 各游戏独立维护，共用样式会影响多个页面。新增游戏时补齐门户卡片、游戏页的访问记录脚本、相关游戏导航与 README 在线目录；发布检查从目录发现游戏，不依赖固定数量。`.pen` 文件是设计参考，不参与运行。
 

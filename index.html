@@ -35,18 +35,25 @@
         <button data-filter="board">棋类</button>
         <button data-filter="puzzle">益智</button>
         <button data-filter="arcade">街机</button>
+        <button data-filter="favorites">收藏</button>
         <button data-filter="recent">最近玩过</button>
       </div>
       <output id="count" aria-live="polite"></output>
     </section>
+    <p id="save-warning" role="status"></p>
     <section class="game-grid" aria-label="游戏列表">
       <a class="game-card" href="./games/2048/index.html" data-tags="puzzle" data-alias="合成 数字 merge tiles">
         <span class="game-command">$ run 2048<small>益智</small></span>
         <strong>2048</strong>
         <span>合并相同数字，拼出 2048。</span>
       </a>
+      <a class="game-card" href="./games/reversi/index.html" data-tags="board duo ai" data-alias="黑白棋 翻转棋 奥赛罗 reversi othello">
+        <span class="game-command">$ run reversi<small>同机双人 · 人机</small></span>
+        <strong>黑白棋</strong>
+        <span>夹住对手的棋子，翻转棋盘局势。</span>
+      </a>
       <a class="game-card" href="./games/slider/index.html" data-tags="puzzle" data-alias="数字华容道 滑动拼图 slide puzzle fifteen 15 puzzle">
-        <span class="game-command">$ run slider<small>新游戏</small></span>
+        <span class="game-command">$ run slider<small>益智</small></span>
         <strong>数字滑块</strong>
         <span>移动数字，把空格留在右下角。</span>
       </a>
@@ -190,7 +197,7 @@
         <h2 id="settings-title">游戏设置 <small lang="en">Game Settings</small></h2>
         <label>打开大厅时显示<select id="start-filter"></select></label>
         <label>记录最近玩过的三款游戏<input type="checkbox" id="remember"></label>
-        <p>设置自动保存在此设备上。关闭记录会移除最近列表，保留各游戏的成绩和进度。</p>
+        <p>设置自动保存在此设备上。关闭记录会移除最近列表，保留收藏、成绩和进度。</p>
         <p id="notice" role="status"></p>
         <footer>
           <button type="button" id="clear-history">清空最近记录</button>

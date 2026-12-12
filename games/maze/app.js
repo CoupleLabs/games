@@ -73,6 +73,7 @@
         ?.focus({ preventScroll: true });
   }
   function finish() {
+    $("try-robot").hidden = state.status !== "won";
     if (state.status === "won") {
       completed.add(levels[levelIndex].id);
       persist();

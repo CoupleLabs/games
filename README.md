@@ -5,6 +5,7 @@ This repository contains small browser games.
 ## Online
 
 - [Home](https://naijoug.github.io/games/)
+- [黑白棋](https://naijoug.github.io/games/games/reversi/)
 - [数字滑块](https://naijoug.github.io/games/games/slider/)
 - [2048](https://naijoug.github.io/games/games/2048/)
 - [Breakout](https://naijoug.github.io/games/games/breakout/)
@@ -46,12 +47,18 @@ This repository contains small browser games.
 
 ## Game Settings and discovery
 
-The portal has 28 games. Search by Chinese or English name, combine a search with a category, or launch a random game from the current results. The children's filter includes 10 dedicated activities and three games with an optional children's mode. Four games support same-device two-player play. With JavaScript disabled the directory links remain available.
+The portal has 29 games. Search by Chinese or English name, combine a search with a category, or launch a random game from the current results. The children's filter includes 10 dedicated activities and three games with an optional children's mode. Five games support same-device two-player play. With JavaScript disabled the directory links remain available.
 
 Open 游戏设置 (Game Settings) to choose the default category or turn recent history on or off. By default, the three most recently opened games are remembered in this browser, including visits via direct links. Turning history off clears this list without deleting individual game progress. Local storage is optional for these portal features.
 
+Use the star beside a game to add or remove a favorite. 收藏 shows your favorites independently of recent history and can be set as the default category. Sudoku and children's Sokoban show completed levels and the last selected level when available. Opening a level starts from its initial layout. Classic Sokoban saves its own selected level and does not show a children's resume link.
+
 - [GitHub product research](docs/research/README.md)
 - [Game Settings and expansion plan](docplus/2026-12-12-game-settings-and-games.md)
+
+## 黑白棋
+
+黑方先行，横、竖、斜向夹住对方连续棋子才能落子，同时翻转所有被夹住的棋子。一方不能落子时自动跳过，双方均无处可下时按棋子数量判胜负，同数为平局。支持同机双人和人机对战，电脑执白。可关闭落点提示。同机双人每次悔一步，人机模式回到最近一次由玩家决定的局面。切换模式会重新开局。
 
 ## 数字滑块
 
@@ -133,6 +140,12 @@ PLAYWRIGHT_MODULE_PATH=/absolute/path/to/playwright KIDS_BASE_URL=http://127.0.0
 
 The runner checks 1440px, 390px, and 320px viewports, game interactions, touch controls, navigation, storage failures and screenshots. `KIDS_SCREENSHOT_DIR` selects an output directory; the default is a disposable `kids-game-screenshots` folder under the system temporary directory. To check a preview hosted under the Pages project prefix, set `KIDS_BASE_URL` to that server's `/games` URL. No runtime dependencies or deployment changes are required.
 
+The optional library browser checks cover favorites, progress, Reversi, touch flagging, maze-to-robot navigation, speed changes and blocked storage. With the same local HTTP server and external Playwright setup, run the following command.
+
+```bash
+PLAYWRIGHT_MODULE_PATH=/absolute/path/to/playwright GAMES_BASE_URL=http://127.0.0.1:8000 node scripts/check-library-browser.cjs
+```
+
 ## 2048
 
 ### Goal
@@ -170,7 +183,7 @@ Eat food to grow while avoiding walls and your own body.
 ### Controls
 
 - Keyboard: `Arrow Keys` or `W / A / S / D`
-- Pause/Resume: `Space`
+- Start, pause or resume with `Space`. A direction button or key can also start play.
 - Mobile: on-screen direction buttons
 
 ### Rules
@@ -179,7 +192,8 @@ Eat food to grow while avoiding walls and your own body.
 - The snake moves one cell every tick.
 - Eating food grows the snake by `1` and adds `1` score.
 - The game ends when the snake hits a wall or itself.
-- Use `Restart` or `Play Again` to start over.
+- Slow, standard and fast use 200, 130 and 90 ms per step. Each has a separate local best score.
+- Switching speeds resets to a ready board. Use 重新开局 or 再玩一次 to restart immediately.
 
 ## Breakout
 
@@ -314,8 +328,8 @@ Reveal all safe cells without clicking a mine.
 
 ### Controls
 
-- Left click: reveal cell
-- Right click: flag/unflag cell
+- Select 揭开 to reveal with a click or tap, or 插旗 to place and remove flags. A new game starts in reveal mode.
+- Right click toggles a flag in either mode.
 
 ### Rules
 
@@ -406,7 +420,7 @@ fall back to a draw.
 
 ## 迷宫寻路
 
-18 关方向与路线挑战，支持撤销和当前位置提示。中文说明，支持鼠标、触摸和键盘，关卡进度保存在本地；无需账号。具体规则见游戏页面。
+18 关方向与路线挑战，支持撤销和当前位置提示。过关后可自选进入机器人送快递第 1 关，练习先编排再移动。中文说明，支持鼠标、触摸和键盘，关卡进度保存在本地；无需账号。具体规则见游戏页面。
 
 ## 图形规律
 

@@ -18,6 +18,10 @@
     0,
     levels.findIndex((l) => l.id === saved.last),
   );
+  if (new URLSearchParams(location.search).get("from") === "maze") {
+    levelIndex = 0;
+    $("from-maze").hidden = false;
+  }
   let state,
     hint = null,
     epoch = 0;

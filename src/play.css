@@ -1,0 +1,68 @@
+/* Shared controls for the three board pages. Keep styles scoped by page imports. */
+body { --mint: #53e9ac; background: #090e0d; color: #edf6f1; }
+a, header span { color: var(--mint); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.sidebar { padding: 24px 18px; gap: 20px; max-height: 100vh; overflow-y: auto; }
+.nav-item { color: #a6b7b0; }
+main { width: min(940px, calc(100% - 300px)); margin: 0 auto; }
+header {
+  display: flex;
+  justify-content: space-between;
+  padding: 26px 0;
+  border-bottom: 1px solid #30423a;
+  font: 14px var(--font-mono-ui);
+}
+.play {
+  margin: 6vh 0;
+  display: grid;
+  grid-template-columns: 1fr 1.45fr;
+  align-items: center;
+  gap: 7%;
+}
+h1 { font-size: clamp(36px, 4vw, 54px); }
+.guide p { color: #b7c6bf; line-height: 1.8; margin: 16px 0 24px; }
+button {
+  background: #14231d;
+  color: #ebf6f0;
+  border: 1px solid #355246;
+  border-radius: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  touch-action: manipulation;
+  font: 16px var(--font-mono-ui);
+}
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid #ffcc75; outline-offset: 2px; z-index: 1; }
+button[aria-pressed=true], button.primary { background: var(--mint); color: #082c20; font-weight: bold; }
+button:enabled:not([aria-disabled=true]):hover { border-color: var(--mint); filter: brightness(1.14); }
+.choices, dl { display: flex; gap: 10px; }
+.choices button, dl div { flex: 1; }
+dl { margin: 24px 0; }
+dt { color: #a4b5ae; font-size: 14px; }
+dd { margin-top: 6px; font: 700 22px var(--font-mono-ui); }
+#board {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--cols), minmax(0, 1fr));
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0d1713;
+}
+#board button { min-height: 0; outline-offset: -3px; }
+.puzzle .choices { margin-top: 14px; }
+@media(max-width: 1040px) {
+  .sidebar { display: none; }
+  main { width: min(92%, 840px); }
+}
+@media(max-width: 700px) {
+  main { width: min(92%, 430px); padding-bottom: 20px; }
+  header { padding: 14px 0; }
+  .play { display: block; margin: 14px 0; }
+  h1 { font-size: 30px; }
+  .guide p { font-size: 14px; line-height: 1.55; margin: 8px 0 12px; }
+  .guide { margin-bottom: 12px; }
+  dl { margin: 12px 0; }
+  dl div { text-align: center; }
+  dd { font-size: 18px; margin: 0; }
+}

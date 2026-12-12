@@ -55,6 +55,25 @@ h1 { font-size: clamp(44px, 6.2vw, 76px); letter-spacing: -.065em; line-height: 
 #search { width: min(100%, 278px); margin-right: 8px; }
 #search::placeholder { color: var(--muted); }
 output { margin-left: auto; white-space: nowrap; font-size: 14px; }
+.game-entry { position: relative; display: grid; }
+.favorite, .favorite[aria-pressed=true] {
+  position: absolute;
+  top: 47px;
+  right: 8px;
+  min-height: 44px;
+  width: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  color: #a4afab;
+  background: transparent;
+  border-color: transparent;
+}
+.favorite[aria-pressed=true], .favorite:hover { color: #ffca78; }
+.progress { color: #6bd9f7; font-size: 13px; }
+#save-warning { color: #ffca78; margin-bottom: 12px; }
+#save-warning:empty { display: none; }
 .game-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .game-card {
   --tint: #5be2b0;
@@ -76,7 +95,7 @@ output { margin-left: auto; white-space: nowrap; font-size: 14px; }
 .game-card:hover { border-color: var(--tint); background: #17221e; }
 .game-command { color: var(--tint); font-size: 13px; margin-bottom: 14px; gap: 4px; }
 .game-command small { font-size: 12px; color: var(--muted); }
-.game-card strong { color: #eff9f4; font-size: 21px; }
+.game-card strong { padding-right: 32px; color: #eff9f4; font-size: 21px; }
 #empty { text-align: center; padding: 36px 0; }
 #reset { margin-top: 16px; }
 dialog {
@@ -109,7 +128,8 @@ dialog p { font-size: 14px; color: var(--muted); line-height: 1.6; }
   h1 { font-size: 9vw; }
   .home-copy p { font-size: 14px; margin: 18px 0; }
   .tools { padding: 14px 0; }
-  #filters { display: grid; grid-template-columns: repeat(4, 1fr); }
+  #filters { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .favorite, .favorite[aria-pressed=true] { top: 32px; }
   #filters button { padding-inline: 2px; }
   .game-grid { grid-template-columns: 1fr; gap: 10px; }
   .game-card { padding: 16px; gap: 5px; }

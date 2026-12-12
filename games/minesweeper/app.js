@@ -11,32 +11,45 @@
   const minesLeftEl = document.getElementById("mines-left");
   const restartBtn = document.getElementById("restart");
 
+  let flagMode = false;
+  const revealBtn = document.getElementById("reveal");
+  const flagBtn = document.getElementById("flag");
+  function setMode(flag) {
+    flagMode = flag;
+    boardEl.dataset.mode = flag ? "flag" : "reveal";
+    flagBtn.setAttribute("aria-pressed", String(flag));
+    revealBtn.setAttribute("aria-pressed", String(!flag));
+  }
+  flagBtn.onclick = () => setMode(true);
+  revealBtn.onclick = () => setMode(false);
+
   let game = createGame({ rows, cols, mines });
 
   function cellText(cell) {
     if (cell.flagged && !cell.revealed) {
-      return "F";
+      return "⚑";
     }
     if (!cell.revealed) {
       return "";
     }
     if (cell.mine) {
-      return "M";
+      return "✹";
     }
     return cell.adjacent === 0 ? "" : String(cell.adjacent);
   }
 
   function statusText() {
     if (game.status === "won") {
-      return "Won";
+      return "过关";
     }
     if (game.status === "lost") {
-      return "Lost";
+      return "踩雷";
     }
-    return "Playing";
+    return "进行中";
   }
 
   function render() {
+    const focus = [...boardEl.children].indexOf(document.activeElement);
     boardEl.innerHTML = "";
 
     for (let r = 0; r < rows; r += 1) {
@@ -46,6 +59,9 @@
         button.type = "button";
         button.className = "cell";
         button.textContent = cellText(cell);
+        const label = cell.revealed ? (cell.mine ? "地雷" : "周围 " + cell.adjacent + " 雷")
+          : cell.flagged ? "已插旗" : "未揭开";
+        button.setAttribute("aria-label", "第" + (r + 1) + "行第" + (c + 1) + "列，" + label);
 
         if (cell.revealed) {
           button.classList.add("revealed");
@@ -62,7 +78,7 @@
         }
 
         button.addEventListener("click", () => {
-          game = revealCell(game, r, c);
+          game = flagMode ? toggleFlag(game, r, c) : revealCell(game, r, c);
           render();
         });
 
@@ -76,11 +92,13 @@
       }
     }
 
+    if (focus >= 0) boardEl.children[focus].focus({ preventScroll: true });
     statusEl.textContent = statusText();
     minesLeftEl.textContent = String(Math.max(0, game.mines - game.flagsUsed));
   }
 
   restartBtn.addEventListener("click", () => {
+    setMode(false);
     game = createGame({ rows, cols, mines });
     render();
   });

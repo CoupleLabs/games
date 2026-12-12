@@ -103,6 +103,7 @@
         );
         $("board").append(b);
       }
+    if (mode === "kids" && game.status === "won") completed.add(SokobanKidsLevels[index].id);
     $("progress").textContent =
       "步数 " +
       game.moves +
@@ -110,7 +111,6 @@
       game.pushes +
       (mode === "kids" ? " · 已完成 " + completed.size + " / 12" : "");
     if (game.status === "won") {
-      if (mode === "kids") completed.add(SokobanKidsLevels[index].id);
       persist();
       $("status").textContent = "完成啦！所有箱子都到目标了。";
     } else if (C.cornerBoxes(game).length)

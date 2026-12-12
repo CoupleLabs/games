@@ -4,7 +4,21 @@
 
   const rows = 16;
   const cols = 16;
-  const tickMs = 130;
+  const speedMs = { slow: 200, normal: 130, fast: 90 };
+  const best = {};
+  const scoreKey = (speed) => "mini-games:snake:best:v1:" + speed;
+  let speed = "normal";
+  let timer;
+  let ready = true;
+  for (const name of Object.keys(speedMs)) {
+    best[name] = 0;
+    try {
+      const score = Number(localStorage.getItem(scoreKey(name)));
+      if (Number.isSafeInteger(score) && score > 0) best[name] = score;
+    } catch {
+      // Keep scores for this page when storage is unavailable.
+    }
+  }
 
   const boardEl = document.getElementById("board");
   const scoreEl = document.getElementById("score");
@@ -18,7 +32,7 @@
 
   let state = createInitialState({ rows, cols });
 
-  boardEl.style.setProperty("--grid-size", String(cols));
+  boardEl.style.setProperty("--cols", String(cols));
 
   function positionKey(point) {
     return `${point.x}:${point.y}`;
@@ -52,45 +66,65 @@
     }
   }
 
-  function renderStatus() {
-    if (state.gameOver) {
-      statusEl.textContent = "Game Over";
-      pauseBtn.disabled = true;
-      overlayTitleEl.textContent = "Game Over";
-      overlayEl.classList.remove("hidden");
-      return;
-    }
-
-    pauseBtn.disabled = false;
-    overlayEl.classList.add("hidden");
-
-    if (state.paused) {
-      statusEl.textContent = "Paused";
-      pauseBtn.textContent = "Resume";
-    } else {
-      statusEl.textContent = "Running";
-      pauseBtn.textContent = "Pause";
-    }
-  }
-
   function render() {
     scoreEl.textContent = String(state.score);
+    document.getElementById("best").textContent = String(best[speed]);
+    pauseBtn.disabled = state.gameOver;
+    pauseBtn.textContent = ready ? "开始" : state.paused ? "继续" : "暂停";
+    const status = state.gameOver ? "结束" : ready ? "准备" : state.paused ? "暂停" : "进行中";
+    if (statusEl.textContent !== status) statusEl.textContent = status;
+    overlayEl.hidden = !state.gameOver;
+    if (state.gameOver) overlayTitleEl.textContent = "本局结束 · " + state.score + " 分";
     renderBoard();
-    renderStatus();
   }
 
   function tick() {
     state = stepGame(state);
+    if (state.score > best[speed]) {
+      best[speed] = state.score;
+      try {
+        localStorage.setItem(scoreKey(speed), String(state.score));
+      } catch {
+        // Keep the in-memory best.
+      }
+    }
+    if (state.gameOver) clearInterval(timer);
     render();
+  }
+
+  function syncTimer() {
+    clearInterval(timer);
+    if (!ready && !state.paused && !state.gameOver) timer = setInterval(tick, speedMs[speed]);
+    render();
+  }
+
+  function pauseOrStart() {
+    if (ready) ready = false;
+    else state = togglePause(state);
+    syncTimer();
   }
 
   function queueTurn(direction) {
     state = queueDirection(state, direction);
+    if (ready) pauseOrStart();
   }
 
   function restartGame() {
     state = restart(state);
-    render();
+    ready = false;
+    syncTimer();
+  }
+
+  const speeds = document.querySelectorAll("[data-speed]");
+  for (const button of speeds) {
+    button.onclick = () => {
+      if (button.dataset.speed === speed) return;
+      speed = button.dataset.speed;
+      for (const item of speeds) item.setAttribute("aria-pressed", String(item === button));
+      state = restart(state);
+      ready = true;
+      syncTimer();
+    };
   }
 
   function mapKeyToDirection(key) {
@@ -119,8 +153,7 @@
   window.addEventListener("keydown", (event) => {
     if (event.key === " ") {
       event.preventDefault();
-      state = togglePause(state);
-      render();
+      pauseOrStart();
       return;
     }
 
@@ -143,14 +176,10 @@
     });
   });
 
-  pauseBtn.addEventListener("click", () => {
-    state = togglePause(state);
-    render();
-  });
+  pauseBtn.addEventListener("click", pauseOrStart);
 
   restartBtn.addEventListener("click", restartGame);
   overlayActionEl.addEventListener("click", restartGame);
 
-  setInterval(tick, tickMs);
   render();
 })();

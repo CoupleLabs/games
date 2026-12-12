@@ -9,9 +9,43 @@
     tags: card.dataset.tags.split(" "),
     search: compact(card.textContent + card.dataset.alias),
   }));
-  let settings = GameLibrary.read();
+  let settings;
   let current = "all";
   let visible = [];
+
+  for (const game of games) {
+    const { card, id } = game;
+    const entry = document.createElement("div");
+    entry.className = "game-entry";
+    const star = document.createElement("button");
+    star.className = "favorite";
+    star.setAttribute("aria-label", "收藏" + card.querySelector("strong").textContent);
+    star.onclick = () => {
+      const favorites = settings.favorites.includes(id)
+        ? settings.favorites.filter((value) => value !== id)
+        : [...settings.favorites, id];
+      update({ favorites }, "");
+      if (entry.hidden) $("filters").querySelector("[aria-pressed=true]").focus();
+    };
+    card.replaceWith(entry);
+    entry.append(card, star);
+    game.entry = entry;
+    game.star = star;
+  }
+
+  function refreshProgress() {
+    for (const { id, card } of games) {
+      const progress = GameLibrary.progress(id);
+      card.querySelector(".progress")?.remove();
+      if (!progress) continue;
+      const note = document.createElement("span");
+      note.className = "progress";
+      const { completed, total, level } = progress;
+      note.textContent = (id === "sokoban" ? "儿童 " : "") + "已过 " + completed + "/" + total +
+        (level ? " · 回到第 " + level + " 关" : "");
+      card.append(note);
+    }
+  }
 
   for (const button of filters) {
     const tag = button.dataset.filter;
@@ -28,22 +62,26 @@
     for (const button of filters) {
       button.setAttribute("aria-pressed", String(current === button.dataset.filter));
     }
-    for (const { card, id, tags, search } of games) {
+    for (const { card, entry, star, id, tags, search } of games) {
+      const favorite = settings.favorites.includes(id);
+      star.setAttribute("aria-pressed", String(favorite));
+      star.textContent = favorite ? "★" : "☆";
+      star.title = favorite ? "取消收藏" : "收藏";
       const match = current === "recent"
         ? settings.recent.includes(id)
-        : current === "all" || tags.includes(current);
-      card.hidden = !match || !search.includes(query);
-      if (!card.hidden) visible.push(card);
+        : current === "favorites" ? favorite : current === "all" || tags.includes(current);
+      entry.hidden = !match || !search.includes(query);
+      if (!entry.hidden) visible.push(card);
     }
     // Keep keyboard tab order aligned with the displayed order.
     const grid = document.querySelector(".game-grid");
     if (current === "recent") {
       for (const id of settings.recent) {
         const game = games.find((entry) => entry.id === id);
-        if (game) grid.append(game.card);
+        if (game) grid.append(game.entry);
       }
     } else if (grid.dataset.view === "recent") {
-      for (const game of games) grid.append(game.card);
+      for (const game of games) grid.append(game.entry);
     }
     grid.dataset.view = current;
     $("count").textContent = visible.length + " 款";
@@ -51,7 +89,9 @@
     $("empty").hidden = visible.length > 0;
     $("message").textContent = current === "recent" && !query
       ? settings.remember ? "还没有游玩记录。" : "最近记录已关闭，可在游戏设置中开启。"
-      : "没有匹配的游戏，请换个关键词或分类。";
+      : current === "favorites" && !query
+        ? "点击游戏卡上的星号，即可加入收藏。"
+        : "没有匹配的游戏，请换个关键词或分类。";
     $("clear-history").disabled = !settings.recent.length;
   }
 
@@ -60,12 +100,14 @@
     $("start-filter").value = settings.start;
     if (!$("start-filter").value) $("start-filter").value = settings.start = "all";
     $("remember").checked = settings.remember;
+    refreshProgress();
   }
 
   function update(changes, message) {
     settings = { ...settings, ...changes };
-    $("notice").textContent = GameLibrary.save(settings)
-      ? message : "无法保存设置，更改仅在本页生效。";
+    const saved = GameLibrary.save(settings);
+    $("notice").textContent = saved ? message : "无法保存设置，更改仅在本页生效。";
+    $("save-warning").textContent = saved ? "" : "浏览器无法保存更改，本次操作仅在当前页面生效。";
     render();
   }
 
@@ -94,6 +136,7 @@
   render();
   for (const id of ["tools", "random", "settings"]) $(id).hidden = false;
   window.addEventListener("storage", (event) => {
+    if (Object.values(GameLibrary.progressKeys).includes(event.key)) refreshProgress();
     if (event.key === GameLibrary.key || event.key === null) {
       load();
       render();
