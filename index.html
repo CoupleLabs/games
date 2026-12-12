@@ -1,105 +1,203 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Terminal Games</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>游戏大厅 · Terminal Games</title>
   <link rel="stylesheet" href="./src/style.css">
+  <link rel="stylesheet" href="./src/portal.css">
+  <script defer src="./src/library.js"></script>
+  <script defer src="./src/portal.js"></script>
 </head>
 <body class="home-body">
   <main class="home-shell">
+    <header class="topbar">
+      <div class="logo"><span class="logo-prompt">&gt;_</span> terminal_games</div>
+      <button id="settings" hidden aria-haspopup="dialog">游戏设置</button>
+    </header>
     <section class="home-hero">
-      <div class="logo">
-        <span class="logo-prompt">&gt;</span>
-        <span class="logo-text">terminal_games</span>
-      </div>
       <div class="home-copy">
-        <h1>geek arcade</h1>
-        <p>// boot a tiny browser game from the local terminal rack</p>
+        <h1>geek arcade<span aria-hidden="true">_</span></h1>
+        <p>经典街机、双人棋局和儿童益智游戏</p>
       </div>
-      <a class="btn primary home-start" href="./games/2048/index.html">Run 2048</a>
+      <div class="launch">
+        <a class="home-start" href="./games/2048/index.html">启动 2048 ↗</a>
+        <button id="random" hidden>随机玩一款</button>
+      </div>
     </section>
-
-    <section class="game-grid" aria-label="Game launcher">
-      <a class="game-card" href="./games/2048/index.html">
-        <span class="game-command">$ run 2048</span>
-        <strong>Merge tiles to hit 2048.</strong>
-      </a>
-      <a class="game-card hot" href="./games/breakout/index.html">
-        <span class="game-command">$ run breakout</span>
-        <strong>Deflect packets through firewall bricks.</strong>
-      </a>
-      <a class="game-card" href="./games/chess/index.html">
-        <span class="game-command">$ run chess</span>
-        <strong>Local chess, AI, puzzles, and lessons.</strong>
-      </a>
-      <a class="game-card hot" href="./games/codebreaker/index.html">
-        <span class="game-command">$ run codebreaker</span>
-        <strong>Crack a hidden four-digit vault code.</strong>
-      </a>
-      <a class="game-card" href="./games/connect4/index.html">
-        <span class="game-command">$ run connect4</span>
-        <strong>Drop discs and connect four.</strong>
-      </a>
-      <a class="game-card" href="./games/hangman/index.html">
-        <span class="game-command">$ run hangman</span>
-        <strong>Guess the word before lockout.</strong>
-      </a>
-      <a class="game-card hot" href="./games/hackerword/index.html">
-        <span class="game-command">$ run hackerword</span>
-        <strong>Probe a five-letter command with hit/trace clues.</strong>
-      </a>
-      <a class="game-card hot" href="./games/invaders/index.html">
-        <span class="game-command">$ run invaders</span>
-        <strong>Defend the terminal from descending packets.</strong>
-      </a>
-      <a class="game-card hot" href="./games/lightsout/index.html">
-        <span class="game-command">$ run lightsout</span>
-        <strong>Toggle the grid until every node is dark.</strong>
-      </a>
-      <a class="game-card" href="./games/memory/index.html">
-        <span class="game-command">$ run memory</span>
-        <strong>Match cards in the least flips.</strong>
-      </a>
-      <a class="game-card" href="./games/minesweeper/index.html">
-        <span class="game-command">$ run minesweeper</span>
-        <strong>Reveal safe cells and flag mines.</strong>
-      </a>
-      <a class="game-card hot" href="./games/pong/index.html">
-        <span class="game-command">$ run pong</span>
-        <strong>Human operator versus CPU paddle daemon.</strong>
-      </a>
-      <a class="game-card" href="./games/simon/index.html">
-        <span class="game-command">$ run simon</span>
-        <strong>Replay the growing signal sequence.</strong>
-      </a>
-      <a class="game-card" href="./games/snake/index.html">
-        <span class="game-command">$ run snake</span>
-        <strong>Eat, grow, and avoid your own trace.</strong>
-      </a>
-      <a class="game-card hot" href="./games/sokoban/index.html">
-        <span class="game-command">$ run sokoban</span>
-        <strong>Push payload crates onto target nodes.</strong>
-      </a>
-      <a class="game-card" href="./games/tictactoe/index.html">
-        <span class="game-command">$ run tictactoe</span>
-        <strong>Classic local three-in-a-row duel.</strong>
-      </a>
-      <a class="game-card" href="./games/xiangqi/index.html">
-        <span class="game-command">$ run xiangqi</span>
-        <strong>Chinese chess with local board logic.</strong>
-      </a>
-      <a class="game-card" href="./games/maze/index.html"><span class="game-command">$ run maze</span><strong>迷宫寻路 · 18 关方向与路线挑战，支持撤销和当前位置提示</strong></a>
-      <a class="game-card" href="./games/patterns/index.html"><span class="game-command">$ run patterns</span><strong>图形规律 · 24 道重复、缺项和双属性规律题</strong></a>
-      <a class="game-card" href="./games/sudoku/index.html"><span class="game-command">$ run sudoku</span><strong>四宫格数独 · 24 道动物或数字数独，可解释提示与撤销</strong></a>
-      <a class="game-card" href="./games/tangram/index.html"><span class="game-command">$ run tangram</span><strong>七巧板 · 12 个七块拼搭目标，拖动或按钮操作、旋转与翻面</strong></a>
-      <a class="game-card" href="./games/traffic/index.html"><span class="game-command">$ run traffic</span><strong>小车解堵 · 18 关车辆规划，支持拖动、撤销与当前局面提示</strong></a>
-      <a class="game-card" href="./games/symmetry/index.html"><span class="game-command">$ run symmetry</span><strong>对称画画 · 18 个水平与竖直镜像图案，涂格、擦除和撤销</strong></a>
-      <a class="game-card" href="./games/make-ten/index.html"><span class="game-command">$ run make-ten</span><strong>凑十配对 · 凑 5 或凑 10，数量图与数字配对，没有倒计时</strong></a>
-      <a class="game-card" href="./games/pipes/index.html"><span class="game-command">$ run pipes</span><strong>接通水管 · 18 关旋转管道与水流检查，支持漏口提示和撤销</strong></a>
-      <a class="game-card" href="./games/robot/index.html"><span class="game-command">$ run robot</span><strong>机器人送快递 · 18 关图形指令，运行、单步和单层重复编程</strong></a>
-      <a class="game-card" href="./games/nonogram/index.html"><span class="game-command">$ run nonogram</span><strong>看数字画图 · 20 道 5×5 数织，线索推理、涂格与标空</strong></a>
+    <section class="tools" id="tools" aria-label="查找游戏" hidden>
+      <input id="search" type="search" aria-label="搜索游戏" placeholder="搜索游戏名或玩法…" autocomplete="off">
+      <div id="filters" role="group" aria-label="游戏分类">
+        <button data-filter="all">全部</button>
+        <button data-filter="kids">儿童</button>
+        <button data-filter="duo">同机双人</button>
+        <button data-filter="ai">人机</button>
+        <button data-filter="board">棋类</button>
+        <button data-filter="puzzle">益智</button>
+        <button data-filter="arcade">街机</button>
+        <button data-filter="recent">最近玩过</button>
+      </div>
+      <output id="count" aria-live="polite"></output>
     </section>
+    <section class="game-grid" aria-label="游戏列表">
+      <a class="game-card" href="./games/2048/index.html" data-tags="puzzle" data-alias="合成 数字 merge tiles">
+        <span class="game-command">$ run 2048<small>益智</small></span>
+        <strong>2048</strong>
+        <span>合并相同数字，拼出 2048。</span>
+      </a>
+      <a class="game-card" href="./games/slider/index.html" data-tags="puzzle" data-alias="数字华容道 滑动拼图 slide puzzle fifteen 15 puzzle">
+        <span class="game-command">$ run slider<small>新游戏</small></span>
+        <strong>数字滑块</strong>
+        <span>移动数字，把空格留在右下角。</span>
+      </a>
+      <a class="game-card" href="./games/breakout/index.html" data-tags="arcade" data-alias="break out 弹球">
+        <span class="game-command">$ run breakout<small>街机</small></span>
+        <strong>打砖块</strong>
+        <span>接住小球，击碎所有砖块。</span>
+      </a>
+      <a class="game-card" href="./games/chess/index.html" data-tags="board duo ai" data-alias="chess arena 西洋棋 课程">
+        <span class="game-command">$ run chess<small>同机双人 · 人机</small></span>
+        <strong>国际象棋</strong>
+        <span>从杀棋练习到经典棋局讲解。</span>
+      </a>
+      <a class="game-card" href="./games/codebreaker/index.html" data-tags="puzzle" data-alias="code breaker">
+        <span class="game-command">$ run codebreaker<small>益智</small></span>
+        <strong>密码破解</strong>
+        <span>根据每次反馈，推理四位密码。</span>
+      </a>
+      <a class="game-card" href="./games/connect4/index.html" data-tags="board duo" data-alias="connect four 四连棋">
+        <span class="game-command">$ run connect4<small>同机双人</small></span>
+        <strong>四子棋</strong>
+        <span>轮流落子，抢先连成四颗。</span>
+      </a>
+      <a class="game-card" href="./games/hangman/index.html" data-tags="puzzle" data-alias="hang man 英语">
+        <span class="game-command">$ run hangman<small>益智</small></span>
+        <strong>猜单词</strong>
+        <span>逐个猜字母，补全隐藏的单词。</span>
+      </a>
+      <a class="game-card" href="./games/hackerword/index.html" data-tags="puzzle" data-alias="wordle 英语">
+        <span class="game-command">$ run hackerword<small>益智</small></span>
+        <strong>终端猜词</strong>
+        <span>用六次机会猜出五字母指令。</span>
+      </a>
+      <a class="game-card" href="./games/invaders/index.html" data-tags="arcade" data-alias="space 太空入侵">
+        <span class="game-command">$ run invaders<small>街机</small></span>
+        <strong>太空防线</strong>
+        <span>守住终端，清除不断逼近的方阵。</span>
+      </a>
+      <a class="game-card" href="./games/lightsout/index.html" data-tags="puzzle" data-alias="lights out 关灯">
+        <span class="game-command">$ run lightsout<small>益智</small></span>
+        <strong>熄灯游戏</strong>
+        <span>切换相邻灯格，让整块面板熄灭。</span>
+      </a>
+      <a class="game-card" href="./games/memory/index.html" data-tags="puzzle kids" data-alias="memory match 记忆力">
+        <span class="game-command">$ run memory<small>可切换儿童模式</small></span>
+        <strong>记忆翻牌</strong>
+        <span>记住卡片位置，找到所有配对。</span>
+      </a>
+      <a class="game-card" href="./games/minesweeper/index.html" data-tags="puzzle" data-alias="mine sweeper">
+        <span class="game-command">$ run minesweeper<small>益智</small></span>
+        <strong>扫雷</strong>
+        <span>根据数字线索，找出所有安全格。</span>
+      </a>
+      <a class="game-card" href="./games/pong/index.html" data-tags="arcade ai" data-alias="乒乓球">
+        <span class="game-command">$ run pong<small>人机</small></span>
+        <strong>乒乓对决</strong>
+        <span>挑战电脑，率先拿到 7 分。</span>
+      </a>
+      <a class="game-card" href="./games/simon/index.html" data-tags="puzzle kids" data-alias="simon says 记忆力">
+        <span class="game-command">$ run simon<small>可切换儿童模式</small></span>
+        <strong>记忆序列</strong>
+        <span>按顺序重复亮起的颜色和图形。</span>
+      </a>
+      <a class="game-card" href="./games/snake/index.html" data-tags="arcade" data-alias="retro">
+        <span class="game-command">$ run snake<small>街机</small></span>
+        <strong>贪吃蛇</strong>
+        <span>吃掉食物，避开墙壁和自己。</span>
+      </a>
+      <a class="game-card" href="./games/sokoban/index.html" data-tags="puzzle kids" data-alias="推箱 推箱游戏">
+        <span class="game-command">$ run sokoban<small>可切换儿童模式</small></span>
+        <strong>推箱子</strong>
+        <span>规划好路线，把箱子推到目标点。</span>
+      </a>
+      <a class="game-card" href="./games/tictactoe/index.html" data-tags="board duo" data-alias="tic tac toe 三子棋">
+        <span class="game-command">$ run tictactoe<small>同机双人</small></span>
+        <strong>井字棋</strong>
+        <span>轮流画圈和叉，先连成一线。</span>
+      </a>
+      <a class="game-card" href="./games/xiangqi/index.html" data-tags="board duo ai" data-alias="chinese chess">
+        <span class="game-command">$ run xiangqi<small>同机双人 · 人机</small></span>
+        <strong>中国象棋</strong>
+        <span>楚河汉界，挑战三档电脑对手。</span>
+      </a>
+      <a class="game-card" href="./games/maze/index.html" data-tags="puzzle kids" data-alias="迷宫 路径">
+        <span class="game-command">$ run maze<small>儿童</small></span>
+        <strong>迷宫寻路</strong>
+        <span>18 关路线挑战，可撤销和提示。</span>
+      </a>
+      <a class="game-card" href="./games/patterns/index.html" data-tags="puzzle kids" data-alias="规律 pattern">
+        <span class="game-command">$ run patterns<small>儿童</small></span>
+        <strong>图形规律</strong>
+        <span>24 道重复、缺项与双属性题。</span>
+      </a>
+      <a class="game-card" href="./games/sudoku/index.html" data-tags="puzzle kids" data-alias="4x4 数独">
+        <span class="game-command">$ run sudoku<small>儿童</small></span>
+        <strong>四宫格数独</strong>
+        <span>24 道动物或数字题，带推理提示。</span>
+      </a>
+      <a class="game-card" href="./games/tangram/index.html" data-tags="puzzle kids" data-alias="拼图">
+        <span class="game-command">$ run tangram<small>儿童</small></span>
+        <strong>七巧板</strong>
+        <span>旋转和翻面，拼出 12 个目标。</span>
+      </a>
+      <a class="game-card" href="./games/traffic/index.html" data-tags="puzzle kids" data-alias="华容道 堵车">
+        <span class="game-command">$ run traffic<small>儿童</small></span>
+        <strong>小车解堵</strong>
+        <span>移动挡路的车，挑战 18 关。</span>
+      </a>
+      <a class="game-card" href="./games/symmetry/index.html" data-tags="puzzle kids" data-alias="镜像">
+        <span class="game-command">$ run symmetry<small>儿童</small></span>
+        <strong>对称画画</strong>
+        <span>沿着对称轴补全 18 个图案。</span>
+      </a>
+      <a class="game-card" href="./games/make-ten/index.html" data-tags="puzzle kids" data-alias="数学 凑五 make ten">
+        <span class="game-command">$ run make-ten<small>儿童</small></span>
+        <strong>凑十配对</strong>
+        <span>用图形或数字凑成 5 或 10。</span>
+      </a>
+      <a class="game-card" href="./games/pipes/index.html" data-tags="puzzle kids" data-alias="管道">
+        <span class="game-command">$ run pipes<small>儿童</small></span>
+        <strong>接通水管</strong>
+        <span>旋转管道，让水流通过全部 18 关。</span>
+      </a>
+      <a class="game-card" href="./games/robot/index.html" data-tags="puzzle kids" data-alias="编程 循环 coding">
+        <span class="game-command">$ run robot<small>儿童</small></span>
+        <strong>机器人送快递</strong>
+        <span>编排图形指令，逐步完成 18 关。</span>
+      </a>
+      <a class="game-card" href="./games/nonogram/index.html" data-tags="puzzle kids" data-alias="数织 逻辑绘图">
+        <span class="game-command">$ run nonogram<small>儿童</small></span>
+        <strong>看数字画图</strong>
+        <span>读懂行列线索，绘出 20 幅小图。</span>
+      </a>
+    </section>
+    <div id="empty" hidden>
+      <p id="message"></p>
+      <button id="reset">查看全部游戏</button>
+    </div>
+    <dialog id="preferences" aria-labelledby="settings-title">
+      <form method="dialog">
+        <h2 id="settings-title">游戏设置 <small lang="en">Game Settings</small></h2>
+        <label>打开大厅时显示<select id="start-filter"></select></label>
+        <label>记录最近玩过的三款游戏<input type="checkbox" id="remember"></label>
+        <p>设置自动保存在此设备上。关闭记录会移除最近列表，保留各游戏的成绩和进度。</p>
+        <p id="notice" role="status"></p>
+        <footer>
+          <button type="button" id="clear-history">清空最近记录</button>
+          <button class="home-start">完成</button>
+        </footer>
+      </form>
+    </dialog>
   </main>
 </body>
 </html>

@@ -1,0 +1,121 @@
+.home-body {
+  --mint: #53e9ac;
+  --muted: #a4afab;
+  --line: #293631;
+  display: block;
+  color-scheme: dark;
+  background:
+    radial-gradient(ellipse 400px 240px at 70% 190px, #0c30257a, transparent),
+    linear-gradient(#46ffad09 1px, transparent 1px),
+    linear-gradient(90deg,#46ffad09 1px, transparent 1px), #090e0d;
+  background-size: auto, 32px 32px, 32px 32px, auto;
+}
+[hidden] { display: none !important; }
+.home-shell { width: min(1160px, 92%); margin: auto; padding-bottom: 48px; }
+.topbar, .tools, #filters, .launch, dialog footer, dialog label, .game-command {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.topbar, dialog label, dialog footer, .game-command { justify-content: space-between; }
+.topbar { min-height: 76px; border-bottom: 1px solid var(--line); }
+.logo, h1, .game-command, output, h2 small { font-family: var(--font-mono-ui); }
+.logo-prompt, h1 span, output { color: var(--mint); }
+button, .home-start, select, input[type=search] {
+  border: 1px solid #37453f;
+  color: #e3ece7;
+  background: #101815;
+  border-radius: 7px;
+  padding: 0 16px;
+  min-height: 42px;
+  font: 14px var(--font-mono-ui);
+}
+button, .home-start, select { cursor: pointer; }
+.home-start, button[aria-pressed=true] {
+  display: inline-flex;
+  align-items: center;
+  background: var(--mint);
+  border-color: var(--mint);
+  color: #08261b;
+  text-decoration: none;
+  font-weight: 700;
+}
+button:disabled { opacity: .48; cursor: default; }
+button:not(:disabled):hover, .home-start:hover { border-color: var(--mint); filter: brightness(1.12); }
+:focus-visible { outline: 2px solid #ffca78; outline-offset: 3px; }
+.home-hero {
+  padding: 38px 0;
+  background: url(./arcade.svg) right 7% center / min(40%, 435px) auto no-repeat;
+}
+h1 { font-size: clamp(44px, 6.2vw, 76px); letter-spacing: -.065em; line-height: 1.1; }
+.home-copy p { color: #b9cbc3; margin: 12px 0 24px; }
+.tools { padding: 20px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#filters { flex-wrap: wrap; gap: 6px; }
+#filters button { padding-inline: 12px; }
+#search { width: min(100%, 278px); margin-right: 8px; }
+#search::placeholder { color: var(--muted); }
+output { margin-left: auto; white-space: nowrap; font-size: 14px; }
+.game-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.game-card {
+  --tint: #5be2b0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--line);
+  background: #101715;
+  padding: 19px;
+  border-radius: 10px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.game-card[data-tags~=arcade] { --tint: #ffca78; }
+.game-card[data-tags~=board] { --tint: #aeaaff; }
+.game-card[data-tags~=kids] { --tint: #6bd9f7; }
+.game-card:hover { border-color: var(--tint); background: #17221e; }
+.game-command { color: var(--tint); font-size: 13px; margin-bottom: 14px; gap: 4px; }
+.game-command small { font-size: 12px; color: var(--muted); }
+.game-card strong { color: #eff9f4; font-size: 21px; }
+#empty { text-align: center; padding: 36px 0; }
+#reset { margin-top: 16px; }
+dialog {
+  margin: auto;
+  width: min(92%, 440px);
+  padding: 24px;
+  background: #111b17;
+  border: 1px solid #385347;
+  border-radius: 12px;
+}
+dialog::backdrop { background: #030906cc; }
+form { display: grid; gap: 18px; }
+h2 small { font-size: 13px; color: var(--mint); font-weight: 400; }
+dialog p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+#remember { accent-color: var(--mint); width: 22px; height: 22px; }
+#notice { color: var(--mint); }
+#notice:empty { display: none; }
+@media (max-width: 1080px) {
+  .game-grid { grid-template-columns: repeat(3, 1fr); }
+  #filters { order: 1; width: 100%; }
+  #search { width: min(78%, 420px); }
+}
+@media (max-width: 860px) {
+  .game-grid { grid-template-columns: repeat(2, 1fr); }
+  #filters button { padding-inline: 10px; }
+}
+@media (max-width: 620px) {
+  .topbar { min-height: 64px; }
+  .home-hero { background-size: 31%; background-position: right 0 top 17px; padding: 26px 0; }
+  h1 { font-size: 9vw; }
+  .home-copy p { font-size: 14px; margin: 18px 0; }
+  .tools { padding: 14px 0; }
+  #filters { display: grid; grid-template-columns: repeat(4, 1fr); }
+  #filters button { padding-inline: 2px; }
+  .game-grid { grid-template-columns: 1fr; gap: 10px; }
+  .game-card { padding: 16px; gap: 5px; }
+  .game-command { margin: 0; }
+  .game-card strong { font-size: 19px; }
+  dialog { padding: 18px; }
+  dialog label { font-size: 14px; }
+  select { padding-inline: 8px; }
+}

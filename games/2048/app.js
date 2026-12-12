@@ -11,7 +11,13 @@
   const bestKey = "mini-2048-best-score";
 
   let game = createGame();
-  let bestScore = Number(localStorage.getItem(bestKey) || 0);
+  let bestScore = 0;
+  try {
+    const saved = Number(localStorage.getItem(bestKey));
+    if (Number.isFinite(saved) && saved > 0) bestScore = saved;
+  } catch {
+    // Keep a session best when browser storage is blocked.
+  }
   let locked = false;
 
   function tileClass(value) {
@@ -26,7 +32,11 @@
 
   function setBestScore(nextScore) {
     bestScore = Math.max(bestScore, nextScore);
-    localStorage.setItem(bestKey, String(bestScore));
+    try {
+      localStorage.setItem(bestKey, String(bestScore));
+    } catch {
+      // Play continues with the in-memory score.
+    }
   }
 
   function render() {
@@ -147,6 +157,5 @@
   newGameBtn.addEventListener("click", restartGame);
   overlayActionEl.addEventListener("click", restartGame);
 
-  setBestScore(0);
   render();
 })();

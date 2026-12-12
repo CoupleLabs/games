@@ -5,6 +5,7 @@ This repository contains small browser games.
 ## Online
 
 - [Home](https://naijoug.github.io/games/)
+- [数字滑块](https://naijoug.github.io/games/games/slider/)
 - [2048](https://naijoug.github.io/games/games/2048/)
 - [Breakout](https://naijoug.github.io/games/games/breakout/)
 - [Snake](https://naijoug.github.io/games/games/snake/)
@@ -42,6 +43,19 @@ This repository contains small browser games.
 - [机器人送快递](https://naijoug.github.io/games/games/robot/)
 
 - [看数字画图](https://naijoug.github.io/games/games/nonogram/)
+
+## Game Settings and discovery
+
+The portal has 28 games. Search by Chinese or English name, combine a search with a category, or launch a random game from the current results. The children's filter includes 10 dedicated activities and three games with an optional children's mode. Four games support same-device two-player play. With JavaScript disabled the directory links remain available.
+
+Open 游戏设置 (Game Settings) to choose the default category or turn recent history on or off. By default, the three most recently opened games are remembered in this browser, including visits via direct links. Turning history off clears this list without deleting individual game progress. Local storage is optional for these portal features.
+
+- [GitHub product research](docs/research/README.md)
+- [Game Settings and expansion plan](docplus/2026-12-12-game-settings-and-games.md)
+
+## 数字滑块
+
+选择 3×3 或 4×4。点击与空格相邻的数字，或用方向键移动空格，按从左到右、从上到下的顺序排列数字，右下角留空即完成。绿色数字表示已在目标位置。撤销会退回一步并扣回该步，重来恢复本局初始布局，换一局重新打乱。两种尺寸分别在本机记录最佳步数，禁用存储时仅在当前页面保留。
 
 ## Development
 

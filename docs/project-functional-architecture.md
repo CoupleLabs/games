@@ -1,6 +1,6 @@
 # 项目功能架构
 
-本文描述当前实现与维护边界，最近核对日期为 2026-09-30。开发命令和按变更选择验证的方法见 [README](../README.md)，代理工作约束见 [AGENTS.md](../AGENTS.md)。
+本文描述当前实现与维护边界，大厅与游戏目录更新于 2026-12-12。开发命令和按变更选择验证的方法见 [README](../README.md)，代理工作约束见 [AGENTS.md](../AGENTS.md)。
 
 ## 目录与职责
 
@@ -9,6 +9,8 @@
 | `index.html` | 当前门户，链接到 `games/<name>/index.html` |
 | `games/<name>/` | 当前维护的游戏源码 |
 | `src/style.css` | 门户和当前游戏共用的终端风格样式 |
+| `src/portal.js`、`src/portal.css`、`src/arcade.svg` | 首页静态卡片的搜索、筛选、随机启动、设置及样式 |
+| `src/library.js` | 管理大厅偏好，现行游戏页面通过脚本的 `data-game` 标识记录访问 |
 | `src/sidebar.js` | 尚未接入页面的侧栏模块；当前游戏使用 HTML 内联导航 |
 | `v1/` | 历史页面和游戏快照，继续随站点发布，不与当前版本自动同步 |
 | `scripts/build-site.js` | 将当前静态资源打包到 `_site/` |
@@ -20,7 +22,7 @@
 
 ## 游戏模块
 
-当前有 27 个游戏：`2048`、`breakout`、`chess`、`codebreaker`、`connect4`、`hackerword`、`hangman`、`invaders`、`lightsout`、`make-ten`、`maze`、`memory`、`minesweeper`、`nonogram`、`patterns`、`pipes`、`pong`、`robot`、`simon`、`snake`、`sokoban`、`sudoku`、`symmetry`、`tangram`、`tictactoe`、`traffic`、`xiangqi`。
+当前有 28 个游戏：`2048`、`breakout`、`chess`、`codebreaker`、`connect4`、`hackerword`、`hangman`、`invaders`、`lightsout`、`make-ten`、`maze`、`memory`、`minesweeper`、`nonogram`、`patterns`、`pipes`、`pong`、`robot`、`simon`、`slider`、`snake`、`sokoban`、`sudoku`、`symmetry`、`tangram`、`tictactoe`、`traffic`、`xiangqi`。
 
 典型模块结构为：
 
@@ -41,7 +43,9 @@ games/<name>/
 
 儿童游戏保持独立页面与局部样式：固定题库使用 `levels.js`（凑十由核心生成可配完的牌局），七巧板使用 `geometry.js`，小车解堵使用分片运行的 `solver.js`。翻牌和 Simon 在原页面增加儿童模式；推箱子另有 `kids-levels.js` 和 `solver.js`，保留经典 `LEVELS` 及旧核心调用。完成记录与模式偏好使用各游戏独立的版本化 localStorage 键；禁用存储仍可正常游戏。
 
-各游戏独立维护，共用样式会影响多个页面。新增游戏时补齐门户、相关游戏导航与 README 在线目录；发布检查从目录发现游戏，不依赖固定数量。`.pen` 文件是设计参考，不参与运行。
+首页以静态链接作为游戏目录，分类和别名由卡片的 `data-tags` 和 `data-alias` 提供。大厅使用 `mini-games:library:v1` 保存默认分类、历史开关和最近三个游戏标识，按进入页面的顺序去重。关闭记录或清空最近列表均不会修改单款游戏的进度。数字滑块用合法移动生成可解的初始布局，最佳步数按棋盘大小分别保存。
+
+各游戏独立维护，共用样式会影响多个页面。新增游戏时补齐门户卡片、游戏页的访问记录脚本、相关游戏导航与 README 在线目录；发布检查从目录发现游戏，不依赖固定数量。`.pen` 文件是设计参考，不参与运行。
 
 ## 打包与 URL
 
