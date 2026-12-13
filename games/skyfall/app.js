@@ -494,7 +494,7 @@ function frame(now) {
   draw();
   ui.heading.textContent = `你拿了 ${score} 分`;
   ui.result.textContent = `击倒 ${kills} 人 · 击败首领 ${victories} 次 · 射击 ${player.shots} 次 · 倒下 ${player.downs} 次`;
-  ui.start.textContent = '再来一局';
+  ui.start.textContent = '再次登机';
   ui.overlay.hidden = false;
   document.getElementById('pause').hidden = true;
   ui.start.focus();
@@ -538,7 +538,9 @@ function releaseInputs() {
   centreAim();
 }
 
-ui.start.addEventListener('click', () => {
+ui.start.addEventListener('click', () => startRound(true));
+document.getElementById('explore').addEventListener('click', () => startRound(false));
+function startRound(byPlane) {
   if (active) return;
   releaseInputs();
   reset();
@@ -552,13 +554,18 @@ ui.start.addEventListener('click', () => {
   ui.overlay.hidden = true;
   document.getElementById('pause').hidden = false;
   active = true;
-  startFlight();
-  document.getElementById('deploy').hidden=false;
-  setText(ui.status,'K 快进 · 开门后 L 跳出 · O 开伞');
+  if(byPlane){
+    startFlight();
+    setText(ui.status,'K 快进 · 开门后 L 跳出 · O 开伞');
+  }else{
+    landFlight(0,0);
+    updateWorldBar();
+    displayEquipment();
+  }
   draw();
   started = previous = performance.now();
   requestAnimationFrame(frame);
-});
+}
 
 function turn(dx, dy) {
   if (pausedAt !== null) return;

@@ -25,7 +25,10 @@ h2 { margin:7px 0; font-size:clamp(18px,2.8vw,36px); line-height:1.25 }
 button { cursor:pointer; font:bold 15px system-ui,sans-serif; border:0; padding:10px 16px; background:var(--gold); color:#17212c; touch-action:manipulation }
 button:hover { filter:brightness(1.1) }
 button:focus-visible, a:focus-visible { outline:2px solid white; outline-offset:3px }
-#start { width:100%; padding:12px; font-size:clamp(15px,1.7vw,23px); font-weight:900; clip-path:polygon(0 0,100% 0,100% 75%,96% 100%,0 100%) }
+.launch { display:grid; grid-template-columns:1fr 1fr; gap:8px; grid-column:1/-1 }
+.launch button { border-radius:6px; padding:11px 2px; font-size:clamp(15px,1.45vw,20px); font-weight:850 }
+#start { background:#264354; border:1px solid #69ada2; color:#e2fff9 }
+@media(max-width:650px){.mode-link{grid-column:1/-1;justify-self:center}}
 .life-option {display:flex;align-items:center;gap:7px;cursor:pointer;color:#9ceace;font:bold 14px system-ui;margin:0 0 12px}
 #immortal {accent-color:#ffbf48;margin:0;width:16px;height:16px}
 .mode-link { display:block; width:max-content; margin:14px auto 0; color:#f5f6f1; font-size:14px; text-underline-offset:4px }

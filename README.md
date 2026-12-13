@@ -126,6 +126,7 @@ Explore ten islands and 600-floor towers. Each island has a 400 HP guardian.
 Choose the two-hour round or switch to the [30-second round](https://couplelabs.github.io/games/games/skyfall/?mode=quick) on the start screen. Unlimited health is enabled by default. Uncheck it to take damage from enemies and disasters.
 
 - Choose “保存画面” to download the current canvas as a PNG. It only captures the game, including any displayed in-game photo.
+- Select “直接上岛” to start on the first island with the travel and weather controls available immediately. “登机出发” keeps the full flight.
 - The flight lasts ten minutes. K skips to the attack. When the door opens, press L to jump, then O to deploy the parachute. The round starts on landing.
 - Choose an island or press M to cycle destinations. Press G to travel, or F to fly and land. Enter a building to use its elevator. Each floor has separate loot.
 - Use Z for seasons, V for weather, N for day or night and X for disasters. Some opponents sleep at night. Equipping or switching guns wakes nearby sleepers. Shots carry farther.

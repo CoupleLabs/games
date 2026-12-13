@@ -76,9 +76,9 @@
     <canvas width="1120" height="630" aria-label="海岛突围游戏画面"></canvas>
     <div class="overlay" id="overlay"><div class="card">
       <small>10 座岛屿　/　600 层高塔　/　四季</small>
-      <h2 id="heading">两小时战斗模式</h2><p id="result">飞行 10 分钟后遇袭，可按 K 快进。舱门开启按 L 跳出，按 O 开伞。落地按 E 拾取，按 G 穿梭。</p>
+      <h2 id="heading">两小时战斗模式</h2><p id="result">直接上岛就能飞行、穿梭和换天气。也可登机 10 分钟，K 快进，L 跳出，O 开伞。</p>
       <label class="life-option"><input type="checkbox" id="immortal" checked> 无限生命</label>
-      <button id="start">登机出发　›</button>
+      <div class="launch"><button id="explore">直接上岛</button><button id="start">登机出发</button></div>
       <a class="mode-link" id="other-mode" href="?mode=quick">玩 30 秒版</a>
     </div></div>
   </section>
@@ -86,7 +86,7 @@
   <section id="world-bar" class="strip" hidden aria-label="十岛探索">
     <strong id="climate"></strong>
     <select id="destination" aria-label="穿梭目的地"></select>
-    <button data-action="KeyG">穿梭 G</button><button id="wings" data-action="KeyF">起飞 F</button>
+    <button data-action="KeyG">穿梭 G</button><button data-action="KeyE">拾取 E</button><button id="wings" data-action="KeyF">起飞 F</button>
     <button data-action="KeyZ">季节 Z</button><button data-action="KeyV">天气 V</button>
     <button data-action="KeyN">昼夜 N</button><button data-action="KeyX">灾害 X</button>
   </section>
