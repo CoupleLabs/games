@@ -57,6 +57,13 @@
     promotionCancel: document.getElementById("promotion-cancel"),
     moveList: document.getElementById("move-list"),
     historyCaption: document.getElementById("history-caption"),
+    reviewTools: document.getElementById("review-tools"),
+    reviewToggle: document.getElementById("review-toggle"),
+    reviewSteps: document.getElementById("review-steps"),
+    reviewFirst: document.getElementById("review-first"),
+    reviewPrev: document.getElementById("review-prev"),
+    reviewNext: document.getElementById("review-next"),
+    reviewLast: document.getElementById("review-last"),
   };
 
   if (!content || !modeCore || !gameCore || !progressCore || !aiCore) {
@@ -77,6 +84,7 @@
 
   const state = {
     chess: null,
+    review: null,
     selectedSquare: null,
     legalMoves: [],
     lastMoveSquares: new Set(),
@@ -512,7 +520,27 @@
     }
   }
 
+  function displayedGame() {
+    return state.review ? state.review.chess : state.chess;
+  }
+
+  function canReview() {
+    return state.chess && ["pvp", "ai"].includes(currentMode()) &&
+      !state.pendingPromotion && !state.ai.thinking;
+  }
+
+  function showPly(ply) {
+    if (!canReview()) return;
+    clearSelection();
+    els.moveAnimLayer.replaceChildren();
+    state.review = ply === null ? null : {
+      ply, chess: gameCore.reviewPosition(state.chess, ply),
+    };
+    render();
+  }
+
   function canHumanMoveNow() {
+    if (state.review) return false;
     if (!state.chess || !hasEngine()) {
       return false;
     }
@@ -703,6 +731,7 @@
   }
 
   function maybeScheduleAiMove(force) {
+    if (state.review) return;
     if (currentMode() !== "ai" || !state.chess) {
       return;
     }
@@ -846,7 +875,7 @@
       return;
     }
 
-    const pos = gameCore.getPositionStatus(state.chess);
+    const pos = gameCore.getPositionStatus(displayedGame());
     els.turnLabel.textContent = pos.turn === "w" ? "白方" : "黑方";
 
     if (currentMode() === "lesson") {
@@ -864,6 +893,11 @@
       return;
     }
 
+    if (state.review) {
+      els.statusMain.textContent = "实战复盘";
+      els.statusDetail.textContent = pos.statusText;
+      return;
+    }
     els.statusMain.textContent = pos.statusText;
     if (currentMode() === "ai" && state.ai.thinking) {
       els.statusDetail.textContent = `AI 思考中（深度 ${state.ai.depth}）`;
@@ -873,17 +907,18 @@
   }
 
   function renderBoard() {
+    const chess = displayedGame();
     const selected = state.selectedSquare;
     const legalTargets = new Set(state.legalMoves.map((move) => move.to));
-    const lastSquares = state.lastMoveSquares || new Set();
+    const lastSquares = state.review ? gameCore.getLastMoveSquareSet(chess) : state.lastMoveSquares;
     let checkSquare = null;
 
-    if (state.chess && gameCore.isInCheck(state.chess) && typeof state.chess.turn === "function") {
-      checkSquare = gameCore.findKingSquare(state.chess, state.chess.turn());
+    if (chess && gameCore.isInCheck(chess) && typeof chess.turn === "function") {
+      checkSquare = gameCore.findKingSquare(chess, chess.turn());
     }
 
     const orientation = getBoardOrientation();
-    const baseSquares = state.chess ? gameCore.getBoardSquares(state.chess) : buildEmptySquares();
+    const baseSquares = chess ? gameCore.getBoardSquares(chess) : buildEmptySquares();
     const squares = orientation === "b" ? baseSquares.slice().reverse() : baseSquares;
     const boardDisabled = !canHumanMoveNow();
 
@@ -957,11 +992,51 @@
 
   function renderHistory() {
     const rows = state.chess ? gameCore.getMoveHistory(state.chess) : [];
-    els.moveList.innerHTML = "";
+    const live = currentMode() === "pvp" || currentMode() === "ai";
+    const reviewing = Boolean(state.review);
+    const total = rows.length ? rows.length * 2 - (rows.at(-1).black ? 0 : 1) : 0;
+    const ply = state.review?.ply;
+    els.reviewTools.hidden = !live || !total;
+    els.reviewToggle.disabled = !canReview();
+    els.reviewToggle.textContent = reviewing ? "返回实战" : "复盘本局";
+    els.reviewSteps.hidden = !reviewing;
+    els.reviewFirst.disabled = els.reviewPrev.disabled = ply === 0;
+    els.reviewNext.disabled = els.reviewLast.disabled = ply === total;
+    els.moveList.replaceChildren();
     for (const row of rows) {
       const tr = document.createElement("tr");
-      tr.innerHTML = `<td>${row.moveNumber}</td><td>${row.white || ""}</td><td>${row.black || ""}</td>`;
-      els.moveList.appendChild(tr);
+      tr.insertCell().textContent = row.moveNumber;
+      for (const [i, san] of [row.white, row.black].entries()) {
+        const cell = tr.insertCell();
+        if (!san) continue;
+        if (!live) {
+          cell.textContent = san;
+          continue;
+        }
+        const step = 2 * (row.moveNumber - 1) + i + 1;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = san;
+        button.disabled = !canReview();
+        button.dataset.ply = step;
+        if (step === ply) button.setAttribute("aria-current", "step");
+        cell.append(button);
+      }
+      els.moveList.append(tr);
+    }
+    if (reviewing) {
+      els.historyCaption.textContent = "复盘 · " + ply + " / " + total + " 半回合";
+      const active = els.moveList.querySelector("[aria-current=step]");
+      const wrap = els.moveList.closest(".moves-table-wrap");
+      if (active) {
+        const top = active.getBoundingClientRect().top - wrap.getBoundingClientRect().top;
+        if (top < 36 || top + active.offsetHeight > wrap.clientHeight) {
+          wrap.scrollTop += top - wrap.clientHeight / 2;
+        }
+      } else {
+        wrap.scrollTop = 0;
+      }
+      return;
     }
 
     if (currentMode() === "lesson") {
@@ -1158,6 +1233,15 @@
     renderBoard();
     renderHistory();
     renderAiPanel();
+    // Replaying a line never resets the live game or schedules an AI turn.
+    const reviewing = Boolean(state.review);
+    for (const control of [...els.modeButtons, els.aiSide, els.aiDepth, els.aiStartNew]) {
+      control.disabled = reviewing;
+    }
+    if (reviewing) {
+      els.resetCurrent.disabled = true;
+      els.aiForceMove.disabled = true;
+    }
     renderPuzzlePanel();
     renderLessonPanel();
     renderPromotionPicker();
@@ -1165,6 +1249,19 @@
   }
 
   function bindEvents() {
+    els.reviewToggle.onclick = () => showPly(state.review ? null : 0);
+    els.reviewFirst.onclick = () => showPly(0);
+    els.reviewPrev.onclick = () => showPly(state.review.ply - 1);
+    els.reviewNext.onclick = () => showPly(state.review.ply + 1);
+    els.reviewLast.onclick = () => showPly(state.chess.history().length);
+    els.moveList.onclick = (event) => {
+      const button = event.target.closest("button[data-ply]");
+      if (button) {
+        showPly(Number(button.dataset.ply));
+        els.moveList.querySelector("[aria-current=step]")?.focus({ preventScroll: true });
+      }
+    };
+
     els.modeSwitch.addEventListener("click", function (event) {
       const button = event.target.closest("[data-mode]");
       if (!button) {
@@ -1191,7 +1288,7 @@
         render();
         return;
       }
-      const fen = state.chess.fen();
+      const fen = displayedGame().fen();
       if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
         navigator.clipboard
           .writeText(fen)

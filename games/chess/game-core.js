@@ -31,7 +31,7 @@
   function ensureChessAvailable() {
     const ChessCtor = getChessCtor();
     if (!ChessCtor) {
-      throw new Error("Chess.js is not loaded. Please check network/CDN access.");
+      throw new Error("本地棋库未加载，请检查 vendor/chess.min.js。");
     }
     return ChessCtor;
   }
@@ -69,6 +69,16 @@
       }
     }
     return chess;
+  }
+
+  // Both live modes start from the standard position. Reapply SAN so that
+  // castling, en passant and repetition history belong to the review only.
+  function reviewPosition(live, ply) {
+    const moves = live.history();
+    if (!Number.isInteger(ply) || ply < 0 || ply > moves.length) {
+      throw new RangeError("Invalid review position");
+    }
+    return createGameFromSetup(moves.slice(0, ply));
   }
 
   function replayLesson(lesson, stepIndex) {
@@ -291,6 +301,7 @@
     cloneEngine,
     createGameFromSetup,
     applySanSequence,
+    reviewPosition,
     replayLesson,
     getBoardSquares,
     getLegalMovesFrom,

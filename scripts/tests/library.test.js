@@ -19,12 +19,12 @@ test("the current catalog and game pages agree on IDs, filters and new game navi
     .filter((entry) => entry.isDirectory()).map((entry) => entry.name);
   assert.deepEqual(cards.map((c) => c[1]).sort(), names.sort());
   const tagged = (tag) => cards.filter((c) => c[2].split(" ").includes(tag)).map((c) => c[1]).sort();
-  assert.deepEqual(tagged("duo"), ["chess", "connect4", "reversi", "tictactoe", "xiangqi"]);
+  assert.deepEqual(tagged("duo"), ["chess", "connect4", "gomoku", "reversi", "tictactoe", "xiangqi"]);
   assert.equal(tagged("kids").length, 13);
   for (const name of names) {
     const page = fs.readFileSync(path.join(root, "games", name, "index.html"), "utf8");
     assert.ok(page.includes('src="../../src/library.js" data-game="' + name + '"'), name);
-    for (const slug of ["slider", "reversi"]) {
+    for (const slug of ["slider", "reversi", "gomoku"]) {
       assert.equal(page.split('href="../' + slug + '/index.html"').length, 2, name);
     }
   }

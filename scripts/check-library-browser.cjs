@@ -26,7 +26,7 @@ async function check(browser, width) {
 
   await visit();
   await press("[data-filter=duo]");
-  assert.equal(await find(".game-card:visible").count(), 5);
+  assert.equal(await find(".game-card:visible").count(), 6);
   await press('[aria-label="收藏黑白棋"]');
   await press("[data-filter=favorites]");
   assert.equal(await find(".game-card:visible").count(), 1);
@@ -60,6 +60,106 @@ async function check(browser, width) {
   await press("[data-filter=recent]");
   assert.equal(await find(".game-card:visible").count(), 0);
 
+  await visit("gomoku");
+  await find("#board button[tabindex='0']").focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  assert.equal(await find("#board button:nth-child(42).black").count(), 1);
+  await press("#undo");
+  for (const index of [0, 9, 1, 10, 2, 11, 3, 12, 4]) {
+    await press("#board button:nth-child(" + (index + 1) + ")");
+  }
+  assert.match(await read("#status"), /黑方获胜/);
+  assert.equal(await find(".win").count(), 5);
+  await press("#undo");
+  assert.equal(await read("#moves"), "8");
+  await press("[data-size='15']");
+  assert.equal(await find("#board button").count(), 225);
+  await press("#board button:last-child");
+  assert.equal(await read("#moves"), "1");
+  await fits();
+
+  await visit("nonogram");
+  await find("#level").selectOption("6");
+  await press("[data-cell='0']");
+  const practice = () => page.evaluate(() => localStorage.getItem("mini-games:nonogram:progress:v1"));
+  const before = await practice();
+  await press("#daily");
+  await press("#practice");
+  assert.equal(await find("#level").inputValue(), "6");
+  assert.equal(await find(".filled").count(), 1);
+  await visit();
+  await press("#daily-link");
+  await find('#daily[aria-pressed="true"]').waitFor();
+  assert.equal(await find("#level").isVisible(), false);
+  const answer = await page.evaluate(() => {
+    const entry = NonogramCore.dailyPuzzle(new Date(), NonogramLevels.length);
+    return NonogramLevels[entry.index].solution;
+  });
+  for (const [i, filled] of answer.entries()) {
+    if (filled) await press("[data-cell='" + i + "']");
+  }
+  assert.match(await read("#progress"), /已完成/);
+  assert.equal(await practice(), before);
+  await page.reload();
+  assert.match(await read("#progress"), /已完成/);
+  await press("#practice");
+  assert.equal(await find("#level").inputValue(), "6");
+  await visit();
+  assert.match(await read("#daily-link"), /已完成/);
+
+  await visit("chess");
+  const square = (name) => press("[data-square='" + name + "']");
+  const position = () => page.evaluate(() => [...document.querySelectorAll("#board .sq")]
+    .map((cell) => cell.getAttribute("aria-label")).sort());
+  const opening = await position();
+  await square("e2");
+  await square("e4");
+  const firstMove = await position();
+  await square("e7");
+  await square("e5");
+  const live = await position();
+  await press("#review-toggle");
+  assert.deepEqual(await position(), opening);
+  assert.equal(await find("#board button:disabled").count(), 64);
+  await press("#review-next");
+  assert.deepEqual(await position(), firstMove);
+  await press("#review-last");
+  assert.deepEqual(await position(), live);
+  await press("#review-prev");
+  await press("#review-first");
+  await press("[data-ply='1']");
+  assert.deepEqual(await position(), firstMove);
+  assert.ok(await find("#reset-current").isDisabled());
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", {
+    value: { writeText: async (fen) => { window.copiedFen = fen; } },
+  }));
+  await press("#copy-fen");
+  assert.match(await page.evaluate(() => window.copiedFen), /4P3.* b KQkq/);
+  await press("#flip-board");
+  await press("#review-toggle");
+  assert.deepEqual(await position(), live);
+  await square("g1");
+  await square("f3");
+  assert.equal(await read("[data-ply='3']"), "Nf3");
+  await press("[data-mode=ai]");
+  await find("#ai-depth").selectOption("2");
+  await square("e2");
+  await square("e4");
+  await find("[data-ply='2']").waitFor();
+  const aiPosition = await position();
+  await press("#review-toggle");
+  assert.ok(await find("#ai-force-move").isDisabled());
+  await press("#review-next");
+  await press("#review-toggle");
+  assert.deepEqual(await position(), aiPosition);
+  await press("[data-mode=lesson]");
+  assert.ok(await find("#review-tools").isHidden());
+  await press("#lesson-next");
+  await press("[data-mode=puzzle]");
+  assert.ok(await find("#review-tools").isHidden());
+  await fits();
+
   await visit("sokoban");
   await find("#mode").selectOption("kids");
   await press("[data-dir=right]");
@@ -71,6 +171,7 @@ async function check(browser, width) {
   assert.match(await read('[href*="sokoban"] .progress'), /1\/12 · 回到第 3 关/);
   assert.match(await read('[href*="sudoku"] .progress'), /0\/24 · 回到第 5 关/);
   await press('[href*="sudoku"]');
+  await find("#level option").first().waitFor({ state: "attached" });
   assert.equal(await find("#level").inputValue(), "4");
 
   await visit("minesweeper");
@@ -96,6 +197,8 @@ async function check(browser, width) {
     await page.keyboard.press("Arrow" + move[0].toUpperCase() + move.slice(1));
   }
   await press("#try-robot");
+  await page.waitForURL(/\/robot\//);
+  await find("#level option").first().waitFor({ state: "attached" });
   assert.equal(await find("#level").inputValue(), "0");
   await press("#from-maze a");
   await find("#try-robot").waitFor({ state: "attached" });
@@ -148,9 +251,13 @@ async function check(browser, width) {
   await visit("snake");
   await press("#pause");
   await page.waitForFunction(() => document.querySelector("#best").textContent === "1");
+  await visit("nonogram");
+  await press("#daily");
+  await press("[data-cell='0']");
+  assert.equal(await find(".filled").count(), 1);
   assert.deepEqual(errors, []);
   await context.close();
-  console.log(width + "px library, reversi, progress, flags, maze, speeds and blocked storage passed");
+  console.log(width + "px library, board games, daily, review, progress, flags, maze, speeds and blocked storage passed");
 }
 
 (async () => {

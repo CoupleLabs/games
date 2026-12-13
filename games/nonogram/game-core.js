@@ -3,6 +3,12 @@
   else root.NonogramCore = factory();
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
+  function dailyPuzzle(date, count) {
+    if (!Number.isInteger(count) || count < 1) throw new RangeError("Missing daily puzzles");
+    const day = Math.floor(date.getTime() / 86400000);
+    return { date: date.toISOString().slice(0, 10), index: ((day % count) + count) % count };
+  }
+
   function clues(line) {
     const out = [];
     let run = 0;
@@ -137,6 +143,7 @@
     return deduction(s.level, s.cells);
   }
   return {
+    dailyPuzzle,
     clues,
     getLineCandidates,
     deduction,

@@ -33,6 +33,13 @@
     game.star = star;
   }
 
+  const dailyKey = "mini-games:nonogram:daily:v1";
+  function refreshDaily() {
+    let done = false;
+    try { done = localStorage.getItem(dailyKey) === new Date().toISOString().slice(0, 10); } catch {}
+    $("daily-link").textContent = done ? "数织今日已完成 ✓" : "数织每日一题 ↗";
+  }
+
   function refreshProgress() {
     for (const { id, card } of games) {
       const progress = GameLibrary.progress(id);
@@ -101,6 +108,7 @@
     if (!$("start-filter").value) $("start-filter").value = settings.start = "all";
     $("remember").checked = settings.remember;
     refreshProgress();
+    refreshDaily();
   }
 
   function update(changes, message) {
@@ -135,7 +143,9 @@
   current = settings.start;
   render();
   for (const id of ["tools", "random", "settings"]) $(id).hidden = false;
+  document.addEventListener("visibilitychange", refreshDaily);
   window.addEventListener("storage", (event) => {
+    if (event.key === dailyKey) refreshDaily();
     if (Object.values(GameLibrary.progressKeys).includes(event.key)) refreshProgress();
     if (event.key === GameLibrary.key || event.key === null) {
       load();

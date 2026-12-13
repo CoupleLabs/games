@@ -1,0 +1,44 @@
+#board {
+  --step: calc(100% / var(--cols));
+  --ink: #85572e;
+  background:
+    linear-gradient(90deg, transparent calc(50% - .6px), var(--ink) calc(50% - .6px) calc(50% + .6px), transparent calc(50% + .6px)),
+    linear-gradient(transparent calc(50% - .6px), var(--ink) calc(50% - .6px) calc(50% + .6px), transparent calc(50% + .6px)),
+    linear-gradient(140deg, #f6d99f, #e3ae66);
+  background-size: var(--step) var(--step), var(--step) var(--step), cover;
+  box-shadow: 0 0 0 3px #a3713a;
+}
+#board button {
+  position: relative;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  cursor: crosshair;
+}
+#board button[aria-disabled=true] { cursor: default; }
+#board button:focus-visible { outline-color: #19527b; }
+#board button::before {
+  content: "";
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+}
+#board .black::before, #board .white::before {
+  box-shadow: 0 2px 3px #3a240c80, inset 0 -2px 2px #0004;
+  background: radial-gradient(circle at 34% 24%, #43484d, #090e10 70%);
+}
+#board .white::before { background: radial-gradient(circle at 35% 28%, white, #eaeae6 65%, #a7b6b2); }
+#board .last::after {
+  content: "";
+  position: absolute;
+  inset: 39%;
+  border-radius: 50%;
+  background: #ffc459;
+  border: 1px solid #68430d;
+}
+#board .win::before { box-shadow: 0 0 0 2px #00845d, 0 0 0 3px #8effc8; }
+@media (hover: hover) {
+  #board [aria-disabled=false]:hover::before { background: #18261a44; }
+}
+#status { margin-top: 15px; text-align: center; color: var(--mint); }
+#sizes button { font-size: 14px; }

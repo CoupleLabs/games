@@ -43,6 +43,8 @@ button, .home-start, select { cursor: pointer; }
 button:disabled { opacity: .48; cursor: default; }
 button:not(:disabled):hover, .home-start:hover { border-color: var(--mint); filter: brightness(1.12); }
 :focus-visible { outline: 2px solid #ffca78; outline-offset: 3px; }
+.launch { flex-wrap: wrap; }
+#daily-link { padding: 10px 4px; color: var(--mint); font-size: 14px; text-underline-offset: 4px; }
 .home-hero {
   padding: 38px 0;
   background: url(./arcade.svg) right 7% center / min(40%, 435px) auto no-repeat;
@@ -51,7 +53,7 @@ h1 { font-size: clamp(44px, 6.2vw, 76px); letter-spacing: -.065em; line-height: 
 .home-copy p { color: #b9cbc3; margin: 12px 0 24px; }
 .tools { padding: 20px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
 #filters { flex-wrap: wrap; gap: 6px; }
-#filters button { padding-inline: 12px; }
+#filters button { padding-inline: 12px; justify-content: center; }
 #search { width: min(100%, 278px); margin-right: 8px; }
 #search::placeholder { color: var(--muted); }
 output { margin-left: auto; white-space: nowrap; font-size: 14px; }

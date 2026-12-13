@@ -31,6 +31,7 @@
         <a href="../pong/index.html" class="nav-item">$ pong</a>
         <a href="../robot/index.html" class="nav-item">$ robot</a>
         <a href="../simon/index.html" class="nav-item">$ simon</a>
+        <a href="../gomoku/index.html" class="nav-item">$ gomoku</a>
         <a href="../reversi/index.html" class="nav-item">$ reversi</a>
         <a href="../slider/index.html" class="nav-item">$ slider</a>
         <a href="../snake/index.html" class="nav-item">$ snake</a>
@@ -51,9 +52,13 @@
         数字表示一段连续涂色格的长度。两个数字之间至少空一格；0
         表示整行或整列留空。
       </p>
+      <div class="toolbar" role="group" aria-label="游戏模式">
+        <button id="practice" aria-pressed="true">普通关卡</button>
+        <button id="daily" aria-pressed="false">每日一题</button>
+      </div>
+      <p class="intro" id="daily-info" hidden>每 20 天轮换一遍。跨过 UTC 零点后，点击「每日一题」切换新题。完成记录与普通关卡分开保存。</p>
       <div class="toolbar">
-        <label
-          >选择关卡
+        <label id="picker">选择关卡
           <select id="level"></select></label
         ><span id="progress"></span>
       </div>

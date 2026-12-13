@@ -42,11 +42,12 @@ body {
 }
 
 .layout {
-  min-height: 100vh;
   display: grid;
-  grid-template-columns: minmax(320px, 430px) minmax(360px, 1fr);
+  grid-template-columns: minmax(290px, 36%) minmax(0, 1fr);
+  width: min(100%, 1220px);
   gap: 18px;
-  padding: 16px;
+  margin: 0 auto;
+  align-items: start;
 }
 
 .glass {
@@ -316,7 +317,7 @@ select {
 
 .board-stage {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
   gap: 14px;
   min-width: 0;
 }
@@ -361,10 +362,10 @@ select {
 }
 
 .board {
-  width: min(78vh, 100%, 820px);
+  width: min(62vh, 100%, 720px);
   aspect-ratio: 1;
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   grid-template-rows: repeat(8, 1fr);
   border-radius: 18px;
   overflow: hidden;
@@ -380,7 +381,8 @@ select {
   margin: 0;
   padding: 0;
   cursor: pointer;
-  font-size: clamp(1.7rem, 4vw, 3.2rem);
+  font-family: "DejaVu Sans", "Apple Symbols", sans-serif;
+  font-size: clamp(24px, 4.2vw, 6vh);
   line-height: 1;
   display: grid;
   place-items: center;
@@ -556,26 +558,7 @@ select {
   border-bottom: 0;
 }
 
-@media (max-width: 1100px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
-
-  .board-stage {
-    order: -1;
-  }
-
-  .board {
-    width: min(92vw, 720px);
-  }
-}
-
 @media (max-width: 680px) {
-  .mode-switch,
-  .actions-row {
-    grid-template-columns: 1fr;
-  }
-
   .mini-stats-grid {
     grid-template-columns: 1fr;
   }
@@ -588,10 +571,6 @@ select {
     grid-column: auto;
   }
 
-  .sq {
-    font-size: clamp(1.35rem, 9vw, 2.5rem);
-  }
-
   .moves-table-wrap {
     max-height: 24vh;
   }
@@ -601,4 +580,53 @@ select {
   .mode-btn {
     transition: none;
   }
+}
+
+/* The board and review controls share the width left by the game directory. */
+.sidebar { max-height: 100vh; overflow: auto; }
+.nav-item { color: #afbfce; }
+.main-content { min-width: 0; padding: 18px; gap: 12px; }
+.back-home { color: #72e6b6; align-self: flex-start; text-decoration: none; }
+.sq:disabled { opacity: 1; -webkit-text-fill-color: currentColor; }
+.side-panel, .moves-panel, .board-shell { min-width: 0; }
+.hint-line, .stat-card, .moves-head { overflow-wrap: anywhere; }
+.mode-btn:disabled, select:disabled { opacity: .55; cursor: default; }
+#review-tools:not([hidden]), #review-steps:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#review-tools { margin-top: 10px; }
+#review-toggle { color: #72e6b6; }
+#review-steps { flex: 1; }
+#review-steps .btn { flex: 1; white-space: nowrap; }
+.moves-table td { padding: 3px 8px; }
+.moves-table button {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: 15px var(--font-mono-ui);
+  color: var(--ink);
+  padding: 6px 10px;
+  min-height: 38px;
+  cursor: pointer;
+}
+.moves-table button:hover { border-color: #72e6b6; }
+.moves-table [aria-current=step] { background: #72e6b6; color: #08261b; }
+button:focus-visible { outline: 2px solid #ffcc75; outline-offset: -2px; }
+@media (max-width: 1100px) {
+  .sidebar { display: none; }
+}
+@media (max-width: 760px) {
+  .main-content { padding: 12px; }
+  .layout { grid-template-columns: minmax(0, 1fr); max-width: 520px; }
+  .board-stage { order: -1; }
+  .sq { font-size: clamp(23px, 8vw, 44px); }
+  .board-shell { padding: 4px; }
+  .move-anim-layer { inset: 4px; }
+  .mode-switch, .actions-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .actions-row.single-row { grid-template-columns: 1fr; }
+  .moves-panel { padding: 10px; }
+  #review-steps:not([hidden]) { flex-basis: 100%; }
+  #review-steps .btn { padding-inline: 3px; font-size: 13px; }
 }

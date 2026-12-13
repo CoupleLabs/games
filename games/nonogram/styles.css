@@ -225,3 +225,6 @@ body {
 .nonogram-layout #board-slot {
   min-width: 0;
 }
+
+.kids-main button[aria-pressed=true] { background: #69e3ab; color: #09241c; }
+#progress { color: #b9eed4; }

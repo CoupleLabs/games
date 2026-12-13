@@ -5,6 +5,7 @@ This repository contains small browser games.
 ## Online
 
 - [Home](https://naijoug.github.io/games/)
+- [五子棋](https://naijoug.github.io/games/games/gomoku/)
 - [黑白棋](https://naijoug.github.io/games/games/reversi/)
 - [数字滑块](https://naijoug.github.io/games/games/slider/)
 - [2048](https://naijoug.github.io/games/games/2048/)
@@ -47,7 +48,7 @@ This repository contains small browser games.
 
 ## Game Settings and discovery
 
-The portal has 29 games. Search by Chinese or English name, combine a search with a category, or launch a random game from the current results. The children's filter includes 10 dedicated activities and three games with an optional children's mode. Five games support same-device two-player play. With JavaScript disabled the directory links remain available.
+The portal has 30 games. Search by Chinese or English name, combine a search with a category, or launch a random game from the current results. The children's filter includes 10 dedicated activities and three games with an optional children's mode. Six games support same-device two-player play. With JavaScript disabled the directory links remain available.
 
 Open 游戏设置 (Game Settings) to choose the default category or turn recent history on or off. By default, the three most recently opened games are remembered in this browser, including visits via direct links. Turning history off clears this list without deleting individual game progress. Local storage is optional for these portal features.
 
@@ -55,6 +56,10 @@ Use the star beside a game to add or remove a favorite. 收藏 shows your favori
 
 - [GitHub product research](docs/research/README.md)
 - [Game Settings and expansion plan](docplus/2026-12-12-game-settings-and-games.md)
+
+## 五子棋
+
+同机两人，黑先白后。支持 9×9、13×13、15×15 棋盘。点击交叉点落子，或用 Tab 进入棋盘、方向键选点、回车或空格落子。横、竖、斜向连续五子及以上获胜，无禁手。满盘无人获胜则平局。悔棋退回一手，切换尺寸重新开局。
 
 ## 黑白棋
 
@@ -140,7 +145,7 @@ PLAYWRIGHT_MODULE_PATH=/absolute/path/to/playwright KIDS_BASE_URL=http://127.0.0
 
 The runner checks 1440px, 390px, and 320px viewports, game interactions, touch controls, navigation, storage failures and screenshots. `KIDS_SCREENSHOT_DIR` selects an output directory; the default is a disposable `kids-game-screenshots` folder under the system temporary directory. To check a preview hosted under the Pages project prefix, set `KIDS_BASE_URL` to that server's `/games` URL. No runtime dependencies or deployment changes are required.
 
-The optional library browser checks cover favorites, progress, Reversi, touch flagging, maze-to-robot navigation, speed changes and blocked storage. With the same local HTTP server and external Playwright setup, run the following command.
+The optional library browser checks cover favorites, progress, Reversi, Gomoku, daily nonograms, chess review, touch flagging, maze-to-robot navigation, speed changes and blocked storage. With the same local HTTP server and external Playwright setup, run the following command.
 
 ```bash
 PLAYWRIGHT_MODULE_PATH=/absolute/path/to/playwright GAMES_BASE_URL=http://127.0.0.1:8000 node scripts/check-library-browser.cjs
@@ -394,9 +399,10 @@ Repeat the growing sequence using the four shape/color pads or G/R/Y/B keys. Cla
 ### Controls
 
 - Click a piece, then click a highlighted target square to move
-- Use the left-side panel to switch modes and manage puzzle/lesson progress
-- `Reset` restarts the current mode
-- `Copy FEN` copies the current position for analysis/sharing
+- Use the controls to the left of the board on desktop or below the board on narrow screens to switch modes and manage puzzle/lesson progress
+- `重置当前模式` restarts the current mode outside review
+- Select a move in 着法记录 or use 复盘本局 to inspect the current PvP or AI game. Step through the moves, jump to the start or end, and select 返回实战 to resume the untouched live game. Review is unavailable while the computer is thinking or promotion is pending. Review history is limited to this page session.
+- `复制 FEN` copies the displayed position, including the selected review step
 
 ### Notes
 
@@ -456,4 +462,4 @@ fall back to a draw.
 
 ## 看数字画图
 
-20 道 5×5 数织，线索推理、涂格与标空。中文说明，支持鼠标、触摸和键盘，关卡进度保存在本地；无需账号。具体规则见游戏页面。
+20 道 5×5 数织，线索推理、涂格与标空。每日一题按 UTC 零点轮换，20 天一轮，可重复练习。当天完成标记与普通关卡进度分开保存。切换模式时保留本页内的棋盘，刷新后从题目初始状态开始。中文说明，支持鼠标、触摸和键盘，关卡进度保存在本地；无需账号。具体规则见游戏页面。

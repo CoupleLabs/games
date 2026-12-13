@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,58 +7,6 @@
   <link rel="stylesheet" href="../../src/style.css">
   <link rel="stylesheet" href="./styles.css">
 
-  <style>
-    /* Global Terminal Overrides for v1 */
-    body { margin: 0; }
-    
-    /* Strip out old backgrounds and colors */
-    .page, .layout, main, .board-wrap, .panel, .glass, .glass-sub { 
-      background: transparent !important; 
-      color: var(--text-primary) !important;
-      box-shadow: none !important;
-      border-radius: 0 !important;
-    }
-
-    .board, #board, canvas {
-      border: 1px solid var(--border-primary) !important;
-      background: var(--bg-elevated) !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-    }
-
-    button, .btn, .primary-btn {
-      background: transparent !important;
-      border: 1px solid var(--border-primary) !important;
-      color: var(--accent-green) !important;
-      font-family: var(--font-mono-ui) !important;
-      cursor: pointer !important;
-      border-radius: 0 !important;
-      text-transform: lowercase;
-    }
-    
-    button:before { content: "["; color: var(--text-secondary); }
-    button:after { content: "]"; color: var(--text-secondary); }
-
-    button:hover { border-color: var(--accent-green) !important; }
-    
-    /* Typography Overrides */
-    h1, h2, h3, h4, h5, h6 {
-      font-family: var(--font-mono-ui) !important;
-      color: var(--text-emphasis) !important;
-      text-transform: lowercase;
-    }
-
-    /* Strip rounded corners everywhere */
-    * { border-radius: 0 !important; }
-    
-    /* Make game-area take full width and height */
-    .game-area-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 100%;
-    }
-  </style>
   <script defer src="../../src/library.js" data-game="chess"></script>
 </head>
 <body>
@@ -81,6 +29,7 @@
       <a href="../minesweeper/index.html" class="nav-item ">$ minesweeper</a>
       <a href="../pong/index.html" class="nav-item ">$ pong</a>
       <a href="../simon/index.html" class="nav-item ">$ simon</a>
+      <a href="../gomoku/index.html" class="nav-item">$ gomoku</a>
       <a href="../reversi/index.html" class="nav-item">$ reversi</a>
       <a href="../slider/index.html" class="nav-item">$ slider</a>
       <a href="../snake/index.html" class="nav-item ">$ snake</a>
@@ -100,16 +49,7 @@
     </nav>
   </div>
   <div class="main-content">
-    <div class="header">
-      <div class="title-container">
-        <span class="title-prompt">&gt;</span>
-        <span class="title-text">game_chess</span>
-      </div>
-      <div class="subtitle">// initialized</div>
-    </div>
-    <div class="game-area">
-      <div class="game-area-wrapper">
-        
+    <a class="back-home" href="../../index.html">← 游戏大厅</a>
     <main class="layout">
       <section class="side-panel glass">
         <div class="hero">
@@ -280,7 +220,16 @@
         <section class="moves-panel glass">
           <div class="moves-head">
             <h2>着法记录</h2>
-            <p id="history-caption">实时更新</p>
+            <p id="history-caption" role="status">实时更新</p>
+          </div>
+          <div id="review-tools" hidden>
+            <button type="button" class="btn" id="review-toggle">复盘本局</button>
+            <div id="review-steps" hidden>
+              <button type="button" class="btn" id="review-first">开局</button>
+              <button type="button" class="btn" id="review-prev">上一步</button>
+              <button type="button" class="btn" id="review-next">下一步</button>
+              <button type="button" class="btn" id="review-last">末步</button>
+            </div>
           </div>
           <div class="moves-table-wrap">
             <table class="moves-table">
@@ -297,15 +246,7 @@
         </section>
       </section>
     </main>
-
-    
-    
-    
-    
-    
-    
-    
-  
+  </div>
 <script src="./vendor/chess.min.js"></script>
 <script src="./content.js"></script>
 <script src="./mode-core.js"></script>
@@ -313,8 +254,5 @@
 <script src="./ai.js"></script>
 <script src="./game-core.js"></script>
 <script src="./app.js"></script>
-      </div>
-    </div>
-  </div>
 </body>
 </html>

@@ -4,6 +4,11 @@
     levels = window.NonogramLevels;
   const $ = (id) => document.getElementById(id);
   const key = "mini-games:nonogram:progress:v1";
+  const dailyKey = "mini-games:nonogram:daily:v1";
+  const today = () => C.dailyPuzzle(new Date(), levels.length);
+  let daily = null;
+  let practiceState = null;
+  let dailyState = null;
   let saved = {};
   try {
     saved = JSON.parse(localStorage.getItem(key)) || {};
@@ -22,6 +27,7 @@
     hint = null,
     epoch = 0;
   function persist() {
+    if (daily) return;
     try {
       localStorage.setItem(
         key,
@@ -73,6 +79,21 @@
         ?.focus({ preventScroll: true });
   }
   function finish() {
+    if (daily) {
+      if (state.status === "won") {
+        daily.completed = true;
+        try {
+          const previous = localStorage.getItem(dailyKey);
+          // A previous day's open tab must not erase today's completion.
+          if (!previous || !/^\d{4}-\d{2}-\d{2}$/.test(previous) || previous < daily.date) {
+            localStorage.setItem(dailyKey, daily.date);
+          }
+        } catch {}
+        say("完成每日一题！你也可以回到普通关卡继续练习。");
+      }
+      $("progress").textContent = daily.date + " · " + (daily.completed ? "已完成" : "待挑战");
+      return;
+    }
     if (state.status === "won") {
       completed.add(levels[levelIndex].id);
       persist();
@@ -84,10 +105,10 @@
   function reset() {
     epoch++;
     hint = null;
-    state = C.createGame(levels[levelIndex]);
+    state = C.createGame(levels[daily ? daily.index : levelIndex]);
     $("level").value = levelIndex;
     persist();
-    say(levels[levelIndex].instruction || "慢慢观察，可以随时重开或查看提示。");
+    say(state.level.instruction || "慢慢观察，可以随时重开或查看提示。");
     render();
   }
   levels.forEach((l, i) => {
@@ -177,5 +198,44 @@
   function showHint() {
     say(hint?.text || "目前没有可以直接确定的格子，检查已有标记或试着撤销。");
   }
-  reset();
+  function switchMode(useDaily) {
+    if (daily) dailyState = { puzzle: daily, state };
+    else practiceState = state;
+    daily = null;
+    if (useDaily) {
+      const puzzle = today();
+      if (dailyState?.puzzle.date === puzzle.date) {
+        daily = dailyState.puzzle;
+        state = dailyState.state;
+      } else {
+        daily = puzzle;
+        try { daily.completed = localStorage.getItem(dailyKey) === daily.date; } catch {}
+        state = C.createGame(levels[daily.index]);
+      }
+    } else {
+      state = practiceState || C.createGame(levels[levelIndex]);
+    }
+    hint = null;
+    tool = 1;
+    $("level").value = levelIndex;
+    $("daily-info").hidden = !daily;
+    $("picker").hidden = $("next").hidden = !!daily;
+    $("practice").setAttribute("aria-pressed", String(!daily));
+    $("daily").setAttribute("aria-pressed", String(!!daily));
+    say(state.level.instruction || "慢慢观察，可以随时重开或查看提示。");
+    render();
+  }
+
+  function selectMode(useDaily) {
+    switchMode(useDaily);
+    if (location.protocol === "file:") return;
+    const url = new URL(location.href);
+    if (useDaily) url.searchParams.set("daily", "1");
+    else url.searchParams.delete("daily");
+    history.replaceState(null, "", url);
+  }
+
+  $("practice").onclick = () => selectMode(false);
+  $("daily").onclick = () => selectMode(true);
+  switchMode(new URLSearchParams(location.search).get("daily") === "1");
 })();

@@ -23,6 +23,7 @@
       <div class="launch">
         <a class="home-start" href="./games/2048/index.html">启动 2048 ↗</a>
         <button id="random" hidden>随机玩一款</button>
+        <a id="daily-link" href="./games/nonogram/index.html?daily=1">数织每日一题 ↗</a>
       </div>
     </section>
     <section class="tools" id="tools" aria-label="查找游戏" hidden>
@@ -46,6 +47,11 @@
         <span class="game-command">$ run 2048<small>益智</small></span>
         <strong>2048</strong>
         <span>合并相同数字，拼出 2048。</span>
+      </a>
+      <a class="game-card" href="./games/gomoku/index.html" data-tags="board duo" data-alias="五子连珠 五子棋 five in a row">
+        <span class="game-command">$ run gomoku<small>同机双人</small></span>
+        <strong>五子棋</strong>
+        <span>选一张棋盘，抢先连成五子。</span>
       </a>
       <a class="game-card" href="./games/reversi/index.html" data-tags="board duo ai" data-alias="黑白棋 翻转棋 奥赛罗 reversi othello">
         <span class="game-command">$ run reversi<small>同机双人 · 人机</small></span>
@@ -185,7 +191,7 @@
       <a class="game-card" href="./games/nonogram/index.html" data-tags="puzzle kids" data-alias="数织 逻辑绘图">
         <span class="game-command">$ run nonogram<small>儿童</small></span>
         <strong>看数字画图</strong>
-        <span>读懂行列线索，绘出 20 幅小图。</span>
+        <span>20 幅小图，支持每日一题。</span>
       </a>
     </section>
     <div id="empty" hidden>
