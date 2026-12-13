@@ -67,7 +67,7 @@
 
 1. 更新根 `index.html` 的游戏入口，使用 `./games/<slug>/index.html`。
 2. 更新当前 `games/*/index.html` 的内联导航，新页面也包含当时所有当前游戏；保留当前项标记。无需接入闲置的 `src/sidebar.js`，不修改 `v1/`。
-3. 更新根 `README.md` 的在线目录与本款玩法；发布 URL 为 `https://naijoug.github.io/games/games/<slug>/`。
+3. 更新根 `README.md` 的在线目录与本款玩法；发布 URL 为 `https://couplelabs.github.io/games/games/<slug>/`。
 4. 更新当前架构文档的游戏清单、总数及实际新增模块；只有游戏实施后才更新，规划阶段不能写成已存在。
 5. 共享 CSS 只有确认需要时才修改。检查已有页面的内联 `!important`、按钮伪元素和大小写转换，不整段复制它们造成图形按钮失真。
 
