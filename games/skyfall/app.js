@@ -9,9 +9,7 @@ let focal = 510;
 const near = .2;
 const cameraOffset = 1.02;
 const hourMode = new URLSearchParams(location.search).get('mode') !== 'quick';
-const rules = hourMode
-  ? {seconds:7200, speed:12, dropHeight:5.7, dropInterval:35}
-  : {seconds:30, speed:12, dropHeight:5.7, dropInterval:8};
+const rules = SkyfallCore.roundRules(hourMode);
 const roundSeconds = rules.seconds;
 const tileSize = 4;
 const pickupRadius = 6;

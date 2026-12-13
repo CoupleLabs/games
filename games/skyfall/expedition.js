@@ -31,18 +31,18 @@ function refillSquads(){
 function strikeBoss(b,shot,power=1){
   if(!b.hp||!shot||shot.hitBoss)return;
   shot.hitBoss=true;
-  b.hits=Math.min(b.limit,b.hits+power);
-  // A trigger pull counts once, even if several fragments arrive together.
-  b.hp=Math.max(0,Math.round(b.maxHp*Math.max(0,b.limit-b.hits)/b.limit)-b.crush);
-  b.flash=.18;hitMarker=.17;score+=35;
+  const hit=SkyfallCore.bossHit(b,power);
+  b.hits=hit.hits;b.hp=hit.hp;
+  b.flash=.18;hitMarker=.17;score+=hit.points;
   sound(270,100,.12,'triangle',.08);
   if(!b.hp)defeatBoss(b);
 }
 function defeatBoss(b){
   b.returnAt=elapsed+1;victories++;
-  score+=b.giant?2500:600;
+  const reward=SkyfallCore.bossReward(b.giant);
+  score+=reward;
   for(let i=0;i<5;i++)bursts.push({x:b.x+Math.sin(i*2)*2,z:b.z+Math.cos(i*2)*2,y:.95+i*2.5,life:.74,duration:.74,radius:3.8});
-  showNotice(b.name+'倒下了！  +'+(b.giant?2500:600));
+  showNotice(b.name+'倒下了！  +'+reward);
 }
 function jumpSlam(item){
   const land=item.island;

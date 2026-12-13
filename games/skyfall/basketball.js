@@ -1,7 +1,6 @@
 'use strict';
 // One ball, one release. The player's wrists and the free ball share a centre at separation.
 const ballRadius=.148;
-const hoopGravity=9.81;
 let shotMotion=null;
 function beginJumper(){
   const jumping=player.jump>.01||player.vy>0;
@@ -47,15 +46,8 @@ function basketballFlight(){
   const {fraction}=firstImpact(camera,dx,dy,dz);
   const ax=camera.x+dx*fraction-x,az=camera.z+dz*fraction-z;
   const targetY=Math.max(ballRadius,camera.y+dy*fraction);
-  const distance=Math.hypot(ax,az);
-  // Solve the upward and downward portions separately so the top is always above both endpoints.
-  const rise=clamp(.25+.105*distance,.48,3.35);
-  const apex=Math.max(y,targetY)+rise;
-  const up=Math.sqrt(2*(apex-y)/hoopGravity);
-  const time=up+Math.sqrt(2*(apex-targetY)/hoopGravity);
-  const landing=up+Math.sqrt(2*(apex-ballRadius)/hoopGravity);
-  return {x,y,z,vx:ax/time,vy:hoopGravity*up,vz:az/time,age:0,
-    lifetime:landing+.08,gravity:hoopGravity,ball:true,spinRate:clamp(distance/time*.94,7.4,14.5),
+  const flight=SkyfallCore.basketballTrajectory(y,ax,az,targetY,ballRadius);
+  return {x,y,z,...flight,age:0,ball:true,
     slam:shotMotion.jumping||player.jump>.01,island:regionId(player.x,player.z)};
 }
 function updateJumper(dt){
