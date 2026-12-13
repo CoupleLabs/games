@@ -54,6 +54,15 @@ test('elevator inventory is keyed per floor',()=>{
     assert.equal(unique.size,600);pickUpSupply();assert.equal(nearbySupply(),null);towerTravel(2);assert.ok(nearbySupply());
     towerTravel(600);assert.equal(nearbySupply(),null);`);
 });
+test('equipping wakes nearby sleepers, quiet actions and distant islands remain quiet',()=>{
+  game()(`{changeEquipment('KeyN');const near=targets[0],far=bosses[9];
+    assert.ok(near.sleeping&&bosses[0].sleeping&&far.sleeping);
+    changeEquipment('KeyJ');assert.ok(near.sleeping);
+    changeEquipment('KeyE');assert.ok(!near.sleeping&&!bosses[0].sleeping&&far.sleeping);
+    changeEquipment('KeyN');changeEquipment('KeyN');changeEquipment('KeyB');assert.ok(near.sleeping);
+    changeEquipment('KeyJ');assert.ok(!near.sleeping&&far.sleeping);
+    changeEquipment('KeyN');changeEquipment('KeyN');changeEquipment('KeyJ');assert.ok(!near.sleeping&&far.sleeping);}`);
+});
 test('night, local noise and subsequent guard relocation',()=>{
   game()(`if(!isNight())cycleClimate('KeyN');worldSleep(0);assert.ok(bosses[0].sleeping);
     wakeByNoise();assert.ok(!bosses[0].sleeping);assert.ok(bosses[9].sleeping);

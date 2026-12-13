@@ -59,6 +59,7 @@ function changeEquipment(code) {
   if(['KeyZ','KeyV','KeyN','KeyX'].includes(code)){cycleClimate(code);worldSleep(0);updateWorldBar();return;}
   if(code==='KeyM')return nextRoute();
   if(code==='KeyT')return switchDeck();
+  const previousItem=held;
   if(code==='KeyC') {
     if(player.jump===0&&!player.vy){player.vy=7.35;sound(180,290,.085,'sine',.055);}
   } else if(code==='KeyE')pickUpSupply();
@@ -79,6 +80,10 @@ function changeEquipment(code) {
     }
   } else if(code.startsWith('Shift')&&!dashWait){
     dashLeft=.72;dashWait=4;sound(240,80,.17,'triangle',.06);
+  }
+  if(held==='gun'&&code!=='KeyE'&&(previousItem!=='gun'||code==='KeyJ')){
+    sound(420,660,.09,'triangle',.06);
+    wakeByNoise(.7);
   }
   firePending=false;
   displayEquipment();
@@ -143,7 +148,7 @@ function pickUpSupply(){
   player.armor=player.maxArmor;
   player.meds=player.repairs=player.beacons=Infinity;
   score+=first?25:100;
-  if(first||drop.indoor||drop.broken){weaponIndex=drop.weaponId??2;held='gun';}
+  if(first||drop.indoor||drop.broken){weaponIndex=drop.weaponId??2;held='gun';wakeByNoise(.7);}
   inventoryUntil=elapsed+1.5;
   showNotice(drop.broken?'捡到 '+weapon().name:drop.indoor?floorName()+' · 已装备'+weapon().name:'空投已收取 · J 换枪 / B 黄金篮球');
   sound(540,920,.17,'triangle',.09);

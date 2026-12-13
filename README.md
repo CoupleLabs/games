@@ -128,7 +128,7 @@ Choose the two-hour round or switch to the [30-second round](https://couplelabs.
 - Choose “保存画面” to download the current canvas as a PNG. It only captures the game, including any displayed in-game photo.
 - The flight lasts ten minutes. K skips to the attack. When the door opens, press L to jump, then O to deploy the parachute. The round starts on landing.
 - Choose an island or press M to cycle destinations. Press G to travel, or F to fly and land. Enter a building to use its elevator. Each floor has separate loot.
-- Use Z for seasons, V for weather, N for day or night and X for disasters. Some opponents sleep at night. Nearby noise wakes them.
+- Use Z for seasons, V for weather, N for day or night and X for disasters. Some opponents sleep at night. Equipping or switching guns wakes nearby sleepers. Shots carry farther.
 - Guardians stop attacking in the sea. They can crush crates, the DJ booth and the island. Reach another island to restore trees and buildings.
 - Move with WASD or the arrow keys, hold Shift to sprint and press C to jump. Aim with the mouse and drag with the right button to turn.
 - Press E to pick up nearby supplies, I to check your inventory and Q to call a drop.

@@ -148,9 +148,9 @@ function worldSleep(dt){
     if(b.quakeAt&&(b.sleeping||room||player.water>.1||!b.hp))b.quakeAt+=dt;
   }
 }
-function wakeByNoise(){
-  for(const t of targets)if(distanceFromPlayer(t)<18)t.sleeping=false;
-  for(const b of bosses)if(distanceFromPlayer(b)<36)b.sleeping=false;
+function wakeByNoise(volume=1){
+  for(const t of targets)if(t.sleeping&&distanceFromPlayer(t)<18*volume)t.sleeping=false;
+  for(const b of bosses)if(b.sleeping&&distanceFromPlayer(b)<36*volume)b.sleeping=false;
 }
 function relocateSlot(t){
   const slot=t.slot;if(!slot)return;
