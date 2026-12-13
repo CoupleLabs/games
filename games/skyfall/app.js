@@ -630,6 +630,24 @@ for (const button of document.querySelectorAll('[data-action]')) {
 ui.heading.textContent = hourMode ? '十岛空降 · 两小时' : '十岛空降 · 30 秒';
 otherMode.textContent = hourMode ? '玩 30 秒版' : '玩两小时版';
 otherMode.href = hourMode ? '?mode=quick' : '?mode=hour';
+// Export only the in-game canvas, never the rest of the desktop.
+const captureButton=document.getElementById('capture');
+captureButton.addEventListener('click',()=>{
+  const message=document.getElementById('photo-note');
+  const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+  const save=document.createElement('a');
+  try{
+    save.download='Skyfall-'+stamp+'.png';
+    save.href=canvas.toDataURL('image/png');
+    if(!save.href.startsWith('data:image/png'))throw new Error('No image');
+    document.body.appendChild(save);
+    save.click();
+    setText(message,'已请求保存 PNG · 查看下载');
+  }catch{
+    setText(message,'图片没能导出，请重试');
+  }finally{save.remove();}
+});
+
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&active&&pausedAt===null)togglePause();
 });

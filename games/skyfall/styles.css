@@ -52,7 +52,7 @@ kbd { color:#f6f8fa; background:#263b48; padding:3px 6px; border:1px solid #4658
 }
 @media (max-width:420px) { .brand svg { display:none } h1 { font-size:17px } .card { width:46% } .card p { font-size:10px } h2 { font-size:14px } }
 .vital-row {display:flex;align-items:center;justify-content:space-between;min-height:34px;margin-bottom:6px;color:#a3e8cc;font:600 14px system-ui}
-#pause {background:#2c4658;color:#e2eff4;padding:5px 15px;font-size:13px}
+#capture, #pause {background:#2c4658;color:#e2eff4;padding:5px 15px;font-size:13px}
 .kit output:empty{display:none}
 .actions{grid-template-columns:repeat(3,minmax(42px,auto))}
 @media(max-width:520px){.touch button{font-size:12px;padding:0 3px}.pad{grid-template-columns:repeat(3,34px)}.actions{grid-template-columns:repeat(3,minmax(40px,1fr))}.touch{gap:4px}.vital-row{min-height:28px;font-size:12px}.help{margin-bottom:5px}}
