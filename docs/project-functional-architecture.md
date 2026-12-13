@@ -65,7 +65,7 @@ _site/
 | 历史门户 | `/v1/` | `/games/v1/` |
 | 历史游戏 | `/v1/games/<name>/` | `/games/v1/games/<name>/` |
 
-Pages 项目基路径为 `/games/`，源码目录也叫 `games/`，因此当前游戏 URL 包含两层 `games`。例如：[2048](https://naijoug.github.io/games/games/2048/)。保留现有路径结构，并使用相对链接兼容本地和 Pages 部署。
+Pages 项目基路径为 `/games/`，源码目录也叫 `games/`，因此当前游戏 URL 包含两层 `games`。例如：[2048](https://couplelabs.github.io/games/games/2048/)。保留现有路径结构，并使用相对链接兼容本地和 Pages 部署。
 
 站点不需要 npm 安装、打包器或服务端。共享样式引用了外部 Google Fonts；静态资源检查不保证外部字体服务可用。
 
