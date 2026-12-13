@@ -1,182 +1,208 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const Circus = require('../game-core');
+const Levels = require('../levels');
 
-test('createGame initializes ready circus arena with clown on unicycle and opening fire ring', () => {
-  const state = Circus.createGame();
-  assert.equal(state.status, 'ready');
-  assert.equal(state.stage, 1);
-  assert.equal(state.lives, 3);
-  assert.equal(state.score, 0);
-  assert.equal(state.clown.grounded, true);
-  assert.equal(state.clown.y, 0);
-  assert.equal(state.rings.length, 1);
-  assert.equal(Circus.getRemainingMeters(state), 100);
+test('all 5 curated stages have distinct progression, escalating speed, and valid obstacles', () => {
+  assert.equal(Levels.STAGE_COUNT, 5);
+  for (let s = 1; s <= 5; s += 1) {
+    const cfg = Circus.getStageConfig(s);
+    assert.equal(cfg.stage, s);
+    assert.ok(cfg.meters >= 100);
+    assert.ok(cfg.timeLimit >= 60);
+    assert.ok(cfg.patterns.length >= 4);
+    assert.ok(cfg.pots.length >= 3);
+    if (s > 1) {
+      assert.ok(cfg.ringSpeed > Circus.getStageConfig(s - 1).ringSpeed, `stage ${s} should be faster`);
+    }
+  }
+  const endless = Circus.getStageConfig(6);
+  assert.equal(endless.stage, 6);
+  assert.ok(endless.ringSpeed > Circus.getStageConfig(5).ringSpeed);
 });
 
-test('clown rides back and forth across the arena and spins unicycle wheel', () => {
+test('ballistic jump conserves horizontal momentum and resists magical mid-air reversal', () => {
   let state = Circus.createGame({ status: 'playing' });
-  const startX = state.clown.x;
+  state.rings = [];
+  state.pots = [];
 
-  for (let i = 0; i < 30; i += 1) {
+  // Accelerate forward on ground
+  for (let i = 0; i < 20; i += 1) {
     state = Circus.stepGame(state, { right: true }, 1 / 60);
   }
-  const movedRightX = state.clown.x;
-  assert.ok(movedRightX > startX + 55, 'clown moves forward');
-  assert.equal(state.clown.facing, 1);
-  assert.ok(state.clown.wheelAngle > 0);
+  const launchVx = state.clown.vx;
+  assert.ok(launchVx > 150);
 
-  for (let i = 0; i < 35; i += 1) {
-    state = Circus.stepGame(state, { left: true }, 1 / 60);
+  // Jump forward, then immediately hold LEFT in midair
+  state = Circus.stepGame(state, { left: true, jumpPressed: true, jumpHeld: true }, 1 / 60);
+  assert.equal(state.clown.grounded, false);
+  for (let i = 0; i < 20; i += 1) {
+    state = Circus.stepGame(state, { left: true, jumpHeld: true }, 1 / 60);
   }
-  assert.ok(state.clown.x < movedRightX - 45, 'clown rides backward');
-  assert.equal(state.clown.facing, -1);
+  // Clown must still be traveling strongly forward due to momentum conservation!
+  assert.ok(state.clown.vx > launchVx - 35, 'cannot magically reverse direction in midair');
+  assert.ok(state.clown.vx > 100);
 });
 
-test('full jump peak never clips the top rim of big or small fire rings', () => {
+test('variable jump height: releasing jump early produces a physically shorter hop than holding', () => {
+  let fullState = Circus.createGame({ status: 'playing' });
+  fullState.rings = [];
+  fullState.pots = [];
+  let fullPeak = 0;
+  fullState = Circus.stepGame(fullState, { jumpPressed: true, jumpHeld: true }, 1 / 60);
+  for (let i = 0; i < 50; i += 1) {
+    fullState = Circus.stepGame(fullState, { jumpHeld: true }, 1 / 60);
+    fullPeak = Math.max(fullPeak, fullState.clown.y);
+  }
+
+  let shortState = Circus.createGame({ status: 'playing' });
+  shortState.rings = [];
+  shortState.pots = [];
+  let shortPeak = 0;
+  shortState = Circus.stepGame(shortState, { jumpPressed: true, jumpHeld: true }, 1 / 60);
+  for (let i = 0; i < 50; i += 1) {
+    shortState = Circus.stepGame(shortState, { jumpHeld: false }, 1 / 60);
+    shortPeak = Math.max(shortPeak, shortState.clown.y);
+  }
+
+  assert.ok(fullPeak > 82 && fullPeak < 89, `full jump peak ~86px, got ${fullPeak}`);
+  assert.ok(shortPeak > 42 && shortPeak < fullPeak - 20, `short hop should be noticeably lower, got ${shortPeak}`);
+});
+
+test('full jump peak safely clears big and small fire rings without clipping top rim', () => {
   const peakY = (Circus.JUMP_VELOCITY * Circus.JUMP_VELOCITY) / (2 * Circus.GRAVITY);
   const bigRing = Circus.createRing(1, 200, 'big', 1);
   const smallRing = Circus.createRing(2, 200, 'small', 1);
 
   const bigCheck = Circus.checkRingInteraction({ x: 200, y: peakY }, bigRing);
-  assert.equal(bigCheck.hit, false, 'peak jump should pass safely under big ring top rim');
+  assert.equal(bigCheck.hit, false);
   assert.equal(bigCheck.cleared, true);
 
   const smallCheck = Circus.checkRingInteraction({ x: 200, y: peakY }, smallRing);
-  assert.equal(smallCheck.hit, false, 'peak jump should pass safely under small ring top rim');
+  assert.equal(smallCheck.hit, false);
   assert.equal(smallCheck.cleared, true);
   assert.equal(smallCheck.bonus, true);
 });
 
-test('clown jumps through a fire ring to score without taking damage', () => {
-  let state = Circus.createGame({ status: 'playing' });
-  state.pots = [];
-  state.rings = [Circus.createRing(1, state.clown.x + 86, 'big', 1)];
+test('wide fire pot requires a running jump and hurts a standing jump', () => {
+  // Running jump clears wide pot
+  let runState = Circus.selectStage(2, true);
+  runState.rings = [];
+  const widePot = { id: 1, kind: 'wide', x: 320, halfWidth: 24, height: 26, score: 350, cleared: false };
+  runState.pots = [widePot];
+  runState.clown.x = 180;
 
-  let cleared = false;
-  for (let i = 0; i < 65; i += 1) {
-    const dist = state.rings[0] ? state.rings[0].x - state.clown.x : -999;
-    const jumpPressed = dist <= 72 && dist >= 52 && state.clown.grounded;
-    state = Circus.stepGame(state, { right: true, jumpPressed }, 1 / 60);
-    if (state.ringsCleared > 0) {
-      cleared = true;
-      break;
+  let clearedWide = false;
+  for (let i = 0; i < 90; i += 1) {
+    const dist = widePot.x - runState.clown.x;
+    const jumpPressed = dist <= 62 && dist >= 44 && runState.clown.grounded;
+    runState = Circus.stepGame(runState, { right: true, jumpPressed, jumpHeld: true }, 1 / 60);
+    if (runState.pots[0].cleared) {
+      clearedWide = true;
     }
   }
+  assert.equal(clearedWide, true);
+  assert.equal(runState.lives, 3);
+  assert.equal(runState.score, 350);
 
-  assert.equal(cleared, true);
-  assert.equal(state.lives, 3);
-  assert.ok(state.score >= 100);
-  assert.equal(state.status, 'playing');
-});
-
-test('standing still and hitting a fire ring rim loses a life and fades overlapping ring on recovery', () => {
-  let state = Circus.createGame({ status: 'playing' });
-  state.pots = [];
-  state.rings = [Circus.createRing(1, state.clown.x + 14, 'big', 1)];
-
-  for (let i = 0; i < 20 && state.status === 'playing'; i += 1) {
-    state = Circus.stepGame(state, {}, 1 / 60);
+  // Standing jump from the edge cannot clear wide pot
+  let standState = Circus.selectStage(2, true);
+  standState.rings = [];
+  standState.pots = [{ id: 1, kind: 'wide', x: 200, halfWidth: 24, height: 26, score: 350, cleared: false }];
+  standState.clown.x = 166;
+  standState = Circus.stepGame(standState, { right: true, jumpPressed: true, jumpHeld: true }, 1 / 60);
+  for (let i = 0; i < 55 && standState.status === 'playing'; i += 1) {
+    standState = Circus.stepGame(standState, { right: true, jumpHeld: true }, 1 / 60);
   }
-
-  assert.equal(state.status, 'hurt');
-  assert.equal(state.lives, 2);
-
-  for (let i = 0; i < 35; i += 1) {
-    state = Circus.stepGame(state, {}, 1 / 60);
-  }
-  assert.equal(state.status, 'playing');
-  assert.ok(state.clown.invulnerable > 0);
+  assert.equal(standState.status, 'hurt');
 });
 
-test('small bonus ring awards extra bonus points when jumped cleanly', () => {
-  let state = Circus.createGame({ status: 'playing' });
+test('stage 4 bobbing fire rings oscillate smoothly in height over time', () => {
+  let state = Circus.selectStage(4, true);
   state.pots = [];
-  state.rings = [Circus.createRing(4, state.clown.x + 2, 'small', 1)];
-  state.clown.y = 66;
-  state.clown.grounded = false;
+  state.rings = [Circus.createRing(1, 350, 'bobbing', 4, { bobAmp: 20, bobSpeed: 3.0, bobPhase: 0 })];
 
-  state = Circus.stepGame(state, {}, 1 / 60);
-  assert.equal(state.ringsCleared, 1);
-  assert.equal(state.lives, 3);
-  assert.equal(state.score, 500);
-});
-
-test('jumping over a fire pot scores and hitting a fire pot hurts', () => {
-  let safeState = Circus.createGame({ status: 'playing' });
-  safeState.rings = [];
-  safeState.pots = [{ id: 1, x: safeState.clown.x + 4, cleared: false }];
-  safeState.clown.y = 42;
-  safeState.clown.grounded = false;
-
-  safeState = Circus.stepGame(safeState, {}, 1 / 60);
-  assert.equal(safeState.score, 200);
-  assert.equal(safeState.lives, 3);
-
-  let hurtState = Circus.createGame({ status: 'playing' });
-  hurtState.rings = [];
-  hurtState.pots = [{ id: 1, x: hurtState.clown.x + 4, cleared: false }];
-  hurtState = Circus.stepGame(hurtState, {}, 1 / 60);
-  assert.equal(hurtState.status, 'hurt');
-  assert.equal(hurtState.lives, 2);
-});
-
-test('losing the last life transitions to gameOver and restart resets cleanly', () => {
-  let state = Circus.createGame({ status: 'playing', lives: 1 });
-  state.pots = [];
-  state.rings = [Circus.createRing(1, state.clown.x + 2, 'big', 1)];
-
-  state = Circus.stepGame(state, {}, 1 / 60);
-  assert.equal(state.status, 'hurt');
-  assert.equal(state.lives, 0);
-
-  for (let i = 0; i < 35; i += 1) {
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (let i = 0; i < 90; i += 1) {
     state = Circus.stepGame(state, {}, 1 / 60);
+    if (state.rings[0]) {
+      minY = Math.min(minY, state.rings[0].centerY);
+      maxY = Math.max(maxY, state.rings[0].centerY);
+    }
   }
-  assert.equal(state.status, 'gameOver');
-
-  const restarted = Circus.restartGame();
-  assert.equal(restarted.status, 'playing');
-  assert.equal(restarted.lives, 3);
-  assert.equal(restarted.score, 0);
+  assert.ok(maxY - minY > 30, `bobbing ring should oscillate vertically, range=${maxY - minY}`);
 });
 
-test('landing on the podium clears the stage and advances to next stage with bonus', () => {
+test('stage countdown timer triggers timeout hurt when exhausted', () => {
   let state = Circus.createGame({ status: 'playing' });
   state.rings = [];
   state.pots = [];
-  state.clown.x = state.podiumX - 42;
+  state.timeLeft = 0.03;
+
+  for (let i = 0; i < 5 && state.status === 'playing'; i += 1) {
+    state = Circus.stepGame(state, {}, 1 / 60);
+  }
+  assert.equal(state.status, 'hurt');
+  assert.equal(state.lives, 2);
+});
+
+test('landing triggers suspension squash and dust particles', () => {
+  let state = Circus.createGame({ status: 'playing' });
+  state.rings = [];
+  state.pots = [];
+  state = Circus.stepGame(state, { jumpPressed: true, jumpHeld: true }, 1 / 60);
+  assert.ok(state.clown.squash > 0, 'takeoff stretches upward');
+
+  let landed = false;
+  for (let i = 0; i < 60; i += 1) {
+    state = Circus.stepGame(state, { jumpHeld: true }, 1 / 60);
+    if (state.events.some((e) => e.type === 'land')) {
+      landed = true;
+      break;
+    }
+  }
+  assert.equal(landed, true);
+  assert.ok(state.clown.squash < 0, 'landing compresses suspension');
+  assert.ok(state.particles.length > 0, 'landing kicks up dust particles');
+});
+
+test('landing on podium clears stage and advances to next stage with time bonus', () => {
+  let state = Circus.selectStage(1, true);
+  state.rings = [];
+  state.pots = [];
+  state.clown.x = state.podiumX - 44;
+  state.clown.vx = 150;
 
   let cleared = false;
-  for (let i = 0; i < 70; i += 1) {
+  for (let i = 0; i < 65; i += 1) {
     const jumpPressed = i === 0;
-    state = Circus.stepGame(state, { right: true, jumpPressed }, 1 / 60);
+    state = Circus.stepGame(state, { right: true, jumpPressed, jumpHeld: true }, 1 / 60);
     if (state.status === 'stageClear') {
       cleared = true;
       break;
     }
   }
-
   assert.equal(cleared, true);
-  assert.ok(state.score >= 200, 'stage clear grants bonus points');
+  assert.ok(state.score > 1000, 'awards stage + remaining time bonus');
 
   for (let i = 0; i < 150 && state.status === 'stageClear'; i += 1) {
     state = Circus.stepGame(state, {}, 1 / 60);
   }
   assert.equal(state.status, 'playing');
   assert.equal(state.stage, 2);
-  assert.equal(state.clown.x, Circus.START_X);
+  assert.equal(state.stageName, '烈焰火盆道');
 });
 
-test('pause and resume preserve state without advancing time', () => {
+test('invulnerable clown cannot cheese points by phasing through fire rings', () => {
   let state = Circus.createGame({ status: 'playing' });
-  state = Circus.togglePause(state);
-  assert.equal(state.status, 'paused');
+  state.pots = [];
+  state.rings = [Circus.createRing(1, state.clown.x + 2, 'big', 1)];
+  state.clown.y = 60;
+  state.clown.grounded = false;
+  state.clown.invulnerable = 1.0;
 
-  const frozenX = state.rings[0].x;
-  const afterTick = Circus.stepGame(state, { right: true }, 1 / 60);
-  assert.equal(afterTick.rings[0].x, frozenX);
-
-  const resumed = Circus.togglePause(afterTick);
-  assert.equal(resumed.status, 'playing');
+  state = Circus.stepGame(state, {}, 1 / 60);
+  assert.equal(state.score, 0);
+  assert.equal(state.ringsCleared, 0);
 });

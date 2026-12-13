@@ -4,11 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#090e0d">
-    <meta name="description" content="红白机复古马戏团跳火圈：骑独轮车左右来回穿梭，起跳钻过燃烧的火圈与火盆，支持手机触屏游玩。">
+    <meta name="description" content="红白机复古马戏团跳火圈：物理惯性独轮车跳跃、5大主题关卡、宽火槽与升降火圈挑战，支持手机多点触控。">
     <title>马戏跳火圈 · Terminal Games</title>
     <link rel="stylesheet" href="../../src/style.css">
     <link rel="stylesheet" href="./styles.css">
     <script defer src="../../src/library.js" data-game="circus"></script>
+    <script defer src="./levels.js"></script>
     <script defer src="./game-core.js"></script>
     <script defer src="./app.js"></script>
   </head>
@@ -53,14 +54,14 @@
     <main class="circus-main">
       <header class="circus-topbar">
         <a href="../../index.html">← 游戏大厅</a>
-        <span class="cmd">$ run circus</span>
+        <span class="top-meta">最高分 <strong id="best">0</strong></span>
       </header>
 
       <section class="circus-shell" aria-label="马戏跳火圈游戏区">
         <div class="circus-head">
           <div class="title-block">
             <h1>马戏跳火圈</h1>
-            <p class="subtitle-text">骑独轮车左右来回穿梭，起跳钻过火圈、跃过火盆，冲上领奖台！</p>
+            <p class="subtitle-text" id="stage-subtitle">第 1 关 · 初入游乐场 — 掌握助跑起跳与大小火圈节奏</p>
           </div>
           <div class="toolbar">
             <button id="pause-btn" type="button" class="primary">开始</button>
@@ -72,8 +73,8 @@
 
         <dl class="hud" aria-label="游戏状态">
           <div><dt>得分</dt><dd id="score">0</dd></div>
-          <div><dt>最高分</dt><dd id="best">0</dd></div>
-          <div><dt>关卡</dt><dd id="stage">第 1 关</dd></div>
+          <div><dt>关卡</dt><dd id="stage">1-初入</dd></div>
+          <div><dt>计时</dt><dd id="timer">65s</dd></div>
           <div><dt>距终点</dt><dd id="distance">100m</dd></div>
           <div><dt>生命</dt><dd id="lives" aria-label="剩余生命">♥♥♥</dd></div>
         </dl>
@@ -82,9 +83,10 @@
           <canvas id="canvas" width="480" height="300" role="img" aria-label="马戏跳火圈游乐场画面"></canvas>
           <div id="overlay" class="overlay">
             <div class="overlay-card">
-              <p class="overlay-badge">FC 8-BIT CIRCUS</p>
+              <p class="overlay-badge" id="overlay-badge">FC 8-BIT CIRCUS · 5大关卡</p>
               <h2 id="overlay-title">小丑独轮车跳火圈</h2>
-              <p id="overlay-desc">左右来回骑行，起跳钻过燃烧的火圈！小火圈里有额外钱袋奖励。</p>
+              <p id="overlay-desc">助跑产生抛物线惯性，短按小跳、长按高跳！跨越宽火槽与连环火圈冲上领奖台。</p>
+              <div id="stage-picker" class="stage-picker" role="group" aria-label="选择关卡"></div>
               <button id="overlay-action" type="button" class="primary">开始表演</button>
             </div>
           </div>
@@ -104,13 +106,13 @@
           <div class="action-pad">
             <button id="btn-jump" type="button" class="pad-btn jump-btn" data-control="jump" aria-label="跳跃">
               <span class="pad-arrow">A</span>
-              <span class="pad-label">跳跃</span>
+              <span class="pad-label">短/长按跳</span>
             </button>
           </div>
         </div>
 
         <p class="controls-hint" id="status-hint" role="status">
-          键盘：← / → 或 A / D 来回骑行，空格 / ↑ / W 跳跃，P 暂停，R 重开 · 手机：下方手柄支持同时按方向与跳跃
+          键盘：←/→ 助跑来回骑行，轻按/长按 空格 控跳高，P 暂停，R 重开 · 手机：下方手柄支持多点触控
         </p>
       </section>
     </main>

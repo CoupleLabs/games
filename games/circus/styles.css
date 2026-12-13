@@ -22,7 +22,7 @@ body {
 .circus-main {
   width: min(880px, calc(100% - 260px));
   margin: 0 auto;
-  padding: 0 16px 16px;
+  padding: 0 16px 14px;
 }
 
 .circus-topbar {
@@ -34,14 +34,22 @@ body {
   font: 13px var(--font-mono-ui);
 }
 
-.circus-topbar a,
-.circus-topbar .cmd {
+.circus-topbar a {
   color: var(--mint);
   text-decoration: none;
 }
 
 .circus-topbar a:hover {
   text-decoration: underline;
+}
+
+.top-meta {
+  color: #a6b7b0;
+  font-variant-numeric: tabular-nums;
+}
+
+.top-meta strong {
+  color: var(--retro-gold);
 }
 
 .circus-shell {
@@ -68,7 +76,7 @@ body {
 .subtitle-text {
   color: #a8bab2;
   font-size: 13px;
-  line-height: 1.45;
+  line-height: 1.4;
   margin-top: 3px;
 }
 
@@ -128,7 +136,7 @@ button:enabled:hover {
   background: #0f1916;
   border: 1px solid #263831;
   border-radius: 10px;
-  padding: 6px 8px;
+  padding: 6px 6px;
   text-align: center;
 }
 
@@ -139,7 +147,7 @@ button:enabled:hover {
 
 .hud dd {
   margin-top: 2px;
-  font: 700 17px var(--font-mono-ui);
+  font: 700 16px var(--font-mono-ui);
   font-variant-numeric: tabular-nums;
   color: #f4fbf8;
   white-space: nowrap;
@@ -150,9 +158,12 @@ button:enabled:hover {
   letter-spacing: 2px;
 }
 
-#score,
-#best {
+#score {
   color: var(--retro-gold);
+}
+
+#timer.urgent {
+  color: #ff6b6b;
 }
 
 .stage-frame {
@@ -163,7 +174,7 @@ button:enabled:hover {
   border-radius: 14px;
   overflow: hidden;
   border: 2px solid #355246;
-  background: #121633;
+  background: #10142e;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
   touch-action: none;
   -webkit-user-select: none;
@@ -183,8 +194,8 @@ button:enabled:hover {
   inset: 0;
   display: grid;
   place-items: center;
-  padding: 16px;
-  background: rgba(11, 13, 28, 0.7);
+  padding: 12px;
+  background: rgba(11, 13, 28, 0.72);
 }
 
 .overlay[hidden] {
@@ -192,39 +203,77 @@ button:enabled:hover {
 }
 
 .overlay-card {
-  width: min(350px, 92%);
+  width: min(396px, 94%);
   background: #161830;
   border: 2px solid var(--retro-gold);
   border-radius: 12px;
-  padding: 16px 18px;
+  padding: 14px 16px;
   text-align: center;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
 }
 
 .overlay-badge {
   font: 700 11px var(--font-mono-ui);
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   color: var(--retro-gold);
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .overlay-card h2 {
-  font-size: clamp(19px, 2.8vw, 24px);
+  font-size: clamp(18px, 2.6vw, 23px);
   color: #ffffff;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .overlay-card p {
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 12px;
+  line-height: 1.45;
   color: #d6dfee;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
-.overlay-card button {
-  min-width: 144px;
-  min-height: 42px;
-  font-size: 15px;
+.stage-picker {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.stage-picker[hidden] {
+  display: none;
+}
+
+.stage-chip {
+  min-height: 36px;
+  padding: 4px 2px;
+  border-radius: 8px;
+  background: #1f2445;
+  border: 1px solid #3c4678;
+  color: #d9e2f2;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.15;
+}
+
+.stage-chip small {
+  font-size: 9px;
+  color: #ffd166;
+  margin-top: 2px;
+}
+
+.stage-chip[aria-pressed="true"] {
+  background: #2b3566;
+  border-color: var(--retro-gold);
+  color: #ffffff;
+}
+
+.overlay-card button.primary {
+  min-width: 148px;
+  min-height: 40px;
+  font-size: 14px;
 }
 
 .gamepad {
@@ -283,7 +332,7 @@ button:enabled:hover {
 }
 
 .jump-btn {
-  width: 108px;
+  width: 112px;
   min-height: 58px;
   border-radius: 999px;
   background: linear-gradient(180deg, #ff5954 0%, var(--retro-red) 100%);
@@ -375,7 +424,7 @@ button:enabled:hover {
   }
 
   .hud div {
-    padding: 5px 4px;
+    padding: 5px 3px;
     border-radius: 8px;
   }
 
@@ -384,20 +433,30 @@ button:enabled:hover {
   }
 
   .hud dd {
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .overlay-card {
-    padding: 13px 14px;
+    padding: 11px 12px;
   }
 
   .overlay-card h2 {
-    font-size: 18px;
+    font-size: 17px;
   }
 
   .overlay-card p {
-    font-size: 12px;
-    margin-bottom: 10px;
+    font-size: 11px;
+    margin-bottom: 8px;
+  }
+
+  .stage-chip {
+    min-height: 32px;
+    font-size: 11px;
+  }
+
+  .overlay-card button.primary {
+    min-height: 36px;
+    font-size: 13px;
   }
 
   .gamepad {
@@ -415,7 +474,7 @@ button:enabled:hover {
   }
 
   .jump-btn {
-    width: 104px;
+    width: 106px;
     min-height: 70px;
   }
 

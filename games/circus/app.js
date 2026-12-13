@@ -1,4 +1,4 @@
-/* global CircusCore */
+/* global CircusCore, CircusLevels */
 (function () {
   'use strict';
 
@@ -7,11 +7,12 @@
     VIEW_HEIGHT,
     GROUND_Y,
     PIXELS_PER_METER,
-    STAGE_METERS,
     START_X,
     PODIUM_HALF_WIDTH,
     PODIUM_HEIGHT,
+    getStageConfig,
     createGame,
+    selectStage,
     startGame,
     togglePause,
     restartGame,
@@ -19,13 +20,18 @@
     getRemainingMeters,
   } = CircusCore;
 
+  const { STAGES } = CircusLevels;
+
   const BEST_KEY = 'mini-games:circus:best:v1';
+  const CLEARED_KEY = 'mini-games:circus:cleared:v1';
 
   const canvas = document.getElementById('canvas');
   const ctx = canvas.getContext('2d');
   const scoreEl = document.getElementById('score');
   const bestEl = document.getElementById('best');
   const stageEl = document.getElementById('stage');
+  const stageSubtitleEl = document.getElementById('stage-subtitle');
+  const timerEl = document.getElementById('timer');
   const distanceEl = document.getElementById('distance');
   const livesEl = document.getElementById('lives');
   const pauseBtn = document.getElementById('pause-btn');
@@ -33,27 +39,32 @@
   const sfxBtn = document.getElementById('sfx-btn');
   const bgmBtn = document.getElementById('bgm-btn');
   const overlayEl = document.getElementById('overlay');
+  const overlayBadgeEl = document.getElementById('overlay-badge');
   const overlayTitleEl = document.getElementById('overlay-title');
   const overlayDescEl = document.getElementById('overlay-desc');
   const overlayActionEl = document.getElementById('overlay-action');
+  const stagePickerEl = document.getElementById('stage-picker');
   const padButtons = document.querySelectorAll('[data-control]');
 
-  // Scale backing store to crisp 2x logical resolution for smooth HiDPI / Retina rendering
+  // Crisp 2x HiDPI backing store
   const SCALE = 2;
   canvas.width = VIEW_WIDTH * SCALE;
   canvas.height = VIEW_HEIGHT * SCALE;
   ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
 
   let bestScore = loadBest();
-  let state = createGame();
+  let clearedStages = loadClearedStages();
+  let selectedStage = 1;
+  let state = createGame({ stage: selectedStage });
   let prevState = state;
+  let stageBannerTimer = 0;
 
-  // Input tracking (keyboard + multi-touch pointer)
-  const keyState = { left: false, right: false };
+  // Input tracking (keyboard + multi-touch pointer with jump-hold tracking for variable jump height)
+  const keyState = { left: false, right: false, jumpHeld: false };
   const activePointers = new Map();
   let queuedJump = false;
 
-  // Retro 8-bit WebAudio engine
+  // Retro 8-bit WebAudio synthesizer
   let audioCtx = null;
   let sfxEnabled = true;
   let bgmEnabled = false;
@@ -88,6 +99,27 @@
     } catch {
       // Keep in-memory best when storage is blocked.
     }
+  }
+
+  function loadClearedStages() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CLEARED_KEY) || '[]');
+      if (!Array.isArray(raw)) return new Set();
+      return new Set(raw.filter((n) => Number.isInteger(n) && n >= 1));
+    } catch {
+      return new Set();
+    }
+  }
+
+  function markStageCleared(stageNum) {
+    if (clearedStages.has(stageNum)) return;
+    clearedStages.add(stageNum);
+    try {
+      localStorage.setItem(CLEARED_KEY, JSON.stringify([...clearedStages]));
+    } catch {
+      // Keep in-memory cleared set when storage is blocked.
+    }
+    renderStagePicker();
   }
 
   function ensureAudio() {
@@ -130,7 +162,10 @@
     if (!sfxEnabled) return;
     switch (ev.type) {
       case 'jump':
-        playTone(260, 0.13, 'square', 0.06, 0, 620);
+        playTone(255, 0.13, 'square', 0.06, 0, 610);
+        break;
+      case 'land':
+        playTone(115, 0.05, 'triangle', 0.045 * (ev.impact || 0.6), 0, 72);
         break;
       case 'clearRing': {
         const lift = Math.min(6, (ev.streak || 1) - 1) * 35;
@@ -180,30 +215,69 @@
       if (note > 0) {
         playTone(note, 0.11, 'triangle', 0.04, 0);
       }
-    }, 155);
+    }, 150);
   }
 
-  function getPointerDirection() {
+  function renderStagePicker() {
+    stagePickerEl.innerHTML = '';
+    for (const stageCfg of STAGES) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'stage-chip';
+      btn.setAttribute('aria-pressed', String(stageCfg.stage === selectedStage));
+      const clearedMark = clearedStages.has(stageCfg.stage) ? ' ✓' : '';
+      const stars = '★'.repeat(stageCfg.stars);
+      btn.innerHTML = `<span>第${stageCfg.stage}关${clearedMark}</span><small>${stars}</small>`;
+      btn.addEventListener('click', () => {
+        ensureAudio();
+        selectedStage = stageCfg.stage;
+        state = selectStage(selectedStage, false);
+        prevState = state;
+        renderStagePicker();
+        updateHud();
+        btn.blur();
+      });
+      stagePickerEl.appendChild(btn);
+    }
+  }
+
+  function getPointerControls() {
     let left = false;
     let right = false;
+    let jumpHeld = false;
     for (const control of activePointers.values()) {
       if (control === 'left') left = true;
       if (control === 'right') right = true;
+      if (control === 'jump') jumpHeld = true;
     }
-    return { left, right };
+    return { left, right, jumpHeld };
   }
 
   function updatePadVisuals() {
-    const pointerDirs = getPointerDirection();
-    const jumpDown = [...activePointers.values()].includes('jump');
+    const pointer = getPointerControls();
     for (const btn of padButtons) {
       const control = btn.dataset.control;
       const active =
-        (control === 'left' && (keyState.left || pointerDirs.left)) ||
-        (control === 'right' && (keyState.right || pointerDirs.right)) ||
-        (control === 'jump' && jumpDown);
+        (control === 'left' && (keyState.left || pointer.left)) ||
+        (control === 'right' && (keyState.right || pointer.right)) ||
+        (control === 'jump' && (keyState.jumpHeld || pointer.jumpHeld));
       btn.classList.toggle('pressed', active);
     }
+  }
+
+  function beginSelectedStage() {
+    ensureAudio();
+    if (state.status === 'ready') {
+      state = startGame(state);
+      stageBannerTimer = 1.7;
+    } else if (state.status === 'paused') {
+      state = togglePause(state);
+    } else if (state.status === 'gameOver') {
+      state = restartGame(selectedStage);
+      stageBannerTimer = 1.7;
+    }
+    prevState = state;
+    updateHud();
   }
 
   function triggerJump() {
@@ -211,10 +285,12 @@
     if (state.status === 'ready') {
       state = startGame(state);
       prevState = state;
+      stageBannerTimer = 1.5;
       updateHud();
     } else if (state.status === 'gameOver') {
-      state = restartGame();
+      state = restartGame(selectedStage);
       prevState = state;
+      stageBannerTimer = 1.5;
       updateHud();
       return;
     }
@@ -224,26 +300,28 @@
   function handleStartOrPause() {
     ensureAudio();
     if (state.status === 'ready' || state.status === 'gameOver') {
-      state = startGame(state);
-      prevState = state;
+      beginSelectedStage();
     } else if (state.status === 'playing' || state.status === 'paused') {
       state = togglePause(state);
       prevState = state;
+      updateHud();
     }
     pauseBtn.blur();
-    updateHud();
   }
 
   function handleRestart() {
     ensureAudio();
-    state = restartGame();
+    state = restartGame(state.stage);
+    selectedStage = Math.min(STAGES.length, state.stage);
     prevState = state;
     queuedJump = false;
+    stageBannerTimer = 1.7;
     restartBtn.blur();
+    renderStagePicker();
     updateHud();
   }
 
-  // Unlock audio on first touch for iOS Safari / WeChat WebView
+  // Unlock audio on first touch for iOS Safari / WeChat / Lark WebView
   window.addEventListener('touchstart', ensureAudio, { passive: true, once: true });
 
   // Keyboard bindings
@@ -269,9 +347,11 @@
     }
     if (key === ' ' || key === 'ArrowUp' || key === 'w' || key === 'W' || key === 'z' || key === 'Z') {
       event.preventDefault();
+      keyState.jumpHeld = true;
       if (!event.repeat) {
         triggerJump();
       }
+      updatePadVisuals();
       return;
     }
     if (key === 'p' || key === 'P') {
@@ -293,12 +373,16 @@
     } else if (key === 'ArrowRight' || key === 'd' || key === 'D') {
       keyState.right = false;
       updatePadVisuals();
+    } else if (key === ' ' || key === 'ArrowUp' || key === 'w' || key === 'W' || key === 'z' || key === 'Z') {
+      keyState.jumpHeld = false;
+      updatePadVisuals();
     }
   });
 
   window.addEventListener('blur', () => {
     keyState.left = false;
     keyState.right = false;
+    keyState.jumpHeld = false;
     activePointers.clear();
     updatePadVisuals();
   });
@@ -323,6 +407,7 @@
       } else if (state.status === 'ready') {
         state = startGame(state);
         prevState = state;
+        stageBannerTimer = 1.5;
         updateHud();
       }
       updatePadVisuals();
@@ -343,17 +428,8 @@
   pauseBtn.addEventListener('click', handleStartOrPause);
   restartBtn.addEventListener('click', handleRestart);
   overlayActionEl.addEventListener('click', () => {
-    ensureAudio();
-    if (state.status === 'paused') {
-      state = togglePause(state);
-    } else if (state.status === 'gameOver') {
-      state = restartGame();
-    } else {
-      state = startGame(state);
-    }
-    prevState = state;
+    beginSelectedStage();
     overlayActionEl.blur();
-    updateHud();
   });
 
   sfxBtn.addEventListener('click', () => {
@@ -375,50 +451,61 @@
 
   // --- HUD ---
   function updateHud() {
+    const cfg = getStageConfig(state.stage);
+    const secLeft = Math.ceil(state.timeLeft);
+
     scoreEl.textContent = String(state.score);
     bestEl.textContent = String(bestScore);
     stageEl.textContent = `第 ${state.stage} 关`;
+    stageSubtitleEl.textContent = `第 ${state.stage} 关 · ${cfg.name}（${'★'.repeat(cfg.stars)}）— ${cfg.subtitle}`;
+    timerEl.textContent = `${secLeft}s`;
+    timerEl.classList.toggle('urgent', secLeft <= 15 && state.status === 'playing');
     distanceEl.textContent = `${getRemainingMeters(state)}m`;
     livesEl.textContent = state.lives > 0 ? '♥'.repeat(state.lives) : '—';
 
     if (state.status === 'ready') {
       pauseBtn.textContent = '开始';
       overlayEl.hidden = false;
-      overlayTitleEl.textContent = '小丑独轮车跳火圈';
-      overlayDescEl.textContent = '左右来回骑行，抓准时机起跳钻过燃烧的火圈！小火圈里的钱袋有额外高分。';
-      overlayActionEl.textContent = '开始表演';
+      stagePickerEl.hidden = false;
+      overlayBadgeEl.textContent = `第 ${cfg.stage} 关 · ${'★'.repeat(cfg.stars)} · ${cfg.meters}M / ${cfg.timeLimit}S`;
+      overlayTitleEl.textContent = cfg.name;
+      overlayDescEl.textContent = `${cfg.subtitle}。助跑保持抛物线惯性，短按小跳、长按高跳！`;
+      overlayActionEl.textContent = `开始第 ${cfg.stage} 关`;
     } else if (state.status === 'paused') {
       pauseBtn.textContent = '继续';
       overlayEl.hidden = false;
+      stagePickerEl.hidden = true;
+      overlayBadgeEl.textContent = `第 ${state.stage} 关 · ${cfg.name}`;
       overlayTitleEl.textContent = '表演暂停';
-      overlayDescEl.textContent = `当前第 ${state.stage} 关 · 得分 ${state.score} · 已钻过 ${state.ringsCleared} 个火圈`;
-      overlayActionEl.textContent = '继续游戏';
+      overlayDescEl.textContent = `当前得分 ${state.score} · 已钻过 ${state.ringsCleared} 个火圈 · 最高连跳 ${state.bestStreak}`;
+      overlayActionEl.textContent = '继续表演';
     } else if (state.status === 'gameOver') {
       pauseBtn.textContent = '重开';
       overlayEl.hidden = false;
+      stagePickerEl.hidden = false;
+      overlayBadgeEl.textContent = `最高分 ${bestScore} · 最高连跳 ${state.bestStreak}`;
       overlayTitleEl.textContent = `演出结束 · ${state.score} 分`;
-      overlayDescEl.textContent = `到达第 ${state.stage} 关，成功钻过 ${state.ringsCleared} 个火圈（历史最高 ${bestScore} 分）。`;
-      overlayActionEl.textContent = '再来一局';
+      overlayDescEl.textContent = `止步第 ${state.stage} 关「${cfg.name}」，钻过 ${state.ringsCleared} 个火圈。可选关卡再次挑战！`;
+      overlayActionEl.textContent = `重玩第 ${selectedStage} 关`;
     } else {
       pauseBtn.textContent = '暂停';
       overlayEl.hidden = true;
     }
   }
 
-  // --- Calm, High-Contrast Retro Circus Renderer ---
-  function drawSkyAndFairground(camX, t) {
-    // Deep twilight carnival night sky
+  // --- Calm, High-Contrast Stage-Themed Retro Renderer ---
+  function drawSkyAndFairground(camX, t, theme) {
     const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-    skyGrad.addColorStop(0, '#10142e');
-    skyGrad.addColorStop(0.58, '#1b2048');
-    skyGrad.addColorStop(1, '#2b1e48');
+    skyGrad.addColorStop(0, theme.skyTop);
+    skyGrad.addColorStop(0.58, theme.skyMid);
+    skyGrad.addColorStop(1, theme.skyBottom);
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, VIEW_WIDTH, GROUND_Y);
 
-    // Soft stationary carnival spotlights (calm ambient glow)
+    // Subtle ambient spotlights
     ctx.save();
     ctx.globalAlpha = 0.06;
-    ctx.fillStyle = '#ffe599';
+    ctx.fillStyle = theme.bulb;
     ctx.beginPath();
     ctx.moveTo(110, 190);
     ctx.lineTo(155, 22);
@@ -435,7 +522,7 @@
     ctx.fill();
     ctx.restore();
 
-    // Distant amusement park Ferris wheel (gentle slow rotation, subtle parallax)
+    // Distant amusement park Ferris wheel
     const wheelSpan = 560;
     const baseWheelX = 365 - ((camX * 0.1) % wheelSpan);
     for (const offset of [0, wheelSpan]) {
@@ -444,7 +531,7 @@
       const fy = 100;
       const r = 42;
       ctx.save();
-      ctx.strokeStyle = 'rgba(255, 214, 130, 0.22)';
+      ctx.strokeStyle = 'rgba(255, 214, 130, 0.2)';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.arc(fx, fy, r, 0, Math.PI * 2);
@@ -460,7 +547,7 @@
         ctx.moveTo(fx, fy);
         ctx.lineTo(gx, gy);
         ctx.stroke();
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 118, 108, 0.55)' : 'rgba(255, 209, 102, 0.55)';
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 118, 108, 0.5)' : 'rgba(255, 209, 102, 0.5)';
         ctx.fillRect(gx - 2.5, gy - 2, 5, 4);
       }
       ctx.beginPath();
@@ -472,37 +559,36 @@
       ctx.restore();
     }
 
-    // Classic striped red-and-cream circus tent top awning
+    // Stage-themed striped big-top tent awning
     const stripeW = 24;
     const awningShift = -((camX * 0.25) % (stripeW * 2));
     for (let i = -2; i < Math.ceil(VIEW_WIDTH / stripeW) + 4; i += 1) {
       const x = awningShift + i * stripeW;
-      ctx.fillStyle = ((i % 2) + 2) % 2 === 0 ? '#c92a3b' : '#f7e9cd';
+      ctx.fillStyle = ((i % 2) + 2) % 2 === 0 ? theme.tentRed : theme.tentCream;
       ctx.fillRect(x, 0, stripeW + 0.5, 22);
       ctx.beginPath();
       ctx.arc(x + stripeW / 2, 22, stripeW / 2, 0, Math.PI);
       ctx.fill();
     }
 
-    // Warm string lights beneath the tent awning
+    // Warm festoon bulbs
     const bulbSpan = 32;
     const bulbShift = -((camX * 0.25) % bulbSpan);
-    ctx.strokeStyle = 'rgba(255, 214, 128, 0.35)';
+    ctx.strokeStyle = 'rgba(255, 214, 128, 0.32)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(0, 34);
     ctx.lineTo(VIEW_WIDTH, 34);
     ctx.stroke();
     for (let x = bulbShift - bulbSpan; x < VIEW_WIDTH + bulbSpan; x += bulbSpan) {
-      ctx.fillStyle = '#ffe082';
+      ctx.fillStyle = theme.bulb;
       ctx.beginPath();
       ctx.arc(x, 36, 2.2, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
-  function drawBleachersAndBarrier(camX, t, celebrating) {
-    // Muted, calm circus stands so the clown and fire rings pop clearly in front
+  function drawBleachersAndBarrier(camX, t, celebrating, theme) {
     ctx.fillStyle = '#181e3b';
     ctx.fillRect(0, 146, VIEW_WIDTH, 46);
 
@@ -512,7 +598,6 @@
       ctx.fillRect(0, y, VIEW_WIDTH, 13);
     }
 
-    // Subtle seated audience silhouettes (calm during play, cheer gently on stageClear)
     const seatW = 22;
     const scroll = camX * 0.45;
     const firstSeat = Math.floor(scroll / seatW) - 1;
@@ -532,20 +617,20 @@
       }
     }
 
-    // Classic crimson circus ring wall with golden rail
-    ctx.fillStyle = '#9e1b2c';
+    // Circus barrier wall
+    ctx.fillStyle = theme.wall;
     ctx.fillRect(0, 192, VIEW_WIDTH, 56);
     ctx.fillStyle = '#ffd166';
     ctx.fillRect(0, 192, VIEW_WIDTH, 3);
-    ctx.fillStyle = '#701220';
+    ctx.fillStyle = theme.wallDark;
     ctx.fillRect(0, 240, VIEW_WIDTH, 8);
 
-    // Distance plaques every 10 meters (100M -> GOAL)
-    for (let meter = 0; meter <= STAGE_METERS; meter += 10) {
+    // Distance plaques every 10 meters
+    for (let meter = 0; meter <= state.stageMeters; meter += 10) {
       const worldX = START_X + meter * PIXELS_PER_METER;
       const sx = worldX - camX;
       if (sx < -40 || sx > VIEW_WIDTH + 40) continue;
-      const remaining = STAGE_METERS - meter;
+      const remaining = state.stageMeters - meter;
       const label = remaining === 0 ? 'GOAL' : `${remaining}M`;
 
       ctx.fillStyle = '#fff5d6';
@@ -563,18 +648,15 @@
   }
 
   function drawArenaFloor(camX) {
-    // Lower turf border
     ctx.fillStyle = '#257d46';
     ctx.fillRect(0, GROUND_Y, VIEW_WIDTH, VIEW_HEIGHT - GROUND_Y);
 
-    // Warm sawdust track
     ctx.fillStyle = '#cf6d31';
     ctx.fillRect(0, GROUND_Y, VIEW_WIDTH, 32);
 
     ctx.fillStyle = '#f2aa61';
     ctx.fillRect(0, GROUND_Y, VIEW_WIDTH, 3.5);
 
-    // Smoothly scrolling ground dashes (subpixel accurate — zero stepping jitter!)
     const dashStep = 40;
     const offset = -(camX % dashStep);
     ctx.fillStyle = '#ab521c';
@@ -585,42 +667,50 @@
 
   function drawFirePot(pot, camX, t) {
     const sx = pot.x - camX;
-    if (sx < -30 || sx > VIEW_WIDTH + 30) return;
+    if (sx < -45 || sx > VIEW_WIDTH + 45) return;
 
     const baseY = GROUND_Y;
+    const isWide = pot.kind === 'wide';
+    const hw = isWide ? 24 : 11;
+
+    // Shadow
     ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
-    ctx.fillRect(sx - 13, baseY + 1, 26, 4);
+    ctx.fillRect(sx - hw - 2, baseY + 1, (hw + 2) * 2, 4);
 
-    // Cauldron
+    // Iron cauldron / wide fire trough
     ctx.fillStyle = '#212333';
-    ctx.fillRect(sx - 11, baseY - 12, 22, 12);
+    ctx.fillRect(sx - hw, baseY - 12, hw * 2, 12);
     ctx.fillStyle = '#ffd166';
-    ctx.fillRect(sx - 13, baseY - 14, 26, 3);
+    ctx.fillRect(sx - hw - 2, baseY - 14, (hw + 2) * 2, 3);
     ctx.fillStyle = '#ff6b35';
-    ctx.fillRect(sx - 8, baseY - 8, 16, 2);
+    ctx.fillRect(sx - hw + 3, baseY - 8, hw * 2 - 6, 2);
 
-    // Smooth flickering flames
-    const flicker = Math.sin(t * 14 + pot.id) * 2.5;
-    ctx.fillStyle = '#e53935';
-    ctx.beginPath();
-    ctx.moveTo(sx - 10, baseY - 14);
-    ctx.lineTo(sx - 4, baseY - 25 - flicker);
-    ctx.lineTo(sx, baseY - 19);
-    ctx.lineTo(sx + 5, baseY - 27 + flicker);
-    ctx.lineTo(sx + 10, baseY - 14);
-    ctx.closePath();
-    ctx.fill();
+    // Flames (twin roaring peaks for wide fire trough!)
+    const peaks = isWide ? [-13, 0, 13] : [0];
+    for (let idx = 0; idx < peaks.length; idx += 1) {
+      const px = sx + peaks[idx];
+      const flicker = Math.sin(t * 14 + pot.id + idx * 1.7) * 2.5;
+      ctx.fillStyle = '#e53935';
+      ctx.beginPath();
+      ctx.moveTo(px - 10, baseY - 14);
+      ctx.lineTo(px - 4, baseY - 26 - flicker);
+      ctx.lineTo(px, baseY - 19);
+      ctx.lineTo(px + 5, baseY - 28 + flicker);
+      ctx.lineTo(px + 10, baseY - 14);
+      ctx.closePath();
+      ctx.fill();
 
-    ctx.fillStyle = '#ff9800';
-    ctx.beginPath();
-    ctx.moveTo(sx - 7, baseY - 14);
-    ctx.lineTo(sx, baseY - 24 - flicker * 0.6);
-    ctx.lineTo(sx + 7, baseY - 14);
-    ctx.closePath();
-    ctx.fill();
+      ctx.fillStyle = '#ff9800';
+      ctx.beginPath();
+      ctx.moveTo(px - 7, baseY - 14);
+      ctx.lineTo(px, baseY - 25 - flicker * 0.6);
+      ctx.lineTo(px + 7, baseY - 14);
+      ctx.closePath();
+      ctx.fill();
 
-    ctx.fillStyle = '#fff176';
-    ctx.fillRect(sx - 3.5, baseY - 19, 7, 5);
+      ctx.fillStyle = '#fff176';
+      ctx.fillRect(px - 3.5, baseY - 19, 7, 5);
+    }
   }
 
   function drawPodium(podiumX, camX, t, showHint) {
@@ -639,7 +729,6 @@
     ctx.fillStyle = '#ffd166';
     ctx.fillRect(sx - PODIUM_HALF_WIDTH - 3, topY - 2, width + 6, 5);
 
-    // Goal flag
     ctx.fillStyle = '#ffd166';
     ctx.fillRect(sx + PODIUM_HALF_WIDTH - 4, topY - 34, 3, 34);
     ctx.fillStyle = '#53e9ac';
@@ -655,42 +744,54 @@
       ctx.fillStyle = '#ffd166';
       ctx.font = 'bold 12px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('跳上领奖台!', sx, topY - 42 + bounce);
+      ctx.fillText('助跑跳上领奖台!', sx, topY - 42 + bounce);
     }
   }
 
-  function drawFireRingHalf(ring, ringX, camX, t, half) {
+  function drawFireRingHalf(ring, ringX, ringCenterY, camX, t, half) {
     const sx = ringX - camX;
     if (sx < -50 || sx > VIEW_WIDTH + 50) return;
 
-    const cy = GROUND_Y - ring.centerY;
+    const cy = GROUND_Y - ringCenterY;
     const rx = ring.radiusX;
     const ry = ring.radiusY;
     const startAngle = half === 'back' ? -Math.PI / 2 : Math.PI / 2;
     const endAngle = half === 'back' ? Math.PI / 2 : (Math.PI * 3) / 2;
+    const isBobbing = ring.kind === 'bobbing';
 
     ctx.save();
     ctx.globalAlpha = ring.alpha != null ? ring.alpha : 1;
 
-    // Suspension chain from top of circus tent
+    // Suspension chain (and visible brass pulley wheel for bobbing rings!)
     if (half === 'back') {
-      ctx.strokeStyle = 'rgba(220, 228, 244, 0.45)';
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = isBobbing ? 'rgba(255, 209, 102, 0.72)' : 'rgba(220, 228, 244, 0.45)';
+      ctx.lineWidth = isBobbing ? 2 : 1.4;
       ctx.beginPath();
       ctx.moveTo(sx, 22);
       ctx.lineTo(sx, cy - ry - 4);
       ctx.stroke();
+
+      if (isBobbing) {
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.arc(sx, 26, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#3b2410';
+        ctx.beginPath();
+        ctx.arc(sx, 26, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
-    // Outer fire halo (turns celebratory gold briefly right after clearing)
-    ctx.strokeStyle = ring.clearGlow > 0 ? '#53e9ac' : '#d92626';
+    // Outer fire halo
+    ctx.strokeStyle = ring.clearGlow > 0 ? '#53e9ac' : isBobbing ? '#e03165' : '#d92626';
     ctx.lineWidth = 9.5;
     ctx.beginPath();
     ctx.ellipse(sx, cy, rx, ry, 0, startAngle, endAngle);
     ctx.stroke();
 
-    // Mid orange ring
-    ctx.strokeStyle = ring.clearGlow > 0 ? '#ffd166' : '#ff8c1a';
+    // Mid flame ring
+    ctx.strokeStyle = ring.clearGlow > 0 ? '#ffd166' : isBobbing ? '#ff922b' : '#ff8c1a';
     ctx.lineWidth = 5.5;
     ctx.beginPath();
     ctx.ellipse(sx, cy, rx, ry, 0, startAngle, endAngle);
@@ -703,7 +804,7 @@
     ctx.ellipse(sx, cy, rx, ry, 0, startAngle, endAngle);
     ctx.stroke();
 
-    // Smooth flame tips along the hoop
+    // Animated flame tongues
     const tongueCount = ring.kind === 'small' ? 7 : 9;
     for (let i = 0; i <= tongueCount; i += 1) {
       const angle = startAngle + (i / tongueCount) * Math.PI;
@@ -714,7 +815,7 @@
       ctx.fillRect(px - 1.8, py - flameH, 3.6, flameH + 1.5);
     }
 
-    // Bonus hanging coin pouch inside small fire ring
+    // Bonus hanging coin pouch inside small fire rings
     if (half === 'back' && ring.hasBonus && !ring.bonusCollected) {
       const swing = Math.sin(t * 5 + ring.id) * 1.8;
       const bx = sx + swing;
@@ -741,8 +842,8 @@
     const sx = clownView.x - camX;
     const baseY = GROUND_Y - clownView.y;
 
-    // Ground shadow scales smoothly with height
-    const shadowScale = Math.max(0.35, 1 - clownView.y / 130);
+    // Ground contact shadow scales physically with height above floor
+    const shadowScale = Math.max(0.32, 1 - clownView.y / 135);
     ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
     ctx.beginPath();
     ctx.ellipse(sx, GROUND_Y + 2, 14 * shadowScale, 4 * shadowScale, 0, 0, Math.PI * 2);
@@ -751,12 +852,18 @@
     ctx.save();
     ctx.translate(sx, baseY);
 
+    // Physical squash/stretch on takeoff & landing suspension
+    const sq = clownView.squash || 0;
+    ctx.scale(1 - sq * 0.45, 1 + sq);
+
+    // Physical pitch tilt: leans into acceleration on ground, follows parabola tangent in midair
+    const airTilt = Math.max(-0.14, Math.min(0.14, -clownView.vy / 3400)) * clownView.facing;
     const tilt =
       status === 'hurt'
-        ? -clownView.facing * 0.16
+        ? -clownView.facing * 0.18
         : !clownView.grounded
-          ? clownView.facing * 0.07
-          : (clownView.vx / 180) * 0.06;
+          ? airTilt
+          : (clownView.vx / 220) * 0.08;
     ctx.rotate(tilt);
 
     // --- Unicycle ---
@@ -794,7 +901,7 @@
     ctx.fillStyle = '#e53935';
     ctx.fillRect(-6, -26, 12, 4);
 
-    // Pedals & pumping feet
+    // Pedals & shoes
     const pedalX = Math.cos(clownView.wheelAngle) * 5;
     const pedalY = Math.sin(clownView.wheelAngle) * 5;
 
@@ -811,7 +918,7 @@
     ctx.fillRect(pedalX - 4, wheelCy + pedalY - 2, 8, 4);
     ctx.fillRect(-pedalX - 4, wheelCy - pedalY - 2, 8, 4);
 
-    // --- Clown Body (crisp dark outline for high contrast) ---
+    // --- Clown Body ---
     ctx.fillStyle = '#0e1326';
     ctx.fillRect(-8, -43, 16, 19);
 
@@ -822,11 +929,9 @@
     ctx.fillRect(2, -34, 3, 3);
     ctx.fillRect(-3, -30, 3, 3);
 
-    // White ruffled collar
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(-8, -43, 16, 3);
 
-    // Balancing arms
     const armLift = status === 'stageClear' ? -11 : !clownView.grounded ? -8 : Math.sin(t * 6) * 2;
     ctx.strokeStyle = '#ffd166';
     ctx.lineWidth = 3;
@@ -850,7 +955,6 @@
     ctx.fillStyle = '#fff9f0';
     ctx.fillRect(-6, -54, 12, 11);
 
-    // Party hat
     ctx.fillStyle = '#ffd166';
     ctx.beginPath();
     ctx.moveTo(-4, -55);
@@ -861,7 +965,6 @@
     ctx.fillStyle = '#ff3b30';
     ctx.fillRect(-1, -65, 3, 3);
 
-    // Eyes, red nose & mouth
     const faceShift = clownView.facing >= 0 ? 1 : -1;
     ctx.fillStyle = '#111827';
     if (status === 'hurt') {
@@ -943,21 +1046,39 @@
 
   function drawTopCanvasBanner() {
     if (state.status === 'stageClear') {
-      ctx.fillStyle = 'rgba(12, 16, 36, 0.8)';
-      ctx.fillRect(VIEW_WIDTH / 2 - 124, 52, 248, 42);
+      ctx.fillStyle = 'rgba(12, 16, 36, 0.82)';
+      ctx.fillRect(VIEW_WIDTH / 2 - 144, 50, 288, 44);
       ctx.strokeStyle = '#ffd166';
       ctx.lineWidth = 2;
-      ctx.strokeRect(VIEW_WIDTH / 2 - 124, 52, 248, 42);
+      ctx.strokeRect(VIEW_WIDTH / 2 - 144, 50, 288, 44);
       ctx.fillStyle = '#ffd166';
       ctx.font = 'bold 14px monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`第 ${state.stage} 关通过! 准备下一关…`, VIEW_WIDTH / 2, 73);
+      ctx.fillText(`第 ${state.stage} 关「${state.stageName}」通过!`, VIEW_WIDTH / 2, 72);
+      return;
+    }
+
+    if (stageBannerTimer > 0 && state.status === 'playing') {
+      const alpha = Math.min(1, stageBannerTimer / 0.45);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = 'rgba(12, 16, 36, 0.78)';
+      ctx.fillRect(VIEW_WIDTH / 2 - 134, 48, 268, 40);
+      ctx.strokeStyle = '#53e9ac';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(VIEW_WIDTH / 2 - 134, 48, 268, 40);
+      ctx.fillStyle = '#edf6f1';
+      ctx.font = 'bold 13px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`第 ${state.stage} 关 · ${state.stageName}`, VIEW_WIDTH / 2, 68);
+      ctx.restore();
     }
   }
 
   function render(alpha) {
-    // Interpolate positions between prevState and state so 60Hz/120Hz displays have zero micro-stutter
+    const cfg = getStageConfig(state.stage);
     const sameStage = prevState && prevState.stage === state.stage && state.status === 'playing';
     const a = sameStage ? alpha : 1;
 
@@ -970,6 +1091,7 @@
           x: lerp(prevState.clown.x, state.clown.x, a),
           y: lerp(prevState.clown.y, state.clown.y, a),
           wheelAngle: lerp(prevState.clown.wheelAngle, state.clown.wheelAngle, a),
+          squash: lerp(prevState.clown.squash || 0, state.clown.squash || 0, a),
         }
       : state.clown;
 
@@ -982,12 +1104,15 @@
 
     const ringDrawList = state.rings.map((ring) => {
       const prev = prevRingMap.get(ring.id);
-      const x = prev ? lerp(prev.x, ring.x, a) : ring.x;
-      return { ring, x };
+      return {
+        ring,
+        x: prev ? lerp(prev.x, ring.x, a) : ring.x,
+        centerY: prev ? lerp(prev.centerY, ring.centerY, a) : ring.centerY,
+      };
     });
 
-    drawSkyAndFairground(camX, t);
-    drawBleachersAndBarrier(camX, t, state.status === 'stageClear');
+    drawSkyAndFairground(camX, t, cfg.theme);
+    drawBleachersAndBarrier(camX, t, state.status === 'stageClear', cfg.theme);
     drawArenaFloor(camX);
 
     drawPodium(state.podiumX, camX, t, state.atPodiumFront);
@@ -996,13 +1121,13 @@
     }
 
     for (const item of ringDrawList) {
-      drawFireRingHalf(item.ring, item.x, camX, t, 'back');
+      drawFireRingHalf(item.ring, item.x, item.centerY, camX, t, 'back');
     }
 
     drawClownOnUnicycle(clownView, camX, t, state.status);
 
     for (const item of ringDrawList) {
-      drawFireRingHalf(item.ring, item.x, camX, t, 'front');
+      drawFireRingHalf(item.ring, item.x, item.centerY, camX, t, 'front');
     }
 
     drawParticles(state.particles, camX);
@@ -1015,7 +1140,7 @@
     drawTopCanvasBanner();
   }
 
-  // --- Fixed-timestep simulation + interpolated render loop ---
+  // --- Main loop ---
   let lastTimestamp = 0;
   let accumulator = 0;
   const FIXED_DT = 1 / 60;
@@ -1028,11 +1153,12 @@
 
     let hudDirty = false;
     while (accumulator >= FIXED_DT) {
-      const pointerDirs = getPointerDirection();
+      const pointer = getPointerControls();
       const input = {
-        left: keyState.left || pointerDirs.left,
-        right: keyState.right || pointerDirs.right,
+        left: keyState.left || pointer.left,
+        right: keyState.right || pointer.right,
         jumpPressed: queuedJump,
+        jumpHeld: keyState.jumpHeld || pointer.jumpHeld,
       };
       queuedJump = false;
 
@@ -1040,10 +1166,21 @@
       const prevScore = state.score;
       const prevLives = state.lives;
       const prevStage = state.stage;
+      const prevSec = Math.ceil(state.timeLeft);
       const prevMeters = getRemainingMeters(state);
 
       prevState = state;
       state = stepGame(state, input, FIXED_DT);
+
+      if (stageBannerTimer > 0) {
+        stageBannerTimer = Math.max(0, stageBannerTimer - FIXED_DT);
+      }
+
+      if (state.stage !== prevStage) {
+        selectedStage = Math.min(STAGES.length, state.stage);
+        stageBannerTimer = 1.8;
+        renderStagePicker();
+      }
 
       if (state.score > bestScore) {
         saveBest(state.score);
@@ -1051,6 +1188,9 @@
       }
 
       for (const ev of state.events) {
+        if (ev.type === 'stageClear') {
+          markStageCleared(ev.stage);
+        }
         playSound(ev);
       }
 
@@ -1059,6 +1199,7 @@
         state.score !== prevScore ||
         state.lives !== prevLives ||
         state.stage !== prevStage ||
+        Math.ceil(state.timeLeft) !== prevSec ||
         getRemainingMeters(state) !== prevMeters
       ) {
         hudDirty = true;
@@ -1075,6 +1216,7 @@
     requestAnimationFrame(frame);
   }
 
+  renderStagePicker();
   updateHud();
   render(1);
   requestAnimationFrame(frame);
