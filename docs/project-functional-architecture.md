@@ -20,7 +20,7 @@
 
 ## 游戏模块
 
-当前有 27 个游戏：`2048`、`breakout`、`chess`、`codebreaker`、`connect4`、`hackerword`、`hangman`、`invaders`、`lightsout`、`make-ten`、`maze`、`memory`、`minesweeper`、`nonogram`、`patterns`、`pipes`、`pong`、`robot`、`simon`、`snake`、`sokoban`、`sudoku`、`symmetry`、`tangram`、`tictactoe`、`traffic`、`xiangqi`。
+当前有 28 个游戏：`2048`、`breakout`、`chess`、`codebreaker`、`connect4`、`hackerword`、`hangman`、`invaders`、`lightsout`、`make-ten`、`maze`、`memory`、`minesweeper`、`nonogram`、`patterns`、`pipes`、`pong`、`robot`、`simon`、`skyfall`、`snake`、`sokoban`、`sudoku`、`symmetry`、`tangram`、`tictactoe`、`traffic`、`xiangqi`。
 
 典型模块结构为：
 
@@ -40,6 +40,8 @@ games/<name>/
 - 棋类 AI 在浏览器内进行本地搜索。当前项目没有服务端或 OpenAI API 运行依赖。
 
 儿童游戏保持独立页面与局部样式：固定题库使用 `levels.js`（凑十由核心生成可配完的牌局），七巧板使用 `geometry.js`，小车解堵使用分片运行的 `solver.js`。翻牌和 Simon 在原页面增加儿童模式；推箱子另有 `kids-levels.js` 和 `solver.js`，保留经典 `LEVELS` 及旧核心调用。完成记录与模式偏好使用各游戏独立的版本化 localStorage 键；禁用存储仍可正常游戏。
+
+《荒地疾行 · 四岛空降》（`games/skyfall/`）保留全彩画布和触屏控件。顶部的折叠菜单沿用站点导航样式。页面按顺序加载经典脚本，先由 `game-core.js` 提供局时、计分和投篮轨迹等纯规则，再加载地形、角色和交互模块，最后由 `app.js` 启动游戏。默认局时为两小时，`?mode=quick` 切换为 30 秒，两种模式均从落地开始计时。
 
 各游戏独立维护，共用样式会影响多个页面。新增游戏时补齐门户、相关游戏导航与 README 在线目录；发布检查从目录发现游戏，不依赖固定数量。`.pen` 文件是设计参考，不参与运行。
 

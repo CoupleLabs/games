@@ -16,6 +16,7 @@ This repository contains small browser games.
 - [Hackerword](https://couplelabs.github.io/games/games/hackerword/)
 - [Invaders](https://couplelabs.github.io/games/games/invaders/)
 - [Simon](https://couplelabs.github.io/games/games/simon/)
+- [Skyfall · 荒地疾行 · 四岛空降](https://couplelabs.github.io/games/games/skyfall/)
 - [Chess Arena](https://couplelabs.github.io/games/games/chess/)
 - [Codebreaker](https://couplelabs.github.io/games/games/codebreaker/)
 - [Lights Out](https://couplelabs.github.io/games/games/lightsout/)
@@ -118,6 +119,18 @@ PLAYWRIGHT_MODULE_PATH=/absolute/path/to/playwright KIDS_BASE_URL=http://127.0.0
 ```
 
 The runner checks 1440px, 390px, and 320px viewports, game interactions, touch controls, navigation, storage failures and screenshots. `KIDS_SCREENSHOT_DIR` selects an output directory; the default is a disposable `kids-game-screenshots` folder under the system temporary directory. To check a preview hosted under the Pages project prefix, set `KIDS_BASE_URL` to that server's `/games` URL. No runtime dependencies or deployment changes are required.
+
+## Skyfall · 荒地疾行 · 四岛空降
+
+Explore four islands, collect supplies and challenge each island’s guardian.
+Choose the two-hour round or switch to the [30-second round](https://couplelabs.github.io/games/games/skyfall/?mode=quick) on the start screen. Optional unlimited health is available in both modes.
+
+- Press O after leaving the plane to deploy your parachute. The timer starts on landing.
+- Move with WASD or the arrow keys, hold Shift to sprint and press C to jump. Aim with the mouse and drag with the right button to turn.
+- Press E to pick up nearby supplies, I to check your inventory and Q to call a drop.
+- Use J to cycle weapons, H to select grenades and B to select the golden basketball. Click or press Space to act. Jump before throwing for a jump shot.
+- Press M to change your destination, T at the beach DJ booth to start music and T anywhere to stop it. Press P to pause or resume.
+- On touchscreens, drag the view and use the on-screen controls. Use the top navigation to return to the arcade or switch games. Leaving the page ends the current round.
 
 ## 2048
 
