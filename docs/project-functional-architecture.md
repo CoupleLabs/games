@@ -23,7 +23,7 @@
 
 ## 游戏模块
 
-当前有 30 个游戏：`2048`、`breakout`、`chess`、`codebreaker`、`connect4`、`gomoku`、`hackerword`、`hangman`、`invaders`、`lightsout`、`make-ten`、`maze`、`memory`、`minesweeper`、`nonogram`、`patterns`、`pipes`、`pong`、`reversi`、`robot`、`simon`、`slider`、`snake`、`sokoban`、`sudoku`、`symmetry`、`tangram`、`tictactoe`、`traffic`、`xiangqi`。
+当前有 31 个游戏：`2048`、`breakout`、`chess`、`circus`、`codebreaker`、`connect4`、`gomoku`、`hackerword`、`hangman`、`invaders`、`lightsout`、`make-ten`、`maze`、`memory`、`minesweeper`、`nonogram`、`patterns`、`pipes`、`pong`、`reversi`、`robot`、`simon`、`slider`、`snake`、`sokoban`、`sudoku`、`symmetry`、`tangram`、`tictactoe`、`traffic`、`xiangqi`。
 
 典型模块结构为：
 
@@ -43,6 +43,7 @@ games/<name>/
 - 国际象棋实战复盘在独立棋局上重放当前对局的着法。复盘中棋盘只读，复制 FEN、将军标记和最后一步高亮都对应所选局面，讲解和闯关沿用各自的记录。
 - 五子棋在 `games/gomoku/game-core.js` 沿四个轴向判定连续五子及以上，历史记录供同机双人悔棋使用。
 - 黑白棋在 `game-core.js` 处理八方向翻子、自动跳过和局面评分，页面在悔棋、重开和切换模式时取消待执行的电脑落子。
+- 马戏跳火圈在 `games/circus/game-core.js` 以固定步长模拟独轮车左右骑行、跳跃缓冲/土狼时间、火圈上下焰环与火盆碰撞、领奖台过关及关卡递进；`app.js` 使用 Canvas 分层绘制火圈前后半环与复古游乐场，并提供多点触控手机手柄与可选 WebAudio 8-bit 音效/音乐。最高分存入 `mini-games:circus:best:v1`，禁用存储时回退到页面内存。
 - 棋类 AI 在浏览器内进行本地搜索。当前项目没有服务端或 OpenAI API 运行依赖。
 
 儿童游戏保持独立页面与局部样式：固定题库使用 `levels.js`（凑十由核心生成可配完的牌局），七巧板使用 `geometry.js`，小车解堵使用分片运行的 `solver.js`。翻牌和 Simon 在原页面增加儿童模式；推箱子另有 `kids-levels.js` 和 `solver.js`，保留经典 `LEVELS` 及旧核心调用。完成记录与模式偏好使用各游戏独立的版本化 localStorage 键；禁用存储仍可正常游戏。

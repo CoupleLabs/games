@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>马戏跳火圈 · Terminal Games</title>
+    <link rel="stylesheet" href="../../src/style.css">
+    <link rel="stylesheet" href="./styles.css">
+    <script defer src="../../src/library.js" data-game="circus"></script>
+    <script defer src="./game-core.js"></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="logo"><span class="logo-prompt">&gt;_</span> terminal_games</div>
+      <nav class="nav">
+        <a href="../2048/index.html" class="nav-item">$ 2048</a>
+        <a href="../breakout/index.html" class="nav-item">$ breakout</a>
+        <a href="../chess/index.html" class="nav-item">$ chess</a>
+        <a href="../circus/index.html" class="nav-item active">$ circus</a>
+        <a href="../codebreaker/index.html" class="nav-item">$ codebreaker</a>
+        <a href="../connect4/index.html" class="nav-item">$ connect4</a>
+        <a href="../gomoku/index.html" class="nav-item">$ gomoku</a>
+        <a href="../hackerword/index.html" class="nav-item">$ hackerword</a>
+        <a href="../hangman/index.html" class="nav-item">$ hangman</a>
+        <a href="../invaders/index.html" class="nav-item">$ invaders</a>
+        <a href="../lightsout/index.html" class="nav-item">$ lightsout</a>
+        <a href="../make-ten/index.html" class="nav-item">$ make-ten</a>
+        <a href="../maze/index.html" class="nav-item">$ maze</a>
+        <a href="../memory/index.html" class="nav-item">$ memory</a>
+        <a href="../minesweeper/index.html" class="nav-item">$ minesweeper</a>
+        <a href="../nonogram/index.html" class="nav-item">$ nonogram</a>
+        <a href="../patterns/index.html" class="nav-item">$ patterns</a>
+        <a href="../pipes/index.html" class="nav-item">$ pipes</a>
+        <a href="../pong/index.html" class="nav-item">$ pong</a>
+        <a href="../reversi/index.html" class="nav-item">$ reversi</a>
+        <a href="../robot/index.html" class="nav-item">$ robot</a>
+        <a href="../simon/index.html" class="nav-item">$ simon</a>
+        <a href="../slider/index.html" class="nav-item">$ slider</a>
+        <a href="../snake/index.html" class="nav-item">$ snake</a>
+        <a href="../sokoban/index.html" class="nav-item">$ sokoban</a>
+        <a href="../sudoku/index.html" class="nav-item">$ sudoku</a>
+        <a href="../symmetry/index.html" class="nav-item">$ symmetry</a>
+        <a href="../tangram/index.html" class="nav-item">$ tangram</a>
+        <a href="../tictactoe/index.html" class="nav-item">$ tictactoe</a>
+        <a href="../traffic/index.html" class="nav-item">$ traffic</a>
+        <a href="../xiangqi/index.html" class="nav-item">$ xiangqi</a>
+      </nav>
+    </aside>
+
+    <main class="circus-main">
+      <header class="circus-topbar">
+        <a href="../../index.html">← 游戏大厅</a>
+        <span class="cmd">$ run circus</span>
+      </header>
+
+      <section class="circus-shell" aria-label="马戏跳火圈游戏区">
+        <div class="circus-head">
+          <div>
+            <h1>马戏跳火圈</h1>
+            <p class="subtitle-text">红白机复古马戏团：骑独轮车在游乐场里来回穿梭，起跳钻过火圈、跃过火盆，冲上终点领奖台！</p>
+          </div>
+          <div class="toolbar">
+            <button id="pause-btn" type="button" class="primary">开始</button>
+            <button id="restart-btn" type="button">重开</button>
+            <button id="sfx-btn" type="button" aria-pressed="true">音效: 开</button>
+            <button id="bgm-btn" type="button" aria-pressed="false">音乐: 关</button>
+          </div>
+        </div>
+
+        <dl class="hud" aria-label="游戏状态">
+          <div><dt>得分</dt><dd id="score">0</dd></div>
+          <div><dt>最高分</dt><dd id="best">0</dd></div>
+          <div><dt>关卡</dt><dd id="stage">第 1 关</dd></div>
+          <div><dt>距终点</dt><dd id="distance">100m</dd></div>
+          <div><dt>生命</dt><dd id="lives" aria-label="剩余生命">♥♥♥</dd></div>
+        </dl>
+
+        <div class="stage-frame">
+          <canvas id="canvas" width="480" height="300" role="img" aria-label="马戏跳火圈游乐场画面"></canvas>
+          <div id="overlay" class="overlay">
+            <div class="overlay-card">
+              <p class="overlay-badge">FC 8-BIT CIRCUS</p>
+              <h2 id="overlay-title">小丑独轮车跳火圈</h2>
+              <p id="overlay-desc">左右来回移动，抓准时机起跳钻过燃烧的火圈！小火圈里的钱袋有额外高分。</p>
+              <button id="overlay-action" type="button" class="primary">开始表演</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="gamepad" role="group" aria-label="触屏手柄控制">
+          <div class="dpad">
+            <button id="btn-left" type="button" class="pad-btn" data-control="left" aria-label="向左骑行">
+              <span class="pad-arrow">◀</span>
+              <span class="pad-label">后退</span>
+            </button>
+            <button id="btn-right" type="button" class="pad-btn" data-control="right" aria-label="向右骑行">
+              <span class="pad-arrow">▶</span>
+              <span class="pad-label">前进</span>
+            </button>
+          </div>
+          <div class="action-pad">
+            <button id="btn-jump" type="button" class="pad-btn jump-btn" data-control="jump" aria-label="跳跃">
+              <span class="pad-arrow">A</span>
+              <span class="pad-label">跳跃</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="controls-hint" id="status-hint" role="status">
+          键盘：← / → 或 A / D 左右来回骑行，空格 / ↑ / W 跳跃，P 暂停，R 重开。手机：使用下方手柄按键（支持同时按住方向与跳跃）。
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

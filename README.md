@@ -5,6 +5,7 @@ This repository contains small browser games.
 ## Online
 
 - [Home](https://couplelabs.github.io/games/)
+- [马戏跳火圈](https://couplelabs.github.io/games/games/circus/)
 - [五子棋](https://couplelabs.github.io/games/games/gomoku/)
 - [黑白棋](https://couplelabs.github.io/games/games/reversi/)
 - [数字滑块](https://couplelabs.github.io/games/games/slider/)
@@ -48,7 +49,7 @@ This repository contains small browser games.
 
 ## Game Settings and discovery
 
-The portal has 30 games. Search by Chinese or English name, combine a search with a category, or launch a random game from the current results. The children's filter includes 10 dedicated activities and three games with an optional children's mode. Six games support same-device two-player play. With JavaScript disabled the directory links remain available.
+The portal has 31 games. Search by Chinese or English name, combine a search with a category, or launch a random game from the current results. The children's filter includes 10 dedicated activities and three games with an optional children's mode. Six games support same-device two-player play. With JavaScript disabled the directory links remain available.
 
 Open 游戏设置 (Game Settings) to choose the default category or turn recent history on or off. By default, the three most recently opened games are remembered in this browser, including visits via direct links. Turning history off clears this list without deleting individual game progress. Local storage is optional for these portal features.
 
@@ -56,6 +57,10 @@ Use the star beside a game to add or remove a favorite. 收藏 shows your favori
 
 - [GitHub product research](docs/research/README.md)
 - [Game Settings and expansion plan](docplus/2026-12-12-game-settings-and-games.md)
+
+## 马戏跳火圈
+
+复古 8-bit 红白机马戏团风格跳火圈。小丑骑着独轮车在 100 米游乐场跑道上来回骑行，抓准时机起跳钻过燃烧的大火圈与带钱袋奖励的小火圈，跃过地面火盆，最终跳上终点领奖台进入下一关。桌面端支持 `← / →`（或 `A / D`）左右来回移动、`空格 / ↑ / W` 跳跃、`P` 暂停、`R` 重开；手机端提供支持多点触控的底部手柄按钮（可同时按住方向键与跳跃键），并内置可开关的 WebAudio 复古音效与背景音乐。最高分保存在本机，禁用存储时仅在当前页面保留。
 
 ## 五子棋
 
