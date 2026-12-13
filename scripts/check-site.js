@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const SITE_URL = 'https://naijoug.github.io/games/';
+const SITE_URL = 'https://couplelabs.github.io/games/';
 
 function checkSite(siteDir, { readmePath, baseUrl = SITE_URL } = {}) {
   const errors = [];
@@ -77,7 +77,7 @@ function checkSite(siteDir, { readmePath, baseUrl = SITE_URL } = {}) {
 
   if (readmePath) {
     const readme = fs.readFileSync(readmePath, 'utf8');
-    const links = [...readme.matchAll(/https:\/\/naijoug\.github\.io\/[^\s)>"`]+/g)].map((match) => match[0]);
+    const links = [...readme.matchAll(/https:\/\/couplelabs\.github\.io\/[^\s)>"`]+/g)].map((match) => match[0]);
     for (const link of links) checkReference(link, base, 'README.md');
     for (const game of games) {
       if (!links.some((link) => canonical(link) === canonical(`games/${game}/`))) {

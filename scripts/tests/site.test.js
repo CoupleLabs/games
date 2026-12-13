@@ -24,7 +24,7 @@ function fixture(t) {
   write('v1/index.html', '<a href="./games/example/">Legacy</a>');
   write('v1/games/example/index.html', '<script src="./app.js"></script>');
   write('v1/games/example/app.js', '/* legacy game */');
-  write('README.md', '[Play](https://naijoug.github.io/games/games/example/)');
+  write('README.md', '[Play](https://couplelabs.github.io/games/games/example/)');
   return { root, write, readmePath: path.join(root, 'README.md') };
 }
 
@@ -39,12 +39,12 @@ test('packaging preserves current and legacy sources, excludes development files
   assert.equal(fs.existsSync(path.join(output, 'games/example/design.pen')), false);
   assert.equal(fs.existsSync(path.join(output, 'stale.html')), false);
   assert.deepEqual(checkSite(output, { readmePath }).errors, []);
-  assert.deepEqual(checkSite(output, { baseUrl: 'https://naijoug.github.io/' }).errors, []);
+  assert.deepEqual(checkSite(output, { baseUrl: 'https://couplelabs.github.io/' }).errors, []);
 });
 
 test('published route checks reject old flattened README URLs and missing catalog entries', (t) => {
   const { root, write, readmePath } = fixture(t);
-  write('README.md', '[Play](https://naijoug.github.io/games/example/)');
+  write('README.md', '[Play](https://couplelabs.github.io/games/example/)');
   const result = checkSite(buildSite(root), { readmePath });
   assert.ok(result.errors.some((error) => error.includes('README.md: missing target')));
   assert.ok(result.errors.some((error) => error.includes('missing the published route for example')));

@@ -4,47 +4,47 @@ This repository contains small browser games.
 
 ## Online
 
-- [Home](https://naijoug.github.io/games/)
-- [五子棋](https://naijoug.github.io/games/games/gomoku/)
-- [黑白棋](https://naijoug.github.io/games/games/reversi/)
-- [数字滑块](https://naijoug.github.io/games/games/slider/)
-- [2048](https://naijoug.github.io/games/games/2048/)
-- [Breakout](https://naijoug.github.io/games/games/breakout/)
-- [Snake](https://naijoug.github.io/games/games/snake/)
-- [Tic Tac Toe](https://naijoug.github.io/games/games/tictactoe/)
-- [Minesweeper](https://naijoug.github.io/games/games/minesweeper/)
-- [Memory Match](https://naijoug.github.io/games/games/memory/)
-- [Connect Four](https://naijoug.github.io/games/games/connect4/)
-- [Hangman](https://naijoug.github.io/games/games/hangman/)
-- [Hackerword](https://naijoug.github.io/games/games/hackerword/)
-- [Invaders](https://naijoug.github.io/games/games/invaders/)
-- [Simon](https://naijoug.github.io/games/games/simon/)
-- [Chess Arena](https://naijoug.github.io/games/games/chess/)
-- [Codebreaker](https://naijoug.github.io/games/games/codebreaker/)
-- [Lights Out](https://naijoug.github.io/games/games/lightsout/)
-- [Pong](https://naijoug.github.io/games/games/pong/)
-- [Sokoban](https://naijoug.github.io/games/games/sokoban/)
-- [Xiangqi](https://naijoug.github.io/games/games/xiangqi/)
+- [Home](https://couplelabs.github.io/games/)
+- [五子棋](https://couplelabs.github.io/games/games/gomoku/)
+- [黑白棋](https://couplelabs.github.io/games/games/reversi/)
+- [数字滑块](https://couplelabs.github.io/games/games/slider/)
+- [2048](https://couplelabs.github.io/games/games/2048/)
+- [Breakout](https://couplelabs.github.io/games/games/breakout/)
+- [Snake](https://couplelabs.github.io/games/games/snake/)
+- [Tic Tac Toe](https://couplelabs.github.io/games/games/tictactoe/)
+- [Minesweeper](https://couplelabs.github.io/games/games/minesweeper/)
+- [Memory Match](https://couplelabs.github.io/games/games/memory/)
+- [Connect Four](https://couplelabs.github.io/games/games/connect4/)
+- [Hangman](https://couplelabs.github.io/games/games/hangman/)
+- [Hackerword](https://couplelabs.github.io/games/games/hackerword/)
+- [Invaders](https://couplelabs.github.io/games/games/invaders/)
+- [Simon](https://couplelabs.github.io/games/games/simon/)
+- [Chess Arena](https://couplelabs.github.io/games/games/chess/)
+- [Codebreaker](https://couplelabs.github.io/games/games/codebreaker/)
+- [Lights Out](https://couplelabs.github.io/games/games/lightsout/)
+- [Pong](https://couplelabs.github.io/games/games/pong/)
+- [Sokoban](https://couplelabs.github.io/games/games/sokoban/)
+- [Xiangqi](https://couplelabs.github.io/games/games/xiangqi/)
 
-- [迷宫寻路](https://naijoug.github.io/games/games/maze/)
+- [迷宫寻路](https://couplelabs.github.io/games/games/maze/)
 
-- [图形规律](https://naijoug.github.io/games/games/patterns/)
+- [图形规律](https://couplelabs.github.io/games/games/patterns/)
 
-- [四宫格数独](https://naijoug.github.io/games/games/sudoku/)
+- [四宫格数独](https://couplelabs.github.io/games/games/sudoku/)
 
-- [七巧板](https://naijoug.github.io/games/games/tangram/)
+- [七巧板](https://couplelabs.github.io/games/games/tangram/)
 
-- [小车解堵](https://naijoug.github.io/games/games/traffic/)
+- [小车解堵](https://couplelabs.github.io/games/games/traffic/)
 
-- [对称画画](https://naijoug.github.io/games/games/symmetry/)
+- [对称画画](https://couplelabs.github.io/games/games/symmetry/)
 
-- [凑十配对](https://naijoug.github.io/games/games/make-ten/)
+- [凑十配对](https://couplelabs.github.io/games/games/make-ten/)
 
-- [接通水管](https://naijoug.github.io/games/games/pipes/)
+- [接通水管](https://couplelabs.github.io/games/games/pipes/)
 
-- [机器人送快递](https://naijoug.github.io/games/games/robot/)
+- [机器人送快递](https://couplelabs.github.io/games/games/robot/)
 
-- [看数字画图](https://naijoug.github.io/games/games/nonogram/)
+- [看数字画图](https://couplelabs.github.io/games/games/nonogram/)
 
 ## Game Settings and discovery
 
