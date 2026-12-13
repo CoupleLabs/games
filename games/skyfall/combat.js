@@ -25,6 +25,8 @@ function updateLife(dt){
   player.shield=Math.max(0,player.shield-dt);
   if(!player.reviveAt)return;
   if(elapsed+1e-8<player.reviveAt)return;
+  if(submergedIsland)warpIsland();
+  resetTower();player.airborne=player.windFlight=player.landing=false;
   const id=regionId(player.x,player.z),zone=regions[id-1];
   Object.assign(player,{hp:player.maxHp,armor:player.maxArmor,reviveAt:0,shield:3,water:0,x:zone.x,z:id===2?54:zone.z-5,
     vy:0,jump:0,yaw:0,pitch:.085,stride:0,motion:0,elevation:0,settle:0,stepDir:0});
@@ -33,6 +35,9 @@ function updateLife(dt){
 }
 function playerChest(){return player.elevation+player.jump+1.07-player.water*.73;}
 function updateGrunt(t,dt){
+  t.y=t.windowHouse?4.1:.9+cycloneLift(t.x,t.z);
+  if(t.sleeping){t.engaged=false;t.firing=0;return;}
+  if(t.misfire>0){t.misfire-=dt;if(t.misfire<=0)starFizzle(t);return;}
   t.firing=Math.max(0,(t.firing||0)-dt);
   t.attackIn=(t.attackIn??(1.4+t.slot.n*.41))-dt;
   const d=distanceFromPlayer(t);
@@ -45,11 +50,21 @@ function updateGrunt(t,dt){
     t.x=t.windowHouse.x-.72+Math.sin(elapsed*.71+t.island)*.68;
     t.z=t.windowHouse.z-1.98;
     t.vx=Math.cos(elapsed*.71+t.island)*.48;t.vz=0;
+    if(t.windowHouse===room){
+      // A guard can move to the landing to keep sight of a climbing visitor.
+      const upstairs=player.elevation>=stairs.height;
+      t.x=room.x+(upstairs?1.01:2.42);t.z=room.z+(upstairs?1.82:1.26);
+    }
   }else patrol(t,dt);
   if(!t.engaged||t.attackIn>0)return;
   const y=t.y+.39,dx=player.x-t.x,dz=player.z-t.z,dy=playerChest()-y;
+
   t.attackIn=.25;
   if(obstruction(t.x,y,t.z,dx,dy,dz,.04)<=1)return;
+  // In the game an inverted star emitter fizzles out instead of firing at the player.
+  t.attempts=(t.attempts||0)+1;
+  t.reversed=(t.attempts+t.slot.n*3)%17===0;
+  if(t.reversed){t.misfire=.75;t.engaged=false;return;}
   t.burst=(t.burst||0)+1;
   t.attackIn=t.burst%3?.12:3.2+t.slot.n*.21;t.firing=.12;
   const speed=13/Math.max(.1,Math.hypot(dx,dy,dz));
@@ -67,7 +82,7 @@ function updateIncoming(dt){
   }
   for(let i=dangerZones.length-1;i>=0;i--){
     const a=dangerZones[i];a.left-=dt;
-    if(room){dangerZones.splice(i,1);continue;}
+    if(room||player.water>.1||a.owner.sleeping||islandNumber(player.x,player.z)!==a.owner.island){dangerZones.splice(i,1);continue;}
     if(a.left>0&&a.owner.hp)continue;
     dangerZones.splice(i,1);
     if(!a.owner.hp)continue;
@@ -91,7 +106,10 @@ function moveTitan(b,dt){
     b.x=spawn.x;b.z=spawn.z;
     b.stompAt=elapsed+16;b.destination=null;
   }
-  const d=distanceFromPlayer(b),awake=regionId(player.x,player.z)===b.island&&d<47;
+  if(b.sleeping||player.water>.1||islandNumber(player.x,player.z)!==b.island){
+    b.windup=0;b.attackIn=Math.max(b.attackIn,1.4);b.destination=null;return;
+  }
+  const d=distanceFromPlayer(b),awake=d<47;
   b.form=clamp(b.form+dt*(awake?1.15:-.82),0,1);
   b.windup=0;
   if(!awake||b.form<.95){b.destination=null;b.stompAt=elapsed+16;return;}
@@ -116,7 +134,7 @@ function moveTitan(b,dt){
     const heading=Math.atan2(tx-b.x,tz-b.z);
     for(const offset of [0,.62,-.62,1.35,-1.35,1.7,-1.7]){
       const nx=b.x+step*Math.sin(heading+offset),nz=b.z+step*Math.cos(heading+offset);
-      if(landDistance(nx,nz)<2||Math.hypot(player.x-nx,player.z-nz)<Math.min(4.5,d))continue;
+      if(landDistance(nx,nz)<2||Math.hypot(player.x-nx,player.z-nz)<Math.min(b.destination?2.6:4.5,d))continue;
       if(room){
         const clearance=(x,z)=>Math.max(Math.abs(x-room.x)-5.3,Math.abs(z-room.z)-4.3);
         if(clearance(nx,nz)<Math.min(0,clearance(b.x,b.z)))continue;

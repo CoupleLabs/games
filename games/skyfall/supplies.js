@@ -50,10 +50,13 @@ function changeEquipment(code) {
   if(code==='KeyP')return togglePause();
   if(pausedAt!==null||player.reviveAt)return;
   if(flightActive()){
-    if(code==='KeyO')openChute();
+    flightAction(code);
     return;
   }
-  if(code==='KeyO')return;
+  if(['KeyO','KeyL','KeyK'].includes(code))return;
+  if(code==='KeyF')return toggleWings();
+  if(code==='KeyG')return warpIsland();
+  if(['KeyZ','KeyV','KeyN','KeyX'].includes(code)){cycleClimate(code);worldSleep(0);updateWorldBar();return;}
   if(code==='KeyM')return nextRoute();
   if(code==='KeyT')return switchDeck();
   if(code==='KeyC') {
@@ -69,7 +72,7 @@ function changeEquipment(code) {
     inventoryOpen=!(inventoryOpen||elapsed<inventoryUntil);
     inventoryUntil=0;
   } else if(code==='KeyQ'){
-    if(room)showNotice('走到屋外再呼叫空投');
+    if(room||submergedIsland===regionId(player.x,player.z))showNotice('请在岛上空地呼叫空投');
     else {
       rig();spawnDrop(-1.5,4);
       showNotice('增援空投即将落地');
@@ -91,25 +94,25 @@ function displayEquipment(){
 function nearbySupply(){
   if(room){
     if(onSteps())return null;
-    const id=room.id+(player.elevation>0?':2':'');
+    const id=towerLootId(room,player.elevation>0);
     const upper=player.elevation>0;
-    return searched.has(id)?null:{...room,id,indoor:true,upper,weaponId:upper?room.upstairs:room.downstairs};
+    return searched.has(id)?null:{...room,id,indoor:true,upper,weaponId:towerWeapon(room,upper)};
   }
   let nearest=null,distance=pickupRadius;
   for(const drop of drops){
     const d=distanceFromPlayer(drop);
-    if(drop.altitude<=0&&d<=distance&&obstruction(player.x,1,player.z,drop.x-player.x,0,drop.z-player.z)>1){nearest=drop;distance=d;}
+    if(!player.airborne&&!drop.lift&&drop.altitude<=0&&d<=distance&&obstruction(player.x,1,player.z,drop.x-player.x,0,drop.z-player.z)>1){nearest=drop;distance=d;}
   }
   return nearest;
 }
 function supplyStatus(){
-  if(distanceFromPlayer(deck)<3.6)return 'T 打碟 · 再按一次停止';
+  if(!deck.broken&&distanceFromPlayer(deck)<3.6)return 'T 打碟 · 再按一次停止';
   const nearby=nearbySupply();
   if(nearby?.indoor)return 'E 收取'+floorName()+'补给 · '+weapons[nearby.weaponId].name;
   if(noticeLeft>0)return notice;
   if(room&&player.elevation===stairs.height)return '二楼窗口 · 鼠标瞄准，右键拖动转身';
   if(room)return floorHint();
-  if(nearby)return '按 E 一键拾取并穿戴';
+  if(nearby)return nearby.broken?'E 拾取散落的'+weapons[nearby.weaponId].name:'按 E 一键拾取并穿戴';
   if(player.water>.15)return '正在游泳 · 沿金色箭头前进';
   if(held==='ball')return 'C 跳起后点击左键 · 最多击倒同岛 6 人';
   const closest=Math.min(...drops.map(distanceFromPlayer));
@@ -130,7 +133,8 @@ function pickUpSupply(){
   if(!drop)return showNotice('走近落地的空投箱再按 E');
   if(drop.indoor){searched.add(drop.id);available.add(drop.weaponId);}
   else drops.splice(drops.indexOf(drop),1);
-  if(!drop.indoor)for(let i=0;i<initialCount;i++)available.add(i);
+  if(drop.broken)available.add(drop.weaponId);
+  else if(!drop.indoor)for(let i=0;i<initialCount;i++)available.add(i);
   boxes++;
   const first=!equipped;
   equipped=hasGoldRounds=hasEnhancedGrenade=true;
@@ -139,9 +143,9 @@ function pickUpSupply(){
   player.armor=player.maxArmor;
   player.meds=player.repairs=player.beacons=Infinity;
   score+=first?25:100;
-  if(first||drop.indoor){weaponIndex=drop.indoor?drop.weaponId:2;held='gun';}
+  if(first||drop.indoor||drop.broken){weaponIndex=drop.weaponId??2;held='gun';}
   inventoryUntil=elapsed+1.5;
-  showNotice(drop.indoor?floorName()+' · 已装备'+weapon().name:'空投已收取 · J 换枪 / B 黄金篮球');
+  showNotice(drop.broken?'捡到 '+weapon().name:drop.indoor?floorName()+' · 已装备'+weapon().name:'空投已收取 · J 换枪 / B 黄金篮球');
   sound(540,920,.17,'triangle',.09);
 }
 function movePlayer(dt){

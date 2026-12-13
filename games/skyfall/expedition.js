@@ -6,7 +6,7 @@ function resetExpedition(){
   victories=sixHits=0;beat=-1;deckOn=seaVisit=false;
   bosses.length=squads.length=goldWaves.length=0;
   regions.forEach((zone,i)=>{
-    const island=i+1,giant=i%2===1,hp=giant?16666:9996;
+    const island=i+1,giant=i%2===1,hp=400;
     bosses.push({boss:true,giant,island,zone,x:zone.x+(giant?-2.8:2),z:zone.z+(i===0?18:8),
       y:zone.height/2,form:0,stride:0,windup:0,attackIn:3.2,phase:0,flash:0,returnAt:0,
       name:zone.title,maxHp:hp,hp,limit:100,hits:0,crush:0,generation:0,stompAt:16,roamAt:0});
@@ -21,15 +21,16 @@ function resetExpedition(){
 }
 function refillSquads(){
   for(const slot of squads){
-    if(slot.returnAt>elapsed||targets.some(t=>t.slot===slot))continue;
+    if(slot.island===submergedIsland||slot.returnAt>elapsed||targets.some(t=>t.slot===slot))continue;
     if(slot.windowHouse?.collapse||(slot.windowHouse&&slot.windowHouse===room))continue;
     const p=slot.windowHouse?{x:slot.windowHouse.x-.72+Math.sin(elapsed*.71+slot.island)*.68,z:slot.windowHouse.z-1.98}:placeOutside(slot.x,slot.z,.46);
     if(!p||islandNumber(p.x,p.z)!==slot.island)continue;
-    targets.push({...p,slot,windowHouse:slot.windowHouse,island:slot.island,y:slot.windowHouse?4.1:.9,hp:1,maxHp:1,phase:slot.n,spin:0,vx:(slot.n%2?1:-1)*.48,vz:.15});
+    targets.push({...p,slot,sleeping:isNight()&&slot.n%3!==1,windowHouse:slot.windowHouse,island:slot.island,y:slot.windowHouse?4.1:.9,hp:1,maxHp:1,phase:slot.n,spin:0,vx:(slot.n%2?1:-1)*.48,vz:.15});
   }
 }
 function strikeBoss(b,shot,power=1){
-  if(!b.hp||!shot||shot.hitBoss)return;
+  if(!b.hp||!shot||shot.hitBoss||b.island===submergedIsland)return;
+  b.sleeping=false;
   shot.hitBoss=true;
   const hit=SkyfallCore.bossHit(b,power);
   b.hits=hit.hits;b.hp=hit.hp;
@@ -57,17 +58,24 @@ function jumpSlam(item){
 }
 function updateExpedition(dt){
   const depth=landDistance(player.x,player.z);
-  player.water=smoothStep(clamp((.15-depth)/2.25,0,1));
+  player.water=player.airborne?0:smoothStep(clamp((.15-depth)/2.25,0,1));
   if(player.water>.45)seaVisit=true;
   if(seaVisit&&depth>1.4){
     const here=regionId(player.x,player.z);seaVisit=false;
-    if(route===here)route=[2,4,1,3][here-1];
+    if(route===here)route=here%regions.length+1;
     showNotice('抵达'+regions[here-1].name+' · M 切换导航');
   }
-  for(const b of bosses)moveTitan(b,dt);
+  for(const b of bosses){
+    if(b.island===submergedIsland)continue;
+    if(b.island!==lastShore&&b.hp){b.windup=0;continue;}
+    moveTitan(b,dt);titanTerrain(b);
+  }
   for(let i=goldWaves.length-1;i>=0;i--)if((goldWaves[i].life-=dt)<=0)goldWaves.splice(i,1);
   if((spawnIn-=dt)<=0){refillSquads();spawnIn=.35;}
-  for(const t of targets)updateGrunt(t,dt);
+  for(let i=targets.length-1;i>=0;i--){
+    const t=targets[i];
+    if(t.island===lastShore||distanceFromPlayer(t)<36)updateGrunt(t,dt);
+  }
   updateIncoming(dt);
   if(deckOn&&beat!==Math.floor(elapsed*4)){
     beat=Math.floor(elapsed*4);
@@ -76,13 +84,15 @@ function updateExpedition(dt){
   }
 }
 function switchDeck(){
+  if(deck.broken)return showNotice('打碟台已损坏 · 去另一座岛后修复');
   if(!deckOn&&distanceFromPlayer(deck)>3.6)return showNotice('靠近潮音岛海滩上的打碟台');
   deckOn=!deckOn;beat=-1;
   showNotice(deckOn?'打碟中 · 再按 T 停止':'打碟已停止');
 }
 function drawDeck(){
-  if(distanceFromPlayer(deck)>56)return;
-  const t=transformAt(deck.x,deck.z,0);
+  if(deck.broken||distanceFromPlayer(deck)>56)return;
+  const base=transformAt(deck.x,deck.z,0),lift=cycloneLift(deck.x,deck.z);
+  const t=([x,y,z])=>base([x,y+lift,z]);
   const glow=deckOn&&beat%2?0xffad39:0x33daca;
   shadowAt(deck.x,deck.z,2.1,.7);
   box(t,0,.54,0,2.45,1.08,.94,0x203644);
@@ -150,16 +160,23 @@ function drawIslandHud(){
     textAt('♫  打碟中 · T 停止',width-169,height-32,beat%2?'#adffe4':'#ffdc8a',16);
   }
   const b=bosses[regionId(player.x,player.z)-1];
+  if(submergedIsland){
+    panel(329,20,462,44);textAt('岛屿沉没 · G 穿梭到另一座岛',560,50,'#ffc76a',20,'center');
+    drawRoute();return;
+  }
   if(!room||player.elevation===stairs.height){
     const w=446,x=(width-w)/2,y=19;
     panel(x,y,w,65);
-    textAt(b.name+' · '+(2*b.y).toFixed(1)+' m',x+14,y+25,b.giant?'#92ddff':'#ffc774',16);
-    const count=b.hp?b.hp.toLocaleString('en-US')+' HP    '+b.hits+' / 100':'倒下 · '+Math.max(0,b.returnAt-elapsed).toFixed(1)+' 秒后回归';
+    textAt(b.name+(b.sleeping?' · 睡觉中 Zzz':' · '+(2*b.y).toFixed(1)+' m'),x+14,y+25,b.giant?'#92ddff':'#ffc774',16);
+    const count=b.hp?b.hp+' / '+b.maxHp+' HP':'倒下 · '+Math.max(0,b.returnAt-elapsed).toFixed(1)+' 秒后回归';
     textAt(count,x+w-14,y+25,'white',16,'right');
     ctx.fillStyle='#415265';ctx.fillRect(x+15,y+38,w-30,11);
     ctx.fillStyle=b.giant?'#68cfff':'#ff9d47';ctx.fillRect(x+15,y+38,(w-30)*b.hp/b.maxHp,11);
     ctx.fillStyle='#142d44';for(let i=1;i<10;i++)ctx.fillRect(x+15+(w-30)*i/10,y+38,2,11);
-    if(distanceFromPlayer(deck)<24)tag([deck.x,2,deck.z],deckOn?'♫ 打碟中':'海滩打碟台 · T',true);
+    if(!deck.broken&&distanceFromPlayer(deck)<24)tag([deck.x,2,deck.z],deckOn?'♫ 打碟中':'海滩打碟台 · T',true);
+    if(b.quakeAt&&b.quakeAt-elapsed<12&&!room&&!b.sleeping&&b.hp){
+      panel(382,88,356,34);textAt('怪兽准备震碎岛屿 · '+Math.ceil(b.quakeAt-elapsed)+' 秒',560,112,'#ffb07b',17,'center');
+    }
     drawRoute();
   }
 }

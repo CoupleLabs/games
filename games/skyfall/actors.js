@@ -3,10 +3,11 @@
 function soldierPose() {
   const geared=typeof equipped!=='undefined' && equipped===true;
   const item=geared && ['gun','grenade','ball'].includes(held)?held:'empty';
-  const jump=Math.max(0,Math.min(1.4,player.jump||0));
-  const tuck=Math.sin(jump/1.4*Math.PI*.5);
+  const jump=Math.max(0,player.jump||0),airborne=!!player.airborne;
+  // Height is in metres; only the leg pose uses the short jump range.
+  const tuck=airborne?.28:Math.sin(Math.min(1.4,jump)/1.4*Math.PI*.5);
   const ground=transformAt(player.x,player.z,player.yaw);
-  const water=clamp(player.water??0,0,1),swim=water*water*(3-2*water);
+  const water=airborne?0:clamp(player.water??0,0,1),swim=water*water*(3-2*water);
   const motion=clamp(player.motion??0,0,1),stroke=elapsed*2.25+(player.distance??0)*.65;
   const roll=Math.sin(stroke)*(.025+.047*motion),float=.078+.022*Math.sin(2*stroke);
   const base=([x,y,z])=>{
@@ -14,7 +15,7 @@ function soldierPose() {
     const depth=float+y-1.39+rise*(Math.cos(pitch)-1)-x*roll*3;
     return ground([x,(y+jump+player.elevation)*(1-swim)+depth*swim,z+rise*Math.sin(pitch)*swim]);
   };
-  const stair=water?null:stairPose();
+  const stair=water||airborne?null:stairPose();
   const shooting=item==='ball'?shootingPose():null;
   const gait=humanGait(base,player.stride,(player.motion??(player.stride?1:0))*(1-swim),
     player.side??0,player.forward??1,tuck*(1-swim),stair,item==='empty'?0:.085,shooting?.crouch||0);
@@ -130,6 +131,7 @@ function drawSoldier() {
     }
   }else if(!player.elevation)shadowAt(player.x-.25,player.z-.22,.42,.62,.34,'#16252566');
   else surface(Array.from({length:16},(_,i)=>[player.x+.4*Math.cos(i*Math.PI/8),player.elevation+.03,player.z+.3*Math.sin(i*Math.PI/8)]),'#15243555',true);
+  if(player.airborne)drawFlightPack(pose);
   drawHuman(pose,false);
   if(empty)return;
   if(item==='ball'){
@@ -139,6 +141,9 @@ function drawSoldier() {
   if(item==='grenade')return drawCanister(arms,.36,.169,.161,.071);
   const w=weapon();
   const accent=hasGoldRounds?0xffc451:0x50f9ef;
+  const view=cameraPoint(model([0,0,.25]));
+  if(view[2]<=near)return;
+  const detail=focal/view[2]>85;
   box(model,0,.012,.275,.112,.115,.414,w.color);
   box(model,0,.066,.281,.119,.038,.362,0x98adbd);
   box(model,0,.026,.509,.085,.082,.098,0x172336);
@@ -150,26 +155,72 @@ function drawSoldier() {
   box(model,0,.105,.162,.042,.023,.006,accent);
   box(model,0,.02,.015,.068,.044,.14,0x26354a);
   box(model,0,-.01,-.049,.085,.124,.041,0x182234);
-  for(const s of [-1,1]) {
-    box(model,s*.057,.016,.21,.008,.027,.195,accent);
-    for(let i=0;i<3;i++)box(model,s*.058,.014,.36+.038*i,.009,.046,.019,0x142032);
+  if(detail)for(const s of [-1,1]) {
+    // Floating fins, energy tubes and a travelling light inside the game prop.
+    box(model,s*.074,.043,.29,.026,.057,.261,hasGoldRounds?0x69375b:0x48477d);
+    box(model,s*.088,.051,.29,.009,.016,.234,0xd9f5ff);
+    box(model,s*.064,-.014,.21,.018,.031,.195,0x182639);
+    box(model,s*.075,-.014,.21,.008,.014,.18,accent);
+    const flow=(elapsed*.7+s*.25+1)%1;
+    box(model,s*.081,-.014,.13+.16*flow,.009,.022,.032,0xecffff);
+    for(let i=0;i<3;i++)box(model,s*.059,.014,.36+.038*i,.009,.046,.019,0x142032);
   }
   if(flash>0) {
     const p=project(model([0,.026,.558]));
     if(p)faces.push({depth:2,spark:p});
   }
 }
+function drawFlightPack({body}) {
+  const centre=cameraPoint(body([0,1.5,0]));
+  if(centre[2]<=near)return;
+  const scale=focal/centre[2],[cx,cy]=screen(centre);
+  if(cx<-scale*2||cx>width+scale*2||cy<-scale*2||cy>height+scale*3)return;
+  const detail=scale>85,n=detail?8:4;
+  const accent=hasGoldRounds?0xffce73:0x62f9ed;
+  box(body,0,1.25,-.19,.25,.39,.17,0x26344f);
+  const patch=(points,color)=>{
+    const world=points.map(p=>body(p));
+    // The canopy and translucent exhaust must also be visible from underneath.
+    surface(world,color);surface(world.slice().reverse(),color);
+  };
+  for(const s of [-1,1]){
+    box(body,s*.2,1.23,-.21,.13,.32,.16,0x849bb9);
+    box(body,s*.2,1.1,-.21,.14,.055,.17,accent);
+    const plume=.31+.06*Math.sin(elapsed*13+s);
+    patch([[s*.2-.065,1.07,-.21],[s*.2+.065,1.07,-.21],[s*.2,.99-plume,-.27]],'#5cddff88');
+    if(detail)patch([[s*.2-.028,1.07,-.215],[s*.2+.028,1.07,-.215],[s*.2,1.02-plume*.7,-.27]],'#e2ffff');
+  }
+  // A swept, segmented wing canopy; all anchors share the flying body transform.
+  const wing=x=>[x,2.22+.3*(1-(x/1.25)**2),-.17-.22*Math.abs(x/1.25)];
+  for(let i=0;i<n;i++){
+    const a=wing(-1.25+2.5*i/n),b=wing(-1.25+2.5*(i+1)/n);
+    patch([a,b,[b[0],b[1]-.09,b[2]+.48],[a[0],a[1]-.09,a[2]+.48]],i%2?'#536cbb':'#72e4db');
+    if(detail)patch([a,b,[b[0],b[1]-.027,b[2]+.045],[a[0],a[1]-.027,a[2]+.045]],'#e2fcff');
+  }
+  for(const s of [-1,1]){
+    for(const x of (detail?[.55,1.16]:[1.16])){
+      const end=wing(s*x),start=[s*.17,1.4,-.04];
+      patch([start,[start[0]+.008,start[1],start[2]],[end[0]+.008,end[1]-.09,end[2]+.25],[end[0],end[1]-.09,end[2]+.25]],'#d9fcffb3');
+    }
+    if(detail){
+      const end=body([s*1.2,2.12,.02]),p=project(end);
+      if(p)faces.push({depth:cameraPoint(end)[2],render:()=>oval(ctx,...p,Math.max(1,scale*.018),Math.max(1,scale*.018),'#efffff')});
+    }
+  }
+}
 function drawCanister(t,x,y,z,r) {
   const shell=([u,v,w])=>t([x+r*u,y+r*v,z+r*w]);
-  const glow=hasEnhancedGrenade?0xffce62:0xff952e;
-  rings(shell,0,0,[[-1,.31,.31],[-.72,.76,.76],[-.3,.98,.98],[.3,.98,.98],[.72,.76,.76],[.94,.36,.36]],0x455247,12);
-  rings(shell,0,0,[[-.18,1,1],[.18,1,1]],0x26332e,12);
+  const glow=hasEnhancedGrenade?0xffce62:0x79eaff;
+  const depth=cameraPoint(t([x,y,z]))[2],detail=depth>near&&focal*r/depth>6,sides=detail?12:6;
+  rings(shell,0,0,[[-1,.31,.31],[-.72,.76,.76],[-.3,.98,.98],[.3,.98,.98],[.72,.76,.76],[.94,.36,.36]],hasEnhancedGrenade?0x725771:0x526d8d,sides);
+  rings(shell,0,0,[[-.18,1,1],[.18,1,1]],0x152c46,sides);
   for(const s of [-1,1]) {
     const band=([u,v,w])=>shell([u,v+s*.48+.09*Math.cos(5*Math.atan2(w,u)),w]);
-    rings(band,0,0,[[-.105,.93+s*.055,.93+s*.055],[.105,.93-s*.055,.93-s*.055]],s>0?glow:0x768467,12);
+    rings(band,0,0,[[-.105,.93+s*.055,.93+s*.055],[.105,.93-s*.055,.93-s*.055]],s>0?glow:0xc4d9ec,sides);
   }
-  rings(shell,0,0,[[.82,.57,.57],[1,.44,.44],[1.09,.27,.27]],0x35343a,10);
-  rings(shell,0,0,[[1.08,.26,.26],[1.16,.18,.18]],glow,8);
+  rings(shell,0,0,[[.82,.57,.57],[1,.44,.44],[1.09,.27,.27]],0x25344f,detail?10:6);
+  rings(shell,0,0,[[1.08,.26,.26],[1.16,.18,.18]],glow,detail?8:6);
+  if(detail)for(const s of [-1,1])box(shell,s*.96,0,0,.065,.47,.14,glow);
 }
 const targetSteps=new WeakMap();
 const rivalShirts=[
@@ -179,9 +230,12 @@ const rivalShirts=[
 ];
 function drawTarget(u) {
   const yaw=Math.atan2(player.x-u.x,player.z-u.z),ground=transformAt(u.x,u.z,yaw);
-  const floor=(u.y??.9)-.9;
-  const base=([x,y,z])=>ground([x,y+floor,z]);
-  const firing=clamp((u.firing||0)/.16,0,1),ready=u.engaged||firing>0?1:0;
+  const floor=(u.y??.9)-.9,sleeping=!!u.sleeping,dazed=!sleeping&&u.misfire>0;
+  const resting=sleeping||dazed,breath=sleeping?.009*Math.sin(elapsed*1.65+(u.phase||0)):0;
+  // u.y already includes flight. Keep the feet at that height, including at windows.
+  const base=([x,y,z])=>ground([x+(dazed?.018*Math.sin(elapsed*7)*clamp(y/1.7,0,1):0),
+    y+floor+breath*clamp((y-.9)/.8,0,1),z+(sleeping?.065*clamp((y-.9)/.8,0,1):0)]);
+  const firing=resting?0:clamp((u.firing||0)/.16,0,1),ready=!resting&&(u.engaged||firing>0)?1:0;
   const kick=Math.sin(Math.PI*Math.sqrt(1-firing))*firing*1.4;
   const outfit=Math.abs(u.slot?.n||0)%rivalShirts.length;
   let step=targetSteps.get(u);
@@ -203,10 +257,10 @@ function drawTarget(u) {
     }
     step.x=u.x;step.z=u.z;step.time=elapsed;
   }
-  const gait=humanGait(base,step.phase,Math.min(1,Math.sqrt(step.speed/3.8)),step.side,step.forward,0);
+  const gait=humanGait(base,step.phase,resting?0:Math.min(1,Math.sqrt(step.speed/3.8)),step.side,step.forward,0);
   const arms=([x,y,z])=>gait.body([x,1.367+y,.045+z]);
   if(firing>0)step.raise=1;
-  const raise=step.raise,sway=gait.swing*(1-raise);
+  const raise=resting?0:step.raise,sway=gait.swing*(1-raise);
   function joints(s){
     if(s<0){
       const free=gait.freeArm(s);
@@ -217,7 +271,37 @@ function drawTarget(u) {
     return {elbow,hand};
   }
   if(floor===0)shadowAt(u.x,u.z,.48,.4,.1);
-  drawHuman({...gait,arms,joints,item:'pistol',indoor:!!u.windowHouse,geared:false,outfit,raise,kick,firing},true);
+  drawHuman({...gait,arms,joints,item:'pistol',indoor:!!u.windowHouse,geared:false,outfit,raise,kick,firing,sleeping,dazed},true);
+  if(resting)drawTargetStatus(base,sleeping);
+}
+function drawTargetStatus(base,sleeping){
+  const view=cameraPoint(base([0,1.92,0]));
+  if(view[2]<=near)return;
+  const scale=focal/view[2],[x,y]=screen(view);
+  if(x<-scale||x>width+scale||y<-scale||y>height+scale)return;
+  const detail=scale>85,count=detail?3:1;
+  faces.push({depth:view[2]-.04,render:()=>{
+    ctx.save();ctx.lineCap=ctx.lineJoin='round';
+    ctx.strokeStyle=sleeping?'#bfe9ff':'#ffe29a';ctx.lineWidth=Math.max(1,scale*.014);
+    for(let i=0;i<count;i++){
+      const t=(elapsed*.55+i/3)%1;
+      if(sleeping){
+        const size=Math.max(4,scale*(.075+i*.012)),px=x+scale*(.12+i*.08),py=y-scale*(.08+t*.29);
+        ctx.globalAlpha*=.9;
+        ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+size,py);ctx.lineTo(px,py+size);ctx.lineTo(px+size,py+size);ctx.stroke();
+      }else{
+        const a=elapsed*3+i*Math.PI*2/count,px=x+Math.cos(a)*scale*.23,py=y+Math.sin(a)*scale*.065;
+        const r=Math.max(3,scale*.055);ctx.beginPath();
+        for(let j=0;j<10;j++){
+          const b=-Math.PI/2+j*Math.PI/5,d=r*(j%2?.43:1);
+          const q=[px+Math.cos(b)*d,py+Math.sin(b)*d];
+          if(j)ctx.lineTo(...q);else ctx.moveTo(...q);
+        }
+        ctx.closePath();ctx.fillStyle=i%2?'#b9f6ff':'#ffdf7c';ctx.fill();
+      }
+    }
+    ctx.restore();
+  }});
 }
 
 // Local canvas units are millimetres. Each axis follows two projected joints.
@@ -232,7 +316,8 @@ function drawHuman(pose,rival) {
   const skin=rival?['#76463b','#b57355','#cd8964','#be7958','#90523f']:['#935942','#c88864','#dfa47e','#d99871','#ad6f52'];
   const cloth=rival?rivalShirts[pose.outfit??0]:['#143441','#295967','#67a5a8','#40818b','#193f50'];
   const denim=['#182434','#304159','#586e89','#3c506d','#1c293d'];
-  const web=['#232d30','#414e48','#85866a','#65684e','#303833'];
+  const web=geared?['#182b46','#395572','#e1f5ff','#7297af','#20354d']:['#232d30','#414e48','#85866a','#65684e','#303833'];
+  const energy=hasGoldRounds?'#ffd37b':'#79fff0',secondary=hasGoldRounds?'#ce8cae':'#a9acff';
   const dark=['#111923','#243039','#495962','#303f47','#131e28'];
   const leather=['#321f21','#673b30','#af7250','#784232','#402627'];
   const hair=rival?['#16151d','#2c2024','#523838','#352526','#19151b']:['#1a1417','#37241e','#54372c','#472d25','#211719'];
@@ -322,7 +407,12 @@ function drawHuman(pose,rival) {
       path('M-64 12 Q-9 82 61 24 Q38 83 -21 70 L-47 127Z',shade);
       path('M-61 23 Q1 57 57 15 L0 58Z M-48 339 L40 314 L-21 344Z M-48 370 L47 361 L5 380Z',shade);
       path('M60 80 Q75 150 44 295 M-42 353 L26 340',light,3);
-      if(geared)path('M-67 -22 Q0 -5 67 -22 L67 27 Q0 48 -67 27Z','#25343e');
+      if(geared){
+        path('M-67 -22 Q0 -5 67 -22 L67 27 Q0 48 -67 27Z',gradient(69,web));
+        path('M-47 7 Q0 25 47 7',energy,6);
+        path('M-42 70 L-34 207 L-13 231 L34 211 L45 71Z',gradient(45,web));
+        path('M-26 93 L-20 182 L-3 197 L26 182',secondary,5);
+      }
     },0,s);
     const angle=foot?-.08*lift:.58*lift*lift*(1-tuck)+.62*tuck;
     const shoe=(x,y,z)=>base([fx+s*x+s*z*.095,fy+y*Math.cos(angle)-z*Math.sin(angle),dz+z*Math.cos(angle)+y*Math.sin(angle)]);
@@ -389,20 +479,24 @@ function drawHuman(pose,rival) {
       path('M-94 12 Q0 -22 94 12 L105 42 Q0 99 -105 42Z',geared?'#bd6238':rival?'#7b2b28':'#214451');
       path('M-93 37 Q0 86 93 37',light,5);
       if(!geared)return;
-      path('M-182 490 Q0 514 182 490','#17232b',51);
-      path('M-106 47 Q-207 23 -186 167 L-140 357 M106 47 Q207 23 186 167 L140 357','#242e2c',54);
-      path('M-106 40 Q-207 16 -186 160 M106 40 Q207 16 186 160','#808065',12);
-      path('M-175 184 Q-199 47 -67 51 L90 51 Q185 50 179 179 L178 443 Q181 517 80 512 L-97 510 Q-186 515 -178 425Z','#111c23aa');
+      path('M-182 490 Q0 514 182 490','#17243b',51);
+      path('M-106 47 Q-207 23 -186 167 L-140 357 M106 47 Q207 23 186 167 L140 357','#263550',54);
+      path('M-106 40 Q-207 16 -186 160 M106 40 Q207 16 186 160','#c3d9e6',10);
+      path('M-175 184 Q-199 47 -67 51 L90 51 Q185 50 179 179 L178 443 Q181 517 80 512 L-97 510 Q-186 515 -178 425Z','#111c36');
       path('M-163 139 Q-161 61 -83 58 Q0 45 91 60 Q163 64 166 142 L169 427 Q162 481 94 481 Q0 495 -98 481 Q-168 474 -169 423Z',gradient(169,web));
-      path('M-153 158 Q-148 85 -86 82 Q0 69 86 82 Q148 85 153 158 M-143 243 Q0 270 143 243',light,7);
-      path('M-140 288 Q0 265 140 288 L144 429 Q0 467 -144 429Z',gradient(147,web,90));
-      path('M-143 301 Q0 336 143 301','#353e34',21);
-      path('M-103 121 L-105 424 M103 121 L105 424','#29342e',29);
-      path('M-122 323 H-85 V364 H-122Z M85 323 H122 V364 H85Z','#b5ae8b',8);
-      path('M-65 153 Q0 145 65 153 V217 H-65Z','#283532');
-      path('M-32 172 V199 M0 172 V199 M32 172 V199','#ffc061',14);
+      path('M-141 136 L-52 113 L0 151 L52 113 L141 136 L128 239 L0 285 L-128 239Z',gradient(142,web));
+      path('M-135 140 L-48 123 L0 158 L48 123 L135 140',detail?'#f2fbff':secondary,6);
+      path('M-129 290 L0 318 L129 290 L141 415 L0 456 L-141 415Z',gradient(145,web));
+      path('M-125 313 L0 342 L125 313',secondary,9);
+      path('M-45 199 L0 177 L45 199 L0 249Z','#162947');
+      path('M-26 203 L0 189 L26 203 L0 231Z',energy);
       if(detail){
-        ctx.setLineDash([4,6]);path('M-139 414 Q0 449 139 414 M-112 127 V302 M112 127 V302',light,3);
+        path('M-112 184 L-110 353 L-82 384 M112 184 L110 353 L82 384','#152a42',19);
+        path('M-112 184 L-110 353 L-82 384 M112 184 L110 353 L82 384',energy,7);
+        const flow=(elapsed*.65)%1;
+        for(const s of [-1,1])ovalAt(s*111,205+flow*133,5,13,'#efffff');
+        path('M-127 407 L0 442 L127 407 M-157 163 L-151 231 M157 163 L151 231','#e3f5ff9e',4);
+        path('M-58 479 H58',secondary,10);
       }
     },-.172);
   }
@@ -421,15 +515,21 @@ function drawHuman(pose,rival) {
       path('M-99 127 C-110 -37 110 -37 99 127 L88 187 Q80 219 32 247 Q0 262 -32 247 Q-80 219 -88 187Z',gradient(100,skin));
       if(rival){
         path('M-79 122 Q-60 108 -20 126 M79 122 Q60 108 20 126',hair[1],10);
-        const blink=Math.pow(Math.max(0,Math.cos(elapsed*1.95+phase*.08)),180);
-        ctx.save();ctx.translate(0,141);ctx.scale(1,1-.92*blink);ctx.translate(0,-141);
-        path('M-71 139 Q-48 130 -23 140 Q-47 156 -71 139 M71 139 Q48 130 23 140 Q47 156 71 139','#ffe9d3');
-        for(const s of [-1,1]){
-          ovalAt(s*46,141,8,8,'#513228');ovalAt(s*46,141,4,5,'#211b1b');
-          ovalAt(s*46-2,138,1.9,1.9,'#ffe6cd');
+        if(pose.sleeping){
+          path('M-73 137 Q-47 158 -21 137 M21 137 Q47 158 73 137','#51332e',7);
+        }else if(pose.dazed){
+          path('M-70 143 Q-68 121 -46 124 Q-23 127 -27 146 Q-32 161 -48 153 Q-60 148 -51 138 L-43 142 M24 143 Q26 121 48 124 Q71 127 67 146 Q62 161 46 153 Q34 148 43 138 L51 142','#51332e',5);
+        }else{
+          const blink=Math.pow(Math.max(0,Math.cos(elapsed*1.95+phase*.08)),180);
+          ctx.save();ctx.translate(0,141);ctx.scale(1,1-.92*blink);ctx.translate(0,-141);
+          path('M-71 139 Q-48 130 -23 140 Q-47 156 -71 139 M71 139 Q48 130 23 140 Q47 156 71 139','#ffe9d3');
+          for(const s of [-1,1]){
+            ovalAt(s*46,141,8,8,'#513228');ovalAt(s*46,141,4,5,'#211b1b');
+            ovalAt(s*46-2,138,1.9,1.9,'#ffe6cd');
+          }
+          ctx.restore();
+          path('M-74 139 Q-52 126 -22 139 M74 139 Q52 126 22 139','#532f2a',4);
         }
-        ctx.restore();
-        path('M-74 139 Q-52 126 -22 139 M74 139 Q52 126 22 139','#532f2a',4);
         path('M-77 150 Q-49 167 -21 149 Q-52 159 -77 150 M77 150 Q49 167 21 149 Q52 159 77 150 M-7 141 L-21 181 Q-4 191 16 182 Q-12 185 -7 141',shade);
         path('M-16 181 Q-13 178 -7 182 M6 182 Q12 178 16 181 M-31 205 Q-3 209 31 204','#743f35',4);
         path('M-23 209 Q0 218 22 208 Q1 226 -23 209','#9e5141');
@@ -464,7 +564,13 @@ function drawHuman(pose,rival) {
         path('M-137 144 Q-142 -35 0 -35 Q142 -35 137 144 Q0 200 -137 144Z',gradient(138,['#243640','#49626b','#91a5a4','#546d73','#23343d'],110));
         path('M-130 87 Q0 125 130 87 M-131 137 Q0 185 131 137','#1a2a32',19);
         path('M-118 49 Q0 87 118 49',light,5);
-        path('M-41 105 H41','#17232a',39);path('M-26 105 H26','#ffaf44',12);
+        path('M-111 120 Q0 157 111 120 L102 162 Q0 197 -102 162Z','#192d4b');
+        path('M-96 137 Q0 170 96 137',energy,8);
+        path('M-41 83 L0 61 L41 83 L0 112Z',secondary);
+        if(detail){
+          path('M-114 42 Q-50 -2 -12 4 M22 8 Q86 15 115 59','#edfaff99',7);
+          path('M-129 170 L-129 210 M129 170 L129 210',energy,6);
+        }
       }
     },-.19);
   }
@@ -519,7 +625,11 @@ function drawHuman(pose,rival) {
         ctx.save();ctx.scale(1,h);
         path('M-48 2 C-46 -61 43 -66 49 -4 C72 87 37 148 32 263 Q1 282 -32 263 C-34 162 -72 96 -48 2Z',gradient(58,skin));
         if(detail)path('M-28 62 Q-24 126 -9 207 Q-37 125 -28 62',light);
-        if(geared)path('M-40 185 Q0 197 40 185 L37 269 H-37Z',gradient(40,dark));
+        if(geared){
+          path('M-43 153 Q0 167 43 153 L37 269 H-37Z',gradient(45,web));
+          path('M-35 184 Q0 197 35 184',energy,6);
+          if(detail)path('M-29 211 L-24 245 L21 245',secondary,4);
+        }
         ctx.restore();ctx.translate(0,267*h);
         const glove=geared?dark:skin;
         if(item==='pistol'&&s>0){

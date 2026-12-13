@@ -16,7 +16,7 @@ const pickupRadius = 6;
 const inputs = new Set();
 const touchInputs = new Map();
 const movementKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space']);
-const actions = new Set(['KeyO','KeyM','KeyT', 'KeyH', 'KeyJ', 'KeyE', 'KeyB', 'KeyQ', 'KeyI', 'KeyC', 'ShiftLeft', 'ShiftRight', 'KeyP']);
+const actions = new Set(['KeyK','KeyL','KeyG','KeyF','KeyZ','KeyV','KeyN','KeyX','KeyO','KeyM','KeyT', 'KeyH', 'KeyJ', 'KeyE', 'KeyB', 'KeyQ', 'KeyI', 'KeyC', 'ShiftLeft', 'ShiftRight', 'KeyP']);
 const player = {x:0, z:0, yaw:0, pitch:.085, stride:0, distance:0};
 const camera = {};
 let faces = [];
@@ -203,7 +203,8 @@ function drawBall(transform,x,y,z,radius,spin=0){drawGoldBall(transform,x,y,z,ra
 
 function drawDrop(drop) {
   const transform = transformAt(drop.x, drop.z, .17);
-  const bottom = drop.altitude;
+  if(drop.broken)return drawLooseGear(drop);
+  const bottom = drop.altitude+(drop.lift||0);
   box(transform, 0, bottom+.46, 0, 1.66,.91,1.36,0x465a59);
   for (const band of [-.56,.56]) {
     box(transform, band,bottom+.46,0,.13,.93,1.39,0xd5b469);
@@ -261,9 +262,9 @@ function showNotice(text) {
 }
 
 function updateSupply(dt) {
-  if (elapsed >= nextDrop) {
+  if (elapsed >= nextDrop&&!submergedIsland) {
     spawnDrop(dropCount % 2 ? 2.5 : -2.5, 17);
-    nextDrop += rules.dropInterval;
+    nextDrop = elapsed+rules.dropInterval;
   }
   for (const drop of drops) drop.altitude = Math.max(0, drop.altitude - dt*5.2);
 }
@@ -275,7 +276,7 @@ function damageTarget(target, damage) {
   const index=targets.indexOf(target);
   if(index<0)return;
   targets.splice(index,1);
-  if(target.slot)target.slot.returnAt=elapsed+5;
+  relocateSlot(target);
   kills++;
   score += gruntPoints;
   showNotice('击倒巡逻兵  +'+gruntPoints);
@@ -291,11 +292,11 @@ function firstImpact(origin, dx, dy, dz, padding = 0) {
   fraction = Math.min(fraction,cover);
   let hit = null;
   for (const target of [...targets,...bosses]) {
-    if(!target.hp)continue;
+    if(!target.hp||target.island===submergedIsland)continue;
     const halfWidth = (target.boss?4.05:.43)+padding;
     let enter = 0, exit = fraction;
     for (const [offset, delta, extent] of [[target.x-origin.x, dx, halfWidth],
-      [target.y-origin.y, dy, (target.boss?target.y:.9)+padding], [target.z-origin.z, dz, halfWidth]]) {
+      [target.y+(target.lift||0)-origin.y, dy, (target.boss?target.y:.9)+padding], [target.z-origin.z, dz, halfWidth]]) {
       if (Math.abs(delta) < 1e-9) {
         if (Math.abs(offset) > extent) exit = -1;
       } else {
@@ -332,6 +333,7 @@ function launch(reach, speed, gravity = 0) {
 }
 
 function shoot() {
+  wakeByNoise();
   const gun = weapon();
   cooldown = gun.interval;
   flash = .042;
@@ -358,7 +360,7 @@ function tossGrenade() {
 function explode(item, hit) {
   const radius = item.slam?8:item.ball?4:item.enhanced?7:4.8;
   for(const b of bosses){
-    if(!b.hp)continue;
+    if(!b.hp||b.island===submergedIsland)continue;
     const dx=b.x-item.x,dz=b.z-item.z;
     const dy=clamp(item.y,0,b.y*2)-item.y;
     const nearBody=Math.hypot(Math.max(0,Math.abs(dx)-4.05),Math.max(0,Math.abs(dz)-4.05),dy)<=radius;
@@ -420,7 +422,10 @@ function update(dt) {
   noticeLeft = Math.max(0, noticeLeft - dt);
   hitMarker = Math.max(0, hitMarker - dt);
   updateLife(dt);
-  if(!player.reviveAt)movePlayer(dt);
+  if(!player.reviveAt&&!flyPlayer(dt))movePlayer(dt);
+  if(typeof updateTower==='function')updateTower(dt);
+  if(!player.airborne)arriveShore(islandNumber(player.x,player.z));
+  updateClimate(dt);worldSleep(dt);
   updateExpedition(dt);
   updateFalls(dt);
   updateSupply(dt);
@@ -453,18 +458,24 @@ function update(dt) {
 function frame(now) {
   if (pausedAt !== null) { requestAnimationFrame(frame); return; }
   if(flightActive()){
-    let delta=clamp((now-previous)/1000,0,.25);
+    if(flightPhase()==='cabin'&&now-previous<80){requestAnimationFrame(frame);return;}
+    let delta=Math.max(0,(now-previous)/1000);
+    if(flightPhase()==='cabin'){updateFlight(delta);delta=0;}
+    delta=Math.min(.25,delta);
     while(delta>1e-6&&flightActive()){
       const step=Math.min(delta,1/60);updateFlight(step);delta-=step;
     }
     started=previous=now;
     draw();requestAnimationFrame(frame);return;
   }
+  // A suspended tab must not consume the round or run a second of AI in one frame.
+  const lost=Math.max(0,now-previous-250);
+  started+=lost;previous+=lost;
   const until = Math.min(now, started + roundSeconds * 1000);
   let remaining = Math.min(1, Math.max(0, (until-previous)/1000));
   previous = until;
   while (remaining > .00001) {
-    const step = Math.min(1/90, remaining);
+    const step = Math.min(remaining>.1 ? 1/45 : 1/90, remaining);
     update(step);
     remaining -= step;
   }
@@ -472,13 +483,13 @@ function frame(now) {
   setText(ui.time, formatTime(time));
   setText(ui.score, score);
   setText(ui.distance, `${Math.floor(player.distance + 1e-6)} 米`);
-  displayEquipment();
+  displayEquipment();updateWorldBar();
   if (time > 0) {
     draw();
     requestAnimationFrame(frame);
     return;
   }
-  active = false;
+  active = false;updateWorldBar();
   releaseInputs();
   draw();
   ui.heading.textContent = `你拿了 ${score} 分`;
@@ -495,8 +506,9 @@ function reset() {
   Object.assign(player, {x:0,z:0,yaw:0,pitch:.085,stride:0,distance:0,motion:0,side:0,forward:1,stepDir:0,settle:0});
   score = kills = balls = weaponIndex = cooldown = flash = elapsed = hitMarker = noticeLeft = dropCount = 0;
   shotMotion=null;
-  resetTerrain();
   resetKit();
+  resetRealms();
+  resetTerrain();
   resetCombat();
   player.water=0;
   nextDrop = rules.dropInterval;
@@ -542,7 +554,7 @@ ui.start.addEventListener('click', () => {
   active = true;
   startFlight();
   document.getElementById('deploy').hidden=false;
-  setText(ui.status,'按 O 打开降落伞 · 方向键调整落点');
+  setText(ui.status,'K 快进 · 开门后 L 跳出 · O 开伞');
   draw();
   started = previous = performance.now();
   requestAnimationFrame(frame);
@@ -555,6 +567,7 @@ function turn(dx, dy) {
 }
 
 addEventListener('keydown', event => {
+  if(event.target?.matches?.('input[type=number],select'))return;
   if (pausedAt !== null && event.code !== 'KeyP') return;
   if (!active || (!movementKeys.has(event.code) && !actions.has(event.code))) return;
   event.preventDefault();
@@ -614,8 +627,11 @@ for (const button of document.querySelectorAll('[data-key]')) {
 for (const button of document.querySelectorAll('[data-action]')) {
   button.addEventListener('click', () => changeEquipment(button.dataset.action));
 }
-ui.heading.textContent = hourMode ? '四岛空降 · 两小时' : '四岛空降 · 30 秒';
+ui.heading.textContent = hourMode ? '十岛空降 · 两小时' : '十岛空降 · 30 秒';
 otherMode.textContent = hourMode ? '玩 30 秒版' : '玩两小时版';
 otherMode.href = hourMode ? '?mode=quick' : '?mode=hour';
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&active&&pausedAt===null)togglePause();
+});
 reset();
 draw();

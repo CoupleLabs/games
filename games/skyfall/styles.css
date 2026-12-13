@@ -95,3 +95,13 @@ kbd { color:#f6f8fa; background:#263b48; padding:3px 6px; border:1px solid #4658
   .touch { margin-top:8px }
   .help { margin:12px 0 }
 }
+
+.strip {display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:9px;background:#10232e;border-top:1px solid #365262}
+.strip[hidden]{display:none}
+.strip strong{color:#87ebd4;margin-right:auto;font-size:14px}
+.strip button,.strip select,.strip input{font:600 14px system-ui;padding:8px 11px;border-radius:5px;color:#def2f8;background:#264354;border:1px solid #436071;min-height:36px}
+.strip button:hover{background:#345a70}
+.strip input{width:78px}
+.strip [data-action=KeyG],.strip button[type=submit]{background:#f5bc57;color:#172638}
+#deploy:disabled{animation:none;opacity:.72}
+@media(max-width:700px){.strip strong{width:100%}.strip button,.strip select,.strip input{font-size:12px;padding:6px}.strip{gap:4px}}

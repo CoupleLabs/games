@@ -1,11 +1,38 @@
 'use strict';
 const stairs={left:1.68, start:-1.43, end:1.43, height:3.2, count:14};
+const towerLevels=600;
+let highRoom=null,highFloor=0;
+function resetTower(){highRoom=null;highFloor=0;}
+function towerFloor(){
+  if(!room)return 0;
+  if(room===highRoom)return highFloor;
+  return player.elevation>=stairs.height?2:1;
+}
+function towerTravel(n){
+  if(!room||player.airborne||room.collapse||room.island===sunkenId()||!Number.isInteger(n)||n<1||n>towerLevels)return false;
+  highRoom=n>2?room:null;highFloor=n>2?n:0;
+  // Clear landing between the front door and the supply crates.
+  Object.assign(player,{x:room.x,z:room.z-1.65,elevation:n===1?0:stairs.height,jump:0,vy:0,stepDir:0});
+  camera.lastTime=undefined;
+  return true;
+}
+function updateTower(){
+  if(highRoom&&room!==highRoom)resetTower();
+  if(room&&(room.collapse||room.island===sunkenId())){
+    resetTower();room=null;player.elevation=0;
+  }
+}
+function towerLootId(h,upper){return upper?h.id+':'+(h===highRoom?highFloor:2):h.id;}
+function towerWeapon(h,upper){
+  if(!upper)return h.downstairs;
+  return h===highRoom?(h.upstairs+highFloor-2)%weapons.length:h.upstairs;
+}
 function onSteps(){return player.elevation>0 && player.elevation<stairs.height;}
-function floorName(){return !room?(player.water>.1?'游泳':regions[regionId(player.x,player.z)-1].name):onSteps()?'楼梯':player.elevation?'二楼':'一楼';}
+function floorName(){return !room?(player.water>.1?'游泳':regions[regionId(player.x,player.z)-1].name):onSteps()?'楼梯':towerFloor()>2?highFloor+' 楼':player.elevation?'二楼':'一楼';}
 function floorHint(){
   if(onSteps())return player.stepDir<0?'下楼 · 沿扶手走到一楼':'上楼 · 到平台后向左转';
   if(!player.elevation)return '一楼 · 从前门进屋，右转走到楼梯口';
-  return '二楼 · 从楼梯顶端原路下楼';
+  return towerFloor()>2?floorName()+' · 乘电梯回一楼':'二楼 · 可乘电梯或沿楼梯下楼';
 }
 const tread=(stairs.end-stairs.start)/stairs.count, rise=stairs.height/stairs.count;
 const smoothStep=t=>t*t*(3-2*t);
@@ -15,7 +42,7 @@ function stairHeight(z){
   return rise*(step+.45*t+.55*smoothStep(t));
 }
 function stairPose(){
-  if(!room||player.jump>0||player.x-room.x<stairs.left)return null;
+  if(highRoom||!room||player.jump>0||player.x-room.x<stairs.left)return null;
   const q=(player.z-room.z-stairs.start)/tread;
   if(q< -1||q>stairs.count+1)return null;
   const n=Math.floor(q),t=q-n,planted=n%2===0?-1:1;
@@ -52,6 +79,8 @@ function stairPose(){
   return {feet,bob,swing,phase,lean:.055+(.155*cos*(player.stepDir<0?.36:1))*ramp};
 }
 function updateFloor(){
+  if(player.airborne)return;
+  if(highRoom&&room===highRoom){player.elevation=stairs.height;return;}
   const h=houseAt(player.x,player.z);
   if(!h){player.elevation=0;return;}
   const x=player.x-h.x,z=player.z-h.z;
@@ -72,6 +101,10 @@ function drawCeiling(h,t){
 }
 function drawSteps(h,board,t){
   const {height:H,start,end,count,left}=stairs, dz=(end-start)/count,dy=H/count;
+  if(h===highRoom){
+    surface([[-3.5,H,-2.6],[3.5,H,-2.6],[3.5,H,2.6],[-3.5,H,2.6]].map(t),'#456272',true);
+    return;
+  }
   for(let i=0;i<count;i++){
     const z=start+dz*(i+.5), y=dy*(i+1);
     board(2.55,y-.036,z-.012,1.78,.072,dz+.032,i%2?0xa06a42:0xa97147);
@@ -117,23 +150,42 @@ function upperWalls(board,inside){
     }
   }
 }
+// Project the real coastlines from the selected altitude through each window.
+function drawTowerView(h){
+  const lift=(highFloor-2)*stairs.height;
+  for(const s of [-1,1]){
+    const z=h.z+s*2.6;
+    const corners=[[-3,3.9],[1.32,3.9],[1.32,5.98],[-3,5.98]].map(([x,y])=>cameraPoint([h.x+x,y,z]));
+    const pixels=[];
+    for(let i=0;i<4;i++){
+      const a=corners[i],b=corners[(i+1)%4];
+      if(a[2]>=near)pixels.push(screen(a));
+      if((a[2]>=near)!==(b[2]>=near)){
+        const t=(near-a[2])/(b[2]-a[2]);
+        pixels.push(screen([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1]),near]));
+      }
+    }
+    if(pixels.length<3)continue;
+    faces.push({depth:cameraPoint([h.x-.84,4.94,z])[2]+.02,render(){
+      ctx.save();ctx.beginPath();ctx.moveTo(...pixels[0]);
+      for(const p of pixels.slice(1))ctx.lineTo(...p);
+      ctx.closePath();ctx.clip();
+      sky();
+      const y=camera.y;
+      try{
+        camera.y=y+lift;
+        drawCoasts();
+      }finally{camera.y=y;ctx.restore();}
+    }});
+  }
+}
 function drawUpperFloor(h,t,board,inside){
   const H=stairs.height;
   upperWalls(board,inside?h:null);
-  for(const s of [-1,1]){
-    if(!inside){
-      const roof=[[-3.87,6.22,s*3],[3.87,6.22,s*3],[3.87,7.52,0],[-3.87,7.52,0]].map(t);
-      const gable=[[s*3.5,6.16,-2.6],[s*3.5,6.16,2.6],[s*3.5,7.51,0]].map(t);
-      for(const [points,col] of [[roof,s<0?'#a44b31':'#cf764b'],[gable,'#dac4a3']]){
-        surface(points,col);surface(points.slice().reverse(),col);
-      }
-      board(0,6.2,s*2.91,7.75,.15,.23,0x65392e);
-      if(distanceFromPlayer(h)<29)for(let k=1;k<7;k++)board(0,6.22+k*.186,s*(3-k*3/7),7.75,.05,.066,0x94452f);
-    }
-  }
-  if(!inside)board(0,7.53,0,7.78,.12,.22,0x8d432e);
+  if(!inside)board(0,6.23,0,7.22,.14,5.42,0x405974);
+  if(h===highRoom)drawTowerView(h);
   if(inside&&player.elevation>0){
-    if(!searched.has(h.id+':2')){
+    if(!searched.has(towerLootId(h,true))){
       drawDrop({x:h.x-2.22,z:h.z+.52,altitude:H,indoor:true});
       displayLoot(h,true,t,board);
       drawCanister(t,-2.84,H+1.2,.36,.13);

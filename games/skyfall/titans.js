@@ -2,13 +2,15 @@
 
 function drawTitan(u) {
   const sea = u.giant, h = 2*u.y, scale = h/1000;
-  const t = elapsed*(sea ? 1.45 : 2.25) + (u.phase || 0);
-  const hit = clamp((u.flash || 0)/.18,0,1), recoil = Math.sin(hit*Math.PI)*hit*2;
-  const rage = 1-clamp(u.hp/u.maxHp,0,1);
-  const stride=u.stride||0, drive=Math.sin(stride), charge=clamp(u.windup||0,0,1);
-  const lift=-4*Math.sin(t)+recoil*13+8*drive*drive+24*charge;
-  const sway=Math.sin(t*.57)*4+recoil*9-11*drive;
-  const base=cameraPoint([u.x,0,u.z]);
+  const sleeping=!!u.sleeping,flight=clamp(u.lift||0,0,6);
+  const t = elapsed*(sleeping?.8:sea ? 1.45 : 2.25) + (u.phase || 0);
+  const hit = clamp((u.flash || 0)/.18,0,1), recoil = sleeping?0:Math.sin(hit*Math.PI)*hit*2;
+  const rage = sleeping?0:1-clamp(u.hp/u.maxHp,0,1);
+  const stride=sleeping?0:u.stride||0, drive=Math.sin(stride), charge=sleeping?0:clamp(u.windup||0,0,1);
+  const lift=(sleeping?2.5:-4)*Math.sin(t)+recoil*13+8*drive*drive+24*charge;
+  const sway=Math.sin(t*.57)*(sleeping?1.3:4)+recoil*9-11*drive;
+  // u.y is still half-height. Flight moves the entire model in world metres.
+  const base=cameraPoint([u.x,flight,u.z]);
   const forward=base[2]*camera.pitchCos+base[1]*camera.pitchSin;
   const depth=base[2]-u.y*camera.pitchSin;
   const close=clamp((4-forward)/3.8,0,1);
@@ -62,7 +64,7 @@ function drawTitan(u) {
     let x,y;
     for(const p of path){
       if(p.length===4){
-        const n = detail ? 10 : 4;
+        const n = detail ? 10 : 2;
         for(let i=1;i<n;i++){
           const a = i/n,b = 1-a;
           points.push(vertex(b*b*x+2*a*b*p[0]+a*a*p[2],oy+b*b*y+2*a*b*p[1]+a*a*p[3]));
@@ -91,8 +93,10 @@ function drawTitan(u) {
     layers[layer].push(()=>{
       let color=fill;
       if(Array.isArray(fill)){
-        color=ctx.createLinearGradient(left,top,right,top+(bottom-top)*.16);
-        fill.forEach((c,i)=>color.addColorStop(i/(fill.length-1),c));
+        if(detail){
+          color=ctx.createLinearGradient(left,top,right,top+(bottom-top)*.16);
+          fill.forEach((c,i)=>color.addColorStop(i/(fill.length-1),c));
+        }else color=fill[Math.floor(fill.length/2)];
       }
       polygon(pixels,color);
       if(hit>.02)polygon(pixels,`rgba(255,244,222,${hit*hit*.76})`);
@@ -100,6 +104,7 @@ function drawTitan(u) {
   }
   function jewel(x,y,w,r,c){shape(c,[x,y-r],[x+w,y],[x,y+r],[x-w,y]);}
   function glow(x,y,r){
+    if(!detail)return;
     const v=vertex(x,y+oy);
     if(v[2]<near)return;
     const [px,py]=screen(v),radius=clamp(focal*r*widthAt(y+oy)/v[2],2,height*.18);
@@ -156,23 +161,34 @@ function drawTitan(u) {
     const impact=Math.max(Math.max(0,-reach)**10,f*charge**10);
     const footX=s*119*widthAt(1000), footZ=step;
     function ring(radius,band,color,spin){
-      const n=sea?28:12;
+      const n=detail?(sea?28:12):6;
       radius*=mix(1,.44);band*=mix(1,.44);
       function point(i,r){
         const a=spin+i*2*Math.PI/n;
         const x=footX+r*Math.cos(a),z=footZ+r*Math.sin(a)*.76;
-        return [u.x+x*camera.cosine+z*camera.sine,.065,u.z-x*camera.sine+z*camera.cosine];
+        return [u.x+x*camera.cosine+z*camera.sine,flight+.065,u.z-x*camera.sine+z*camera.cosine];
       }
       for(let i=0;i<n;i++){
         if(!sea&&i%3===2)continue;
         surface([point(i,radius),point(i+1,radius),point(i+1,radius-band),point(i,radius-band)],color,true);
       }
     }
-    ring(1.87+.36*charge,.15+.12*charge,fire+'af',s*t*.45);
-    if(impact>.02||charge>.02){
+    if(!sleeping||flight)ring(1.87+.36*charge,.15+.12*charge,fire+'af',s*t*.45);
+    if(!sleeping&&!flight&&(impact>.02||charge>.02)){
       ctx.save();ctx.globalAlpha*=Math.max(impact,charge)*.8;
       ring(2.1+1.7*(1-impact)*(1-charge),.09+.08*pulse,rim,-s*t);
       ctx.restore();
+    }
+    if(flight){
+      const trail=Math.min(165,flight/scale*.65),flutter=detail?12*Math.sin(elapsed*8+s):0;
+      layer=0;
+      shape(fire+'50',[45,980],[190,980],[147+flutter,1000+trail],[104,1030+trail],[61-flutter,1000+trail]);
+      shape(rim+'b0',[83,987],[154,987],[117+flutter*.4,1010+trail*.72]);
+      if(detail)for(let i=0;i<3;i++){
+        const p=(elapsed*.65+i/3)%1;
+        jewel(113+Math.sin(i*4+t)*38,1000+p*trail,3,8,fire+'aa');
+      }
+      layer=1;
     }
     // Planted boots, articulated knee and overlapping greaves.
     shape(dark,[18,483],[124,485],[161,682],[155,765],[142,904],[190,965],[185,1000],[48,1000],[54,910],[42,765],[33,695]);
@@ -224,7 +240,7 @@ function drawTitan(u) {
       }
       if(charge>.01)glow(97,y,charge*(30+12*pulse));
     }
-    if(detail)for(let i=0;i<9;i++){
+    if(detail&&!sleeping)for(let i=0;i<9;i++){
       const f=(i*.618+elapsed*(.7+charge)+s+2)%1;
       const x=117+Math.sin(i*17+s+t*.8)*(75+30*f);
       jewel(x,997-f*(39+charge*125+impact*24),3+charge*3,2+charge*5,i%3?fire+'bf':white);
@@ -260,7 +276,7 @@ function drawTitan(u) {
     shape(edge,[0,358],[113,327,163,283],[119,349,0,377]);
     shape(fire,[40,385],[122,351],[85,372]);
     // The forearms swing independently under the shoulder plates.
-    const swing=9*Math.sin(t+s*1.8)+recoil*17+34*s*Math.cos(stride)*(1-charge)-charge*(s>0?100:45);
+    const swing=sleeping?3*Math.sin(t+s*.2):9*Math.sin(t+s*1.8)+recoil*17+34*s*Math.cos(stride)*(1-charge)-charge*(s>0?100:45);
     oy=lift+swing;
     shape(dark,[159,284],[257,294],[241,441],[282,557],[248,637],[184,612],[170,479]);
     if(sea){
@@ -335,14 +351,19 @@ function drawTitan(u) {
     }
     shape(steel,[0,54],[60,75,79,140],[9,174],[0,151]);
     shape(edge,[0,157],[87,122],[75,150],[10,178]);
-    shape(fire,[9,183],[61,159],[41,187],[15,193]);
-    shape(white,[14,183],[54,165],[35,182]);
-    glow(32,178,24+pulse*8+hit*16);
+    if(sleeping){
+      shape(ink,[9,181],[32,191],[60,173],[59,180],[32,199],[10,188]);
+      shape(rim,[11,182],[32,192],[58,176],[32,195]);
+    }else{
+      shape(fire,[9,183],[61,159],[41,187],[15,193]);
+      shape(white,[14,183],[54,165],[35,182]);
+      glow(32,178,24+pulse*8+hit*16);
+    }
   }
   side=1;
   jewel(0,94,sea?24:38,87,steel);jewel(0,100,12,49,fire);
   jewel(0,191,12,44,edge);
-  if(detail){
+  if(detail&&!sleeping){
     for(let i=0;i<18;i++){
       const f=(i*.618+t*.105)%1;
       const x=(i%2?1:-1)*(132+144*Math.abs(Math.sin(i*3.7+t*.4)));
@@ -366,7 +387,7 @@ function drawTitan(u) {
     });
     for(const s of [-1,1]){
       side=s;
-      oy=crouch+39*s*Math.cos(stride)*(1-charge)-stomp*(s>0?148:64);
+      oy=crouch+(sleeping?2*Math.sin(t+s*.2):39*s*Math.cos(stride)*(1-charge)-stomp*(s>0?148:64));
       grow(219,476,()=>{
         shape(dark,[144,343],[255,258,281,406],[311,577,260,656],[169,651],[135,588,168,492]);
         shape(steel,[154,566],[216,482,287,536],[275,630],[166,645]);
@@ -390,8 +411,13 @@ function drawTitan(u) {
         shape(steel,[0,89],[136,93,183,227],[136,332],[0,366]);
         shape(shell,[119,311],[202,278],[153,410],[84,461]);
         shape(ink,[14,252],[146,198],[115,296],[48,304]);
-        shape(fire,[24,261],[128,221],[99,287,44,288]);
-        jewel(77,263,11,25,ink);jewel(66,254,7,9,white);
+        if(sleeping){
+          shape(ink,[22,260],[71,281],[130,240],[127,251],[72,292],[24,270]);
+          shape(rim,[25,260],[72,282],[126,244],[72,286]);
+        }else{
+          shape(fire,[24,261],[128,221],[99,287,44,288]);
+          jewel(77,263,11,25,ink);jewel(66,254,7,9,white);
+        }
         shape(edge,[8,218],[155,168],[142,211],[13,262]);
         for(let i=0;i<3;i++){
           const x=23+i*39,y=354-i*6;

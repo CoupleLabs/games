@@ -16,7 +16,7 @@ This repository contains small browser games.
 - [Hackerword](https://couplelabs.github.io/games/games/hackerword/)
 - [Invaders](https://couplelabs.github.io/games/games/invaders/)
 - [Simon](https://couplelabs.github.io/games/games/simon/)
-- [Skyfall · 荒地疾行 · 四岛空降](https://couplelabs.github.io/games/games/skyfall/)
+- [Skyfall · 荒地疾行 · 十岛空降](https://couplelabs.github.io/games/games/skyfall/)
 - [Chess Arena](https://couplelabs.github.io/games/games/chess/)
 - [Codebreaker](https://couplelabs.github.io/games/games/codebreaker/)
 - [Lights Out](https://couplelabs.github.io/games/games/lightsout/)
@@ -120,12 +120,15 @@ PLAYWRIGHT_MODULE_PATH=/absolute/path/to/playwright KIDS_BASE_URL=http://127.0.0
 
 The runner checks 1440px, 390px, and 320px viewports, game interactions, touch controls, navigation, storage failures and screenshots. `KIDS_SCREENSHOT_DIR` selects an output directory; the default is a disposable `kids-game-screenshots` folder under the system temporary directory. To check a preview hosted under the Pages project prefix, set `KIDS_BASE_URL` to that server's `/games` URL. No runtime dependencies or deployment changes are required.
 
-## Skyfall · 荒地疾行 · 四岛空降
+## Skyfall · 荒地疾行 · 十岛空降
 
-Explore four islands, collect supplies and challenge each island’s guardian.
-Choose the two-hour round or switch to the [30-second round](https://couplelabs.github.io/games/games/skyfall/?mode=quick) on the start screen. Optional unlimited health is available in both modes.
+Explore ten islands and 600-floor towers. Each island has a 400 HP guardian.
+Choose the two-hour round or switch to the [30-second round](https://couplelabs.github.io/games/games/skyfall/?mode=quick) on the start screen. Unlimited health is enabled by default. Uncheck it to take damage from enemies and disasters.
 
-- Press O after leaving the plane to deploy your parachute. The timer starts on landing.
+- The flight lasts ten minutes. K skips to the attack. When the door opens, press L to jump, then O to deploy the parachute. The round starts on landing.
+- Choose an island or press M to cycle destinations. Press G to travel, or F to fly and land. Enter a building to use its elevator. Each floor has separate loot.
+- Use Z for seasons, V for weather, N for day or night and X for disasters. Some opponents sleep at night. Nearby noise wakes them.
+- Guardians stop attacking in the sea. They can crush crates, the DJ booth and the island. Reach another island to restore trees and buildings.
 - Move with WASD or the arrow keys, hold Shift to sprint and press C to jump. Aim with the mouse and drag with the right button to turn.
 - Press E to pick up nearby supplies, I to check your inventory and Q to call a drop.
 - Use J to cycle weapons, H to select grenades and B to select the golden basketball. Click or press Space to act. Jump before throwing for a jump shot.

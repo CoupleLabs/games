@@ -4,9 +4,23 @@ const regions=[
   {name:'日光岛',x:0,z:5,tone:'#ffbd64',title:'赤岩守卫',height:17},
   {name:'潮音岛',x:0,z:78,tone:'#70ceff',title:'深海泰坦',height:17},
   {name:'翡翠岛',x:76,z:5,tone:'#81ef9e',title:'苔岩兽',height:17},
-  {name:'紫晶岛',x:76,z:78,tone:'#d6a5ff',title:'紫晶兽',height:17}
+  {name:'紫晶岛',x:76,z:78,tone:'#d6a5ff',title:'紫晶兽',height:17},
+  {name:'枫火岛',x:152,z:5,tone:'#ff9563',title:'炎枫巨兽',height:17},
+  {name:'碧泉岛',x:152,z:78,tone:'#69f3e4',title:'泉灵守卫',height:17},
+  {name:'樱霞岛',x:228,z:5,tone:'#ffa9ce',title:'霞云兽',height:17},
+  {name:'金穗岛',x:228,z:78,tone:'#ffdf68',title:'金甲巨兽',height:17},
+  {name:'霜羽岛',x:304,z:5,tone:'#b1dbff',title:'冰羽巨灵',height:17},
+  {name:'青柠岛',x:304,z:78,tone:'#c5f779',title:'青藤守卫',height:17}
 ];
-function regionId(x,z){return islandNumber(x,z)||1+(x>38?2:0)+(z>42?1:0);}
+function regionId(x,z){return coastIndex(x,z)+1;}
+function restoreTerrain(id){
+  for(const [key,state] of timber)if(state.island===id)timber.delete(key);
+  for(const h of homes)if(h.island===id){h.collapse=null;h.hits=0;}
+  for(let i=falling.length-1;i>=0;i--){
+    const f=falling[i];
+    if(regionId(f.x,f.z)===id)falling.splice(i,1);
+  }
+}
 const timber=new Map(),falling=[];
 let route=2;
 function resetTerrain(){
@@ -20,7 +34,7 @@ function hitTerrain(object,shot){
   const house=object.downstairs!==undefined;
   if(house&&room===object)return;
   const key=house?null:timberKey(object);
-  if(!house&&!timber.has(key))timber.set(key,{hits:0,fall:null});
+  if(!house&&!timber.has(key))timber.set(key,{island:regionId(object.x,object.z),hits:0,fall:null});
   const state=house?object:timber.get(key);
   if(state.fall)return;
   shot.terrain=true;hitMarker=.12;state.hits++;
@@ -45,6 +59,7 @@ function collapseHouse(h,b,stomp){
 function updateFalls(dt){
   for(let i=falling.length-1;i>=0;i--){
     const f=falling[i],b=f.boss;
+    if(regionId(f.x,f.z)===sunkenId()){falling.splice(i,1);continue;}
     f.progress=Math.min(1,f.progress+dt/.86);
     if(f.progress<1)continue;
     falling.splice(i,1);
@@ -57,7 +72,7 @@ function updateFalls(dt){
 }
 function drawFalls(){
   for(const f of falling){
-    if(!f.damage||f.progress<.44)continue;
+    if(!f.damage||f.progress<.44||regionId(f.x,f.z)===sunkenId())continue;
     const b=f.boss,t=(f.progress-.44)/.56;
     const len=Math.min(f.length,Math.hypot(b.x-f.x,b.z-f.z));
     for(let i=0;i<6;i++){
@@ -70,7 +85,7 @@ function drawFalls(){
 }
 function nextRoute(){
   const here=islandNumber(player.x,player.z);
-  do{route=route%4+1;}while(route===here);
+  do{route=route%regions.length+1;}while(route===here||route===sunkenId());
   showNotice('导航 · '+regions[route-1].name);
 }
 function drawRoute(){

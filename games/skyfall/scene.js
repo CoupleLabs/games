@@ -31,12 +31,13 @@ function drawHud() {
   for(const drop of drops) {
     const d=distanceFromPlayer(drop);if(d>68)continue;
     if(nearest && nearest.roll===drop.roll)continue;
-    const pos=[drop.x,drop.altitude+1.61,drop.z];
+    const pos=[drop.x,drop.altitude+1.61+(drop.lift||0),drop.z];
+    if(drop.broken){tag(pos,'散落 · '+weapons[drop.weaponId].name,true);continue;}
     tag(pos,`${drop.altitude>0?'↓ ':''}空投  ${Math.ceil(d)} m`,true);
   }
   if(!room){
     const local=nearbyHouses(player.x,player.z).filter(h=>(!searched.has(h.id)||!searched.has(h.id+':2'))&&distanceFromPlayer(h)<22).sort((a,b)=>distanceFromPlayer(a)-distanceFromPlayer(b))[0];
-    if(local)tag([local.x,7.55,local.z],'二层房屋 · '+Math.ceil(distanceFromPlayer(local))+' m',true);
+    if(local)tag([local.x,7.55,local.z],'600 层高塔 · '+Math.ceil(distanceFromPlayer(local))+' m',true);
   } else if(!player.elevation&&!searched.has(room.id)){
     tag([room.x-1.22,1.12,room.z+.22],weapons[room.downstairs].name,true);
     tag([room.x+1.22,1.12,room.z+.22],'强化手雷',true);
@@ -44,9 +45,10 @@ function drawHud() {
   let hint='';
   if(player.reviveAt)hint='';
   else if(noticeLeft>0&&(/击倒|倒下了|房屋|树干|倒楼|倒树|导航|踩碎/.test(notice)))hint=notice;
-  else if(distanceFromPlayer(deck)<3.6)hint=deckOn?'T 停止打碟':'T 在海边打碟';
+  else if(!deck.broken&&distanceFromPlayer(deck)<3.6)hint=deckOn?'T 停止打碟':'T 在海边打碟';
   else if(onSteps())hint=floorHint();
-  else if(nearest?.upper)hint='E  二楼 · '+weapons[nearest.weaponId].name;
+  else if(nearest?.broken)hint='E 拾取 · '+weapons[nearest.weaponId].name;
+  else if(nearest?.upper)hint='E  '+floorName()+' · '+weapons[nearest.weaponId].name;
   else if(nearest)hint=nearest.indoor?'E  一楼 · '+weapons[nearest.weaponId].name+'    靠右上楼':'E  一键穿戴 · '+variety+' 种物资';
   else if(noticeLeft>0)hint=notice;
   else if(held==='ball'&&!shotMotion)hint='左键投篮 · C 起跳后点击跳投';
@@ -78,15 +80,15 @@ function draw() {
     if(pausedAt!==null){panel(375,247,370,87);textAt('已暂停 · P 继续',560,299,'#ffe39c',24,'center');}
     return;
   }
-  rig();faces=[];sky();world();drawSettlement();
+  rig();faces=[];sky();if(!highRoom)world();drawSettlement();
   for(const drop of drops){
-    if(distanceFromPlayer(drop)>76)continue;
+    if(highRoom||distanceFromPlayer(drop)>76)continue;
     shadowAt(drop.x,drop.z,1.3,1.1);drawDrop(drop);
   }
 
-  drawDeck();
+  if(!highRoom)drawDeck();
   for(const boss of bosses){
-    if(!boss.hp||distanceFromPlayer(boss)>62)continue;
+    if(highRoom||!boss.hp||boss.island===submergedIsland||distanceFromPlayer(boss)>62)continue;
     if(room&&[boss.y,Math.min(4.8,boss.y*1.8)].every(y=>obstruction(camera.x,camera.y,camera.z,boss.x-camera.x,y-camera.y,boss.z-camera.z)<=1))continue;
     shadowAt(boss.x,boss.z,4.5,2.45,2.1,'#17243b68');
     const eye=cameraPoint([boss.x,boss.y,boss.z]);
@@ -99,6 +101,7 @@ function draw() {
     surface(rim,'#ffce5845',true);
   }
   for(const target of targets){
+    if(highRoom&&target.windowHouse!==highRoom)continue;
     const v=cameraPoint([target.x,target.y,target.z]);
     if(v[2]<.1||Math.abs(v[0])>v[2]*1.14+1||distanceFromPlayer(target)>52)continue;
     if(obstruction(camera.x,camera.y,camera.z,target.x-camera.x,target.y-camera.y,target.z-camera.z)>1)drawTarget(target);
@@ -117,7 +120,7 @@ function draw() {
     drawSoldier();paintScene();ctx.restore();
   }
   drawEffects();
-  if(active)drawHud();
+  if(active){drawClimate();drawHud();}
 }
 function paintScene() {
   faces.sort((a,b)=>b.depth-a.depth);

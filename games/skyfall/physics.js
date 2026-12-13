@@ -18,6 +18,7 @@ function buildingSolids(h){
   add(-.91,0,5.18,5.2,3.10,3.20,'floor');
   add(2.59,2.015,1.82,1.17,3.10,3.20,'floor');
   add(0,0,7,5.2,6.18,6.26,'floor');
+  add(0,0,7,5.2,6.26,towerLevels*stairs.height);
   add(-2.85,1.92,1,.82,0,.87,'table');
   add(-2.89,-1.86,.91,1.11,3.2,4.13,'table');
   buildingShapes.set(h,blocks);
@@ -51,7 +52,7 @@ function obstruction(x,y,z,dx,dy,dz,r=0,person=false,contact=null){
   const chunks=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dz))/30));
   for(let i=0;i<chunks;i++){
     const cx=x+dx*(i+.5)/chunks,cz=z+dz*(i+.5)/chunks;
-    for(const h of nearbyHouses(cx,cz)){
+    for(const h of nearbyHouses(cx,cz,20+r)){
       if(Math.abs(h.x-x)>5+r+Math.abs(dx)||Math.abs(h.z-z)>4+r+Math.abs(dz))continue;
       for(const b of buildingSolids(h)){
         if((person&&b.kind==='floor')||(!person&&b.kind==='window'))continue;
@@ -72,32 +73,33 @@ function clearPath(x,z,nx,nz,feet=0,r=bodyRadius){
   return obstruction(x,feet,z,nx-x,0,nz-z,r,true)>1;
 }
 function canWalk(x,z,oldX=player.x,oldZ=player.z){
-  if(x< -48||x>121||z< -41||z>123)return false;
+  if(x< -48||x>349||z< -41||z>123)return false;
   if(!clearPath(oldX,oldZ,x,z,player.elevation+player.jump))return false;
-  if(Math.abs(x-deck.x)<2.12&&Math.abs(z-deck.z)<.89)return false;
+  if(!deck.broken&&Math.abs(x-deck.x)<2.12&&Math.abs(z-deck.z)<.89)return false;
   for(const b of bosses){
-    if(!b.hp)continue;
+    if(!b.hp||b.island===sunkenId())continue;
     const dist=Math.hypot(x-b.x,z-b.z);
     if(dist<4.5&&dist<Math.hypot(oldX-b.x,oldZ-b.z))return false;
   }
   for(const box of drops){
-    if(box.altitude>player.elevation+player.jump+1.8||player.elevation>0)continue;
+    if(box.broken||box.altitude+(box.lift||0)>player.elevation+player.jump+1.8||player.elevation>0)continue;
     const ex=Math.abs(x-box.x),ez=Math.abs(z-box.z);
     if(ex<1.27&&ez<1.18&&Math.hypot(x-box.x,z-box.z)<Math.hypot(oldX-box.x,oldZ-box.z))return false;
   }
   // Keep the two landings connected only via the staircase.
-  for(const h of nearbyHouses(x,z)){
+  for(const h of nearbyHouses(x,z,4)){
     const u=x-h.x,v=z-h.z;
     if(Math.abs(u)>3.5||Math.abs(v)>2.6)continue;
     const elevation=player.elevation;
     if(!onSteps()){
-      const id=h.id+(elevation?':2':'');
+      const id=towerLootId(h,elevation>0);
       if(!searched.has(id)){
         const cx=elevation?-2.22:0,cz=elevation?.52:.83;
         if(Math.abs(u-cx)<(elevation?.73:1.22)&&Math.abs(v-cz)<1.13)return false;
         if(!elevation&&Math.abs(Math.abs(u)-1.22)<.78&&Math.abs(v-.22)<.77)return false;
       }
     }
+    if(h===highRoom)continue;
     // Keep shoulders on their own side of the rail until the landing.
     if(v>stairs.start-.08&&v<stairs.end+.08&&Math.abs(u-stairs.left)<.25)return false;
     if(u>=stairs.left){
@@ -108,9 +110,9 @@ function canWalk(x,z,oldX=player.x,oldZ=player.z){
   return true;
 }
 function limitHeadroom(){
-  if(!player.jump)return;
+  if(player.airborne||!player.jump)return;
   let limit=1.35;
-  for(const h of nearbyHouses(player.x,player.z)){
+  for(const h of nearbyHouses(player.x,player.z,4)){
     const x=player.x-h.x,z=player.z-h.z;
     if(Math.abs(x)>3.5||Math.abs(z)>3.12)continue;
     if(Math.abs(x)<1.4&&Math.abs(Math.abs(z)-2.6)<.51&&!player.elevation)limit=.52;
@@ -120,7 +122,7 @@ function limitHeadroom(){
   if(player.jump>=limit){player.jump=limit;player.vy=Math.min(0,player.vy);}
 }
 function freeOutdoorSpot(x,z,r){
-  if(Math.abs(x-deck.x)<r+1.93&&Math.abs(z-deck.z)<r+.8)return false;
+  if(!deck.broken&&Math.abs(x-deck.x)<r+1.93&&Math.abs(z-deck.z)<r+.8)return false;
   if(landDistance(x,z)<r+1||!clearPath(x,z,x,z,0,r))return false;
   return !nearbyHouses(x,z).some(h=>Math.abs(h.x-x)<3.55+r&&Math.abs(h.z-z)<2.8+r+2.2);
 }
@@ -143,12 +145,12 @@ function followCamera(sine,cosine){
   const x=player.x,z=player.z;
   const floor=onSteps()&&room?clamp((z-room.z-stairs.start)/tread,0,stairs.count)*rise:player.elevation;
   const y=floor+player.jump+1.58-player.water*.52;
-  const lane=room?smoothStep(clamp((x-room.x-stairs.left)/.52,0,1))*smoothStep(clamp((stairs.end+.38-Math.abs(z-room.z))/.52,0,1)):0;
+  const lane=room&&!highRoom?smoothStep(clamp((x-room.x-stairs.left)/.52,0,1))*smoothStep(clamp((stairs.end+.38-Math.abs(z-room.z))/.52,0,1)):0;
   const offset=cameraOffset-(cameraOffset-.32)*lane;
   // Leave the top of the screen clear for the boss bar. Ease out of this framing on turns.
   let framing=0;
   if(!room)for(const b of bosses){
-    if(!b.hp)continue;
+    if(!b.hp||b.island===sunkenId())continue;
     const bx=b.x-x,bz=b.z-z,forward=bx*sine+bz*cosine;
     const side=Math.abs(bx*cosine-bz*sine);
     if(forward<=0||forward>38)continue;
@@ -159,10 +161,10 @@ function followCamera(sine,cosine){
   focal=510-253*zoom;
   const boom=3.42+1.78*zoom*zoom;
   const dx=-sine*boom+cosine*offset,dz=-cosine*boom-sine*offset;
-  const dy=.68-player.jump*.19;
+  const dy=.68-(player.airborne?0:player.jump*.19);
   const hit=obstruction(x,y,z,dx,dy,dz,.15);
   // Keep the camera on the indoor side of open windows.
-  const windowView=room&&player.elevation===stairs.height&&x-room.x<stairs.left;
+  const windowView=room&&player.elevation===stairs.height&&(highRoom||x-room.x<stairs.left);
   const amount=windowView ? Math.min(.02,clamp(hit-.018,0,1)) : clamp(hit-.018,0,1);
   // Pull in immediately, ease out once the obstruction clears.
   const duration=Math.max(0,elapsed-(camera.lastTime??elapsed));

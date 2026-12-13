@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>荒地疾行 · 四岛空降</title>
+<title>荒地疾行 · 十岛空降</title>
 <link rel="stylesheet" href="../../src/style.css">
 <link rel="stylesheet" href="./styles.css">
 <script defer src="game-core.js"></script>
@@ -21,6 +21,8 @@
 <script defer src="frontier.js"></script>
 <script defer src="airborne.js"></script>
 <script defer src="basketball.js"></script>
+<script defer src="climate.js"></script>
+<script defer src="realms.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
@@ -62,25 +64,38 @@
     </details>
   </div>
   <header>
-    <div class="brand"><svg viewBox="0 0 48 50" aria-hidden="true"><path d="M24 1 46 10 42 33 24 49 6 33 2 10Zm0 5L7 13l3 18 14 12 14-12 3-18Z" fill-rule="evenodd"/><path d="M9 26 21 11l9 12 4-5 5 9H27l-6-8-5 7Zm4 4h22l-4 4H17zm6 7h10l-5 4z"/></svg><div><h1>荒地疾行</h1><small>四岛空降　/　SKYFALL</small></div></div>
+    <div class="brand"><svg viewBox="0 0 48 50" aria-hidden="true"><path d="M24 1 46 10 42 33 24 49 6 33 2 10Zm0 5L7 13l3 18 14 12 14-12 3-18Z" fill-rule="evenodd"/><path d="M9 26 21 11l9 12 4-5 5 9H27l-6-8-5 7Zm4 4h22l-4 4H17zm6 7h10l-5 4z"/></svg><div><h1>荒地疾行</h1><small>十岛空降　/　SKYFALL</small></div></div>
     <div class="stats" aria-label="本局状态">
       <div><span>剩余时间</span><output id="time">02:00:00</output></div>
       <div><span>得分</span><output id="score">0</output></div>
       <div><span>移动距离</span><output id="distance">0 米</output></div>
     </div>
   </header>
-  <div class="vital-row"><strong id="vitals">生命 300　日光岛</strong><span id="photo-note" role="status"></span><label class="pick-photo"><span id="photo-label">添加图片</span><input type="file" id="photo-input" accept="image/png,image/jpeg,image/webp,image/avif"></label><button id="deploy" data-action="KeyO" hidden>开伞 O</button><button id="pause" data-action="KeyP" hidden>暂停 P</button></div>
+  <div class="vital-row"><strong id="vitals">生命 ∞　日光岛</strong><span id="photo-note" role="status"></span><label class="pick-photo"><span id="photo-label">添加图片</span><input type="file" id="photo-input" accept="image/png,image/jpeg,image/webp,image/avif"></label><button id="deploy" data-action="KeyO" hidden>开伞 O</button><button id="pause" data-action="KeyP" hidden>暂停 P</button></div>
   <section class="stage" aria-label="第三人称海岛战场">
     <canvas width="1120" height="630" aria-label="海岛突围游戏画面"></canvas>
     <div class="overlay" id="overlay"><div class="card">
-      <small>日光　/　潮音　/　翡翠　/　紫晶</small>
-      <h2 id="heading">两小时战斗模式</h2><p id="result">飞机遇袭后按 O 开伞，落地按 E 领取装备。进楼躲开怪兽，登上二楼从窗口还击。树干命中 10 枪、房屋 20 枪会倒下。</p>
-      <label class="life-option"><input type="checkbox" id="immortal"> 无限生命</label>
+      <small>10 座岛屿　/　600 层高塔　/　四季</small>
+      <h2 id="heading">两小时战斗模式</h2><p id="result">飞行 10 分钟后遇袭，可按 K 快进。舱门开启按 L 跳出，按 O 开伞。落地按 E 拾取，按 G 穿梭。</p>
+      <label class="life-option"><input type="checkbox" id="immortal" checked> 无限生命</label>
       <button id="start">登机出发　›</button>
       <a class="mode-link" id="other-mode" href="?mode=quick">玩 30 秒版</a>
     </div></div>
   </section>
   <div class="kit" aria-label="装备状态"><strong id="weapon">空手</strong><output id="ammo">无装备</output><output id="grenade-status"></output><output id="loot"></output><p id="status" aria-live="polite">空投在前方</p></div>
+  <section id="world-bar" class="strip" hidden aria-label="十岛探索">
+    <strong id="climate"></strong>
+    <select id="destination" aria-label="穿梭目的地"></select>
+    <button data-action="KeyG">穿梭 G</button><button id="wings" data-action="KeyF">起飞 F</button>
+    <button data-action="KeyZ">季节 Z</button><button data-action="KeyV">天气 V</button>
+    <button data-action="KeyN">昼夜 N</button><button data-action="KeyX">灾害 X</button>
+  </section>
+  <form id="elevator" class="strip" hidden>
+    <strong id="floor-now"></strong><button type="button" data-floor="1">一楼</button>
+    <button type="button" data-floor="down">下层</button><button type="button" data-floor="up">上层</button>
+    <input id="floor-select" type="number" min="1" max="600" value="2" required aria-label="电梯目标楼层">
+    <button type="submit">乘电梯</button><button type="button" data-floor="600">顶楼</button>
+  </form>
   <div class="touch" aria-label="触屏操作"><div class="pad">
     <button class="up" data-key="KeyW" aria-label="向前">↑</button>
     <button class="left" data-key="KeyA" aria-label="向左">←</button>
@@ -93,7 +108,7 @@
     <button data-action="KeyQ">空投</button><button data-action="KeyM">导航</button>
     <button data-action="ShiftLeft">冲刺</button><button data-action="KeyI">背包</button><button data-action="KeyT">打碟</button>
   </div></div>
-  <div class="help"><span><kbd>O</kbd> 开降落伞</span><span><kbd>M</kbd> 切换目标岛</span><span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> 移动</span><span>鼠标瞄准 · 右键拖动转向</span><span><kbd>左键</kbd> / <kbd>空格</kbd> 开火或投掷</span><span><kbd>E</kbd> 一键拾取穿戴</span><span><kbd>C</kbd> 跳跃</span><span><kbd>Shift</kbd> 冲刺</span><span><kbd>J</kbd> 换枪</span><span><kbd>H</kbd> 手雷 · 首领 −6 格</span><span><kbd>B</kbd> 黄金篮球 −4 格 · C 跳投 −10 格</span><span><kbd>Q</kbd> 呼叫空投</span><span><kbd>I</kbd> 背包</span><span><kbd>T</kbd> 海滩打碟 · 随时停播</span><span><kbd>P</kbd> 暂停</span></div>
+  <div class="help"><span><kbd>K</kbd> 快进机舱</span><span><kbd>L</kbd> 跳出</span><span><kbd>F</kbd> 飞行 / 降落</span><span><kbd>G</kbd> 穿梭</span><span><kbd>O</kbd> 开降落伞</span><span><kbd>M</kbd> 切换目标岛</span><span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> 移动</span><span>鼠标瞄准 · 右键拖动转向</span><span><kbd>左键</kbd> / <kbd>空格</kbd> 开火或投掷</span><span><kbd>E</kbd> 一键拾取穿戴</span><span><kbd>C</kbd> 跳跃</span><span><kbd>Shift</kbd> 冲刺</span><span><kbd>J</kbd> 换枪</span><span><kbd>H</kbd> 手雷 · 首领 −6 格</span><span><kbd>B</kbd> 黄金篮球 −4 格 · C 跳投 −10 格</span><span><kbd>Q</kbd> 呼叫空投</span><span><kbd>I</kbd> 背包</span><span><kbd>T</kbd> 海滩打碟 · 随时停播</span><span><kbd>P</kbd> 暂停</span></div>
 </main>
 </body>
 </html>

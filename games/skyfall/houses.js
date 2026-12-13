@@ -1,10 +1,13 @@
 'use strict';
 // Locations double as the clearance map for trees and the collision geometry.
-const homes=coastalHomes.map(({x,z},i)=>({x,z,id:'villa-'+i,yaw:0,seed:(i*.37+.18)%1,
-  downstairs:[8,1,2,3,0,5,6,7,3,6,1,5][i],upstairs:[4,9,10,11,12,13,14,15,10,12,14,9][i]}));
-function nearbyHouses(){return homes.filter(h=>!h.collapse);}
+const homes=coastalHomes.map(({x,z},i)=>({x,z,island:coastIndex(x,z)+1,id:'villa-'+i,yaw:0,seed:(i*.37+.18)%1,
+  downstairs:[8,1,2,3,0,5,6,7,3,6,1,5][i%12],upstairs:[4,9,10,11,12,13,14,15,10,12,14,9][i%12]}));
+function nearbyHouses(x=0,z=0,r=Infinity){
+  const hidden=sunkenId();
+  return homes.filter(h=>!h.collapse&&h.island!==hidden&&Math.abs(h.x-x)<=r&&Math.abs(h.z-z)<=r);
+}
 function displayLoot(h,upper,t,board){
-  const id=upper?h.upstairs:h.downstairs,w=weapons[id];
+  const id=towerWeapon(h,upper),w=weapons[id];
   const cx=upper?-2.22:-1.22,cz=upper?.52:.22;
   const y=(upper?stairs.height+1.28:.84)+Math.sin(elapsed*2.5+id)*.035;
   const length=.28+w.length*.53;
@@ -17,7 +20,7 @@ function houseAt(x,z){return nearbyHouses(x,z).find(h=>Math.abs(h.x-x)<3.5&&Math
 function drawHouse(h,tilt){
   const t=tilt||transformAt(h.x,h.z,0),d=distanceFromPlayer(h);
   const inside=!tilt&&room?.id===h.id;
-  if(!tilt&&d>30)return drawDistantHouse(h);
+  if(!tilt&&!inside&&d>(lightTerrain?12:24))return drawDistantHouse(h);
   if(inside)drawCeiling(h,t);
   const wall=[0xbad0c7,0xf0d0a8,0xcbbaa7,0xb3cbd6,0xc7c9b1,0xd5b8a3,0x9dbcc2,0xefdcb8][homes.indexOf(h)%8];
   const board=tilt?(...args)=>box(t,...args):(x,y,z,w,height,depth,col)=>buildingBox(h.x+x,y,h.z+z,w,height,depth,col);
@@ -110,12 +113,34 @@ function drawCollapse(h){
     surface(points,`rgba(211,190,159,${.36*Math.sin(Math.PI*q)})`);
   }
 }
+// Keep a bounded number of bands around eye level, even when looking straight up.
+function drawFacade(h){
+  const H=stairs.height,top=towerLevels*H,base=6.30;
+  const span=distanceFromPlayer(h)>30?5:14,eye=Math.floor(camera.y/H);
+  const first=Math.max(2,eye-span),last=Math.min(towerLevels,Math.max(2,eye)+span);
+  const glass=h.seed>.5?0x5085a1:0x476b89;
+  const panel=(lo,hi)=>{
+    if(hi>lo)buildingBox(h.x,(lo+hi)/2,h.z,7,hi-lo,5.2,glass);
+  };
+  panel(base,first*H);
+  for(let i=first;i<last;i++){
+    const y=i*H;
+    buildingBox(h.x,y+.22,h.z,7.12,.44,5.32,i%5?0xb6d4dd:0xffcd82);
+    panel(y+.44,y+H);
+  }
+  panel(last*H,top);
+}
 function drawSettlement(){
   for(const h of homes){
-    const v=cameraPoint([h.x,1.5,h.z]),margin=h.collapse?12:7;
-    if(distanceFromPlayer(h)>=90||v[2]<-margin||Math.abs(v[0])>Math.max(0,v[2])*1.2+margin)continue;
-    if(h.collapse)drawCollapse(h);
-    else drawHouse(h);
+    if(h.island===sunkenId()||highRoom&&h!==highRoom)continue;
+    const v=cameraPoint([h.x,Math.max(1.5,camera.y),h.z]),margin=h.collapse?12:7;
+    if(distanceFromPlayer(h)>=(lightTerrain?58:90)||v[2]<-margin||Math.abs(v[0])>Math.max(0,v[2])*1.2+margin)continue;
+    if(h.collapse){drawCollapse(h);continue;}
+    const eye=camera.y;
+    try{
+      if(h!==room){camera.y-=cycloneLift(h.x,h.z);drawFacade(h);}
+      drawHouse(h);
+    }finally{camera.y=eye;}
   }
 }
 
@@ -141,10 +166,5 @@ function drawDistantHouse(h){
     }
   }
   if(Math.abs(camera.x-x)>3.5)for(const k of [-1,1])buildingBox(x+3.61*side,1.5,z+k, .08,1.35,1,0x425260);
-  for(const s of [-1,1]){
-    const roof=[[x-3.87,6.22,z+s*3],[x+3.87,6.22,z+s*3],[x+3.87,7.52,z],[x-3.87,7.52,z]];
-    surface(s===1?roof.reverse():roof,s===1?'#be6747':'#984831');
-    const gable=[[x+s*3.5,6.18,z-2.6],[x+s*3.5,6.18,z+2.6],[x+s*3.5,7.52,z]];
-    surface(s===1?gable.reverse():gable,'#cbbba1');
-  }
+  buildingBox(x,6.23,z,7.22,.14,5.42,0x405974);
 }
