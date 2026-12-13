@@ -5,6 +5,7 @@ body {
   --retro-gold: #ffd166;
   background: #090e0d;
   color: #edf6f1;
+  min-height: 100dvh;
 }
 
 .sidebar {
@@ -19,18 +20,18 @@ body {
 }
 
 .circus-main {
-  width: min(920px, calc(100% - 280px));
+  width: min(880px, calc(100% - 260px));
   margin: 0 auto;
-  padding: 0 16px 28px;
+  padding: 0 16px 16px;
 }
 
 .circus-topbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 0 14px;
+  padding: 12px 0 10px;
   border-bottom: 1px solid #30423a;
-  font: 14px var(--font-mono-ui);
+  font: 13px var(--font-mono-ui);
 }
 
 .circus-topbar a,
@@ -44,32 +45,31 @@ body {
 }
 
 .circus-shell {
-  margin-top: 18px;
+  margin-top: 12px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .circus-head {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
+  align-items: center;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
 .circus-head h1 {
-  font-size: clamp(26px, 3.6vw, 40px);
+  font-size: clamp(22px, 2.8vw, 32px);
   line-height: 1.15;
   letter-spacing: 0.02em;
 }
 
 .subtitle-text {
-  color: #b7c6bf;
-  font-size: 14px;
-  line-height: 1.55;
-  margin-top: 6px;
-  max-width: 52ch;
+  color: #a8bab2;
+  font-size: 13px;
+  line-height: 1.45;
+  margin-top: 3px;
 }
 
 .toolbar {
@@ -83,18 +83,18 @@ button {
   color: #ebf6f0;
   border: 1px solid #355246;
   border-radius: 8px;
-  min-height: 40px;
-  padding: 0 14px;
+  min-height: 36px;
+  padding: 0 12px;
   cursor: pointer;
   touch-action: manipulation;
-  font: 14px var(--font-mono-ui);
+  font: 13px var(--font-mono-ui);
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
 
 button:focus-visible {
-  outline: 3px solid #ffcc75;
+  outline: 2px solid #ffcc75;
   outline-offset: 2px;
 }
 
@@ -112,10 +112,13 @@ button[aria-pressed="true"]:not(.primary) {
 }
 
 button:enabled:hover {
-  filter: brightness(1.12);
+  filter: brightness(1.1);
 }
 
 .hud {
+  width: 100%;
+  max-width: 660px;
+  margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
@@ -125,18 +128,19 @@ button:enabled:hover {
   background: #0f1916;
   border: 1px solid #263831;
   border-radius: 10px;
-  padding: 8px 10px;
+  padding: 6px 8px;
   text-align: center;
 }
 
 .hud dt {
   color: #9bb0a7;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .hud dd {
-  margin-top: 3px;
-  font: 700 18px var(--font-mono-ui);
+  margin-top: 2px;
+  font: 700 17px var(--font-mono-ui);
+  font-variant-numeric: tabular-nums;
   color: #f4fbf8;
   white-space: nowrap;
 }
@@ -154,13 +158,13 @@ button:enabled:hover {
 .stage-frame {
   position: relative;
   width: 100%;
-  max-width: 680px;
+  max-width: 660px;
   margin: 0 auto;
   border-radius: 14px;
   overflow: hidden;
   border: 2px solid #355246;
-  background: #13132b;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  background: #121633;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
@@ -172,8 +176,6 @@ button:enabled:hover {
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 10;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
 }
 
 .overlay {
@@ -182,8 +184,7 @@ button:enabled:hover {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(11, 13, 28, 0.72);
-  backdrop-filter: blur(2px);
+  background: rgba(11, 13, 28, 0.7);
 }
 
 .overlay[hidden] {
@@ -191,11 +192,11 @@ button:enabled:hover {
 }
 
 .overlay-card {
-  width: min(360px, 92%);
+  width: min(350px, 92%);
   background: #161830;
   border: 2px solid var(--retro-gold);
   border-radius: 12px;
-  padding: 18px 20px;
+  padding: 16px 18px;
   text-align: center;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
 }
@@ -208,33 +209,33 @@ button:enabled:hover {
 }
 
 .overlay-card h2 {
-  font-size: clamp(20px, 3vw, 26px);
+  font-size: clamp(19px, 2.8vw, 24px);
   color: #ffffff;
   margin-bottom: 8px;
 }
 
 .overlay-card p {
   font-size: 13px;
-  line-height: 1.55;
+  line-height: 1.5;
   color: #d6dfee;
   margin-bottom: 14px;
 }
 
 .overlay-card button {
-  min-width: 148px;
-  min-height: 44px;
+  min-width: 144px;
+  min-height: 42px;
   font-size: 15px;
 }
 
 .gamepad {
   width: 100%;
-  max-width: 680px;
+  max-width: 660px;
   margin: 0 auto;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 14px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   background: #101916;
   border: 1px solid #263831;
   border-radius: 14px;
@@ -248,7 +249,7 @@ button:enabled:hover {
   display: flex;
   gap: 10px;
   flex: 1;
-  max-width: 280px;
+  max-width: 260px;
 }
 
 .action-pad {
@@ -263,62 +264,58 @@ button:enabled:hover {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-height: 62px;
-  min-width: 74px;
+  min-height: 56px;
+  min-width: 72px;
   flex: 1;
   border-radius: 12px;
   background: #1a2d26;
   border: 2px solid #3c5f52;
   color: #f0faf5;
-  box-shadow: 0 4px 0 #0c1713;
+  box-shadow: 0 3px 0 #0c1713;
   touch-action: none;
-  transition: transform 0.05s ease, box-shadow 0.05s ease, background-color 0.08s ease;
+  transition: background-color 0.08s ease, border-color 0.08s ease;
 }
 
-.pad-btn.pressed,
-.pad-btn:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #0c1713;
+.pad-btn.pressed {
   background: #27483b;
   border-color: var(--mint);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
 .jump-btn {
-  width: 112px;
-  min-height: 66px;
+  width: 108px;
+  min-height: 58px;
   border-radius: 999px;
   background: linear-gradient(180deg, #ff5954 0%, var(--retro-red) 100%);
   border: 2px solid #ff948f;
   color: #ffffff;
-  box-shadow: 0 5px 0 var(--retro-red-dark);
+  box-shadow: 0 4px 0 var(--retro-red-dark);
 }
 
-.jump-btn.pressed,
-.jump-btn:active {
-  transform: translateY(4px);
-  box-shadow: 0 1px 0 var(--retro-red-dark);
-  background: linear-gradient(180deg, #ff6c67 0%, #f0443f 100%);
+.jump-btn.pressed {
+  background: linear-gradient(180deg, #ff706b 0%, #ef433e 100%);
   border-color: var(--retro-gold);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
 .pad-arrow {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1;
 }
 
 .pad-label {
-  font-size: 12px;
+  font-size: 11px;
   opacity: 0.92;
 }
 
 .controls-hint {
   width: 100%;
-  max-width: 680px;
+  max-width: 660px;
   margin: 0 auto;
-  color: #93a79e;
-  font-size: 13px;
-  line-height: 1.5;
+  color: #8fa39a;
+  font-size: 12px;
+  line-height: 1.4;
   text-align: center;
 }
 
@@ -328,32 +325,32 @@ button:enabled:hover {
   }
 
   .circus-main {
-    width: min(860px, 100%);
+    width: min(820px, 100%);
   }
 }
 
 @media (max-width: 700px) {
   .circus-main {
     width: 100%;
-    padding: 0 10px calc(16px + env(safe-area-inset-bottom));
+    padding: 0 10px calc(14px + env(safe-area-inset-bottom));
   }
 
   .circus-topbar {
-    padding: 10px 0;
-    font-size: 13px;
+    padding: 9px 0;
+    font-size: 12px;
   }
 
   .circus-shell {
-    margin-top: 10px;
-    gap: 10px;
-  }
-
-  .circus-head {
+    margin-top: 8px;
     gap: 8px;
   }
 
+  .circus-head {
+    gap: 6px;
+  }
+
   .circus-head h1 {
-    font-size: 24px;
+    font-size: 22px;
   }
 
   .subtitle-text {
@@ -368,7 +365,7 @@ button:enabled:hover {
   }
 
   .toolbar button {
-    min-height: 36px;
+    min-height: 34px;
     padding: 0 4px;
     font-size: 12px;
   }
@@ -378,12 +375,12 @@ button:enabled:hover {
   }
 
   .hud div {
-    padding: 6px 4px;
+    padding: 5px 4px;
     border-radius: 8px;
   }
 
   .hud dt {
-    font-size: 11px;
+    font-size: 10px;
   }
 
   .hud dd {
@@ -391,11 +388,11 @@ button:enabled:hover {
   }
 
   .overlay-card {
-    padding: 14px 14px;
+    padding: 13px 14px;
   }
 
   .overlay-card h2 {
-    font-size: 19px;
+    font-size: 18px;
   }
 
   .overlay-card p {
@@ -423,6 +420,6 @@ button:enabled:hover {
   }
 
   .controls-hint {
-    font-size: 12px;
+    font-size: 11px;
   }
 }

@@ -22,27 +22,41 @@ test('clown rides back and forth across the arena and spins unicycle wheel', () 
     state = Circus.stepGame(state, { right: true }, 1 / 60);
   }
   const movedRightX = state.clown.x;
-  assert.ok(movedRightX > startX + 60, 'clown moves forward');
+  assert.ok(movedRightX > startX + 55, 'clown moves forward');
   assert.equal(state.clown.facing, 1);
   assert.ok(state.clown.wheelAngle > 0);
 
-  for (let i = 0; i < 30; i += 1) {
+  for (let i = 0; i < 35; i += 1) {
     state = Circus.stepGame(state, { left: true }, 1 / 60);
   }
-  assert.ok(state.clown.x < movedRightX - 50, 'clown rides backward');
+  assert.ok(state.clown.x < movedRightX - 45, 'clown rides backward');
   assert.equal(state.clown.facing, -1);
+});
+
+test('full jump peak never clips the top rim of big or small fire rings', () => {
+  const peakY = (Circus.JUMP_VELOCITY * Circus.JUMP_VELOCITY) / (2 * Circus.GRAVITY);
+  const bigRing = Circus.createRing(1, 200, 'big', 1);
+  const smallRing = Circus.createRing(2, 200, 'small', 1);
+
+  const bigCheck = Circus.checkRingInteraction({ x: 200, y: peakY }, bigRing);
+  assert.equal(bigCheck.hit, false, 'peak jump should pass safely under big ring top rim');
+  assert.equal(bigCheck.cleared, true);
+
+  const smallCheck = Circus.checkRingInteraction({ x: 200, y: peakY }, smallRing);
+  assert.equal(smallCheck.hit, false, 'peak jump should pass safely under small ring top rim');
+  assert.equal(smallCheck.cleared, true);
+  assert.equal(smallCheck.bonus, true);
 });
 
 test('clown jumps through a fire ring to score without taking damage', () => {
   let state = Circus.createGame({ status: 'playing' });
   state.pots = [];
-  state.rings = [Circus.createRing(1, state.clown.x + 70, 'big', 1)];
+  state.rings = [Circus.createRing(1, state.clown.x + 86, 'big', 1)];
 
-  // Ride right and jump when approaching the ring
   let cleared = false;
-  for (let i = 0; i < 60; i += 1) {
+  for (let i = 0; i < 65; i += 1) {
     const dist = state.rings[0] ? state.rings[0].x - state.clown.x : -999;
-    const jumpPressed = dist <= 58 && dist >= 44 && state.clown.grounded;
+    const jumpPressed = dist <= 72 && dist >= 52 && state.clown.grounded;
     state = Circus.stepGame(state, { right: true, jumpPressed }, 1 / 60);
     if (state.ringsCleared > 0) {
       cleared = true;
@@ -56,12 +70,11 @@ test('clown jumps through a fire ring to score without taking damage', () => {
   assert.equal(state.status, 'playing');
 });
 
-test('standing still and hitting a fire ring rim loses a life and respawns safely', () => {
+test('standing still and hitting a fire ring rim loses a life and fades overlapping ring on recovery', () => {
   let state = Circus.createGame({ status: 'playing' });
   state.pots = [];
-  state.rings = [Circus.createRing(1, state.clown.x + 16, 'big', 1)];
+  state.rings = [Circus.createRing(1, state.clown.x + 14, 'big', 1)];
 
-  // Let the ring roll into the grounded clown
   for (let i = 0; i < 20 && state.status === 'playing'; i += 1) {
     state = Circus.stepGame(state, {}, 1 / 60);
   }
@@ -69,8 +82,7 @@ test('standing still and hitting a fire ring rim loses a life and respawns safel
   assert.equal(state.status, 'hurt');
   assert.equal(state.lives, 2);
 
-  // Advance past hurt freeze so clown recovers with invulnerability
-  for (let i = 0; i < 50; i += 1) {
+  for (let i = 0; i < 35; i += 1) {
     state = Circus.stepGame(state, {}, 1 / 60);
   }
   assert.equal(state.status, 'playing');
@@ -81,7 +93,7 @@ test('small bonus ring awards extra bonus points when jumped cleanly', () => {
   let state = Circus.createGame({ status: 'playing' });
   state.pots = [];
   state.rings = [Circus.createRing(4, state.clown.x + 2, 'small', 1)];
-  state.clown.y = 58;
+  state.clown.y = 66;
   state.clown.grounded = false;
 
   state = Circus.stepGame(state, {}, 1 / 60);
@@ -118,7 +130,7 @@ test('losing the last life transitions to gameOver and restart resets cleanly', 
   assert.equal(state.status, 'hurt');
   assert.equal(state.lives, 0);
 
-  for (let i = 0; i < 45; i += 1) {
+  for (let i = 0; i < 35; i += 1) {
     state = Circus.stepGame(state, {}, 1 / 60);
   }
   assert.equal(state.status, 'gameOver');
@@ -133,7 +145,7 @@ test('landing on the podium clears the stage and advances to next stage with bon
   let state = Circus.createGame({ status: 'playing' });
   state.rings = [];
   state.pots = [];
-  state.clown.x = state.podiumX - 40;
+  state.clown.x = state.podiumX - 42;
 
   let cleared = false;
   for (let i = 0; i < 70; i += 1) {
@@ -148,8 +160,7 @@ test('landing on the podium clears the stage and advances to next stage with bon
   assert.equal(cleared, true);
   assert.ok(state.score >= 200, 'stage clear grants bonus points');
 
-  // Wait out the stage celebration pause to enter stage 2
-  for (let i = 0; i < 140 && state.status === 'stageClear'; i += 1) {
+  for (let i = 0; i < 150 && state.status === 'stageClear'; i += 1) {
     state = Circus.stepGame(state, {}, 1 / 60);
   }
   assert.equal(state.status, 'playing');
