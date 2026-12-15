@@ -42,3 +42,27 @@ test("rotation and flip cycles restore geometry; out of bounds rejected", () => 
   p = C.transformPiece(p, 4, { flipped: false });
   assert.deepEqual(p.pieces, s.pieces);
 });
+test("6 extra silhouette levels, magnetic snapCoords, coverageRatio, and free board work", () => {
+  assert.equal(C.EXTRA_LEVELS.length, 6);
+  for (const l of C.EXTRA_LEVELS) {
+    let s = C.createGame(l);
+    assert.equal(C.coverageRatio(s) < 100, true);
+    const target0 = l.solution[0];
+    s = C.transformPiece(s, 0, {
+      x: 10,
+      y: 10,
+      rotation: target0.rotation,
+    });
+    const snapped = C.snapCoords(s, 0, target0.x + 0.35, target0.y - 0.3);
+    assert.equal(snapped.x, target0.x);
+    assert.equal(snapped.y, target0.y);
+    assert.equal(snapped.snapped, true);
+    for (let i = 0; i < 7; i++) s = C.transformPiece(s, i, l.solution[i]);
+    assert.equal(s.status, "won");
+    assert.equal(C.coverageRatio(s), 100);
+  }
+  const free = C.createFreeGame();
+  assert.equal(free.level.free, true);
+  assert.equal(C.checkSolved(free), false);
+  assert.equal(C.getHint(free), null);
+});

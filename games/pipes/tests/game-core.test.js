@@ -49,3 +49,21 @@ test("initial puzzles need work; closed cycles terminate and mismatched ports le
   };
   assert(C.traceWater(broken).leaks.length > 0);
 });
+test("getHint never highlights a locked cell and 6 T/Cross extra levels solve without leaks", () => {
+  for (const l of [...L, ...C.EXTRA_LEVELS]) {
+    const s = C.createGame(l);
+    const hint = C.getHint(s);
+    assert(hint, l.id);
+    assert.equal(Boolean(s.cells[hint.index].locked), false, `${l.id} hinted locked cell ${hint.index}`);
+  }
+  assert.equal(C.EXTRA_LEVELS.length, 6);
+  for (const l of C.EXTRA_LEVELS) {
+    let s = C.createGame(l);
+    assert.equal(C.traceWater(s).won, false, l.id);
+    for (let i = 0; i < s.cells.length; i++)
+      for (let k = 0; k < (4 - l.cells[i].rotation) % 4; k++)
+        s = C.rotateCell(s, i);
+    assert.equal(C.traceWater(s).won, true, l.id);
+    assert.equal(C.calcStars(C.minRotations(l), C.minRotations(l), false), 3);
+  }
+});

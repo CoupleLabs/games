@@ -66,3 +66,16 @@ test("passing through target is not completion if program ends elsewhere", () =>
   s = C.stepRun(C.stepRun(s));
   assert.equal(s.status, "needs-edit");
 });
+test("8 extra loop and Function F1 levels collect all stars and finish within parBlocks", () => {
+  assert.equal(C.EXTRA_LEVELS.length, 8);
+  assert(C.validateProgram([{ type: "call" }], { f1: [] }));
+  for (const l of C.EXTRA_LEVELS) {
+    const blocks = C.countBlocks(l.solution, l.solutionMacros);
+    assert(blocks <= l.parBlocks, `${l.id} blocks ${blocks} <= ${l.parBlocks}`);
+    let s = C.createRun(l, l.solution, l.solutionMacros);
+    let guard = 64;
+    while (s.status === "running" && guard-- > 0) s = C.stepRun(s);
+    assert.equal(s.status, "won", `${l.id} error=${s.error} pos=${s.player}`);
+    assert.equal(C.calcStars(blocks, l.parBlocks, false), 3);
+  }
+});

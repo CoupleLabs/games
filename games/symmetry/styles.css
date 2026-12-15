@@ -147,6 +147,39 @@ body {
 .big-board {
   max-width: 560px;
 }
+.symmetry-board {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.axis-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #213c32;
+  border: 1px solid #ffd477;
+  color: #ffe59e;
+  font-size: 13px;
+  font-weight: 700;
+}
+.rot-center-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: #fbbf24;
+  border: 3px solid #13241c;
+  box-shadow: 0 0 0 2px #fde68a;
+  pointer-events: none;
+  z-index: 4;
+}
 .directions {
   display: grid;
   grid-template-columns: repeat(3, 56px);

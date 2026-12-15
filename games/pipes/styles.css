@@ -147,6 +147,15 @@ body {
 .big-board {
   max-width: 560px;
 }
+.board .wet-cell {
+  background: #14323f;
+  border-color: #38bdf8;
+}
+.board .empty-pipe {
+  background: rgba(19, 34, 29, 0.45);
+  border-style: dashed;
+  border-color: rgba(65, 99, 84, 0.35);
+}
 .directions {
   display: grid;
   grid-template-columns: repeat(3, 56px);

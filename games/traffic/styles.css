@@ -147,6 +147,128 @@ body {
 .big-board {
   max-width: 560px;
 }
+.lot-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: min(100%, 540px);
+  margin: 20px 0;
+}
+.traffic-board {
+  position: relative;
+  width: min(100%, 480px);
+  margin: 0;
+  padding: 8px;
+  background: #14241e;
+  border: 3px solid #416354;
+  border-radius: 14px;
+  touch-action: none;
+}
+.traffic-board .road-cell {
+  background: #1c3129;
+  border: 1px dashed rgba(145, 185, 168, 0.25);
+  border-radius: 8px;
+}
+.traffic-board .exit-cell {
+  border-right: 4px solid #fbbf24;
+  background: rgba(251, 191, 36, 0.1);
+}
+.exit-badge {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #fbbf24;
+  color: #1f1600;
+  font-size: 12px;
+  font-weight: 800;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.vehicles-layer {
+  position: absolute;
+  inset: 8px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+  pointer-events: none;
+}
+.car-piece {
+  pointer-events: auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: linear-gradient(145deg, var(--car-bg, #38bdf8), color-mix(in srgb, var(--car-bg, #38bdf8) 72%, #091310));
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+  color: #0b1713;
+  font-weight: 800;
+  font-size: clamp(13px, 2.5vw, 18px);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  z-index: 2;
+}
+.car-piece::before {
+  content: "";
+  position: absolute;
+  border-radius: 7px;
+  background: rgba(15, 28, 24, 0.32);
+  pointer-events: none;
+}
+.car-piece.axis-h::before {
+  inset: 18% 16%;
+}
+.car-piece.axis-v::before {
+  inset: 16% 18%;
+}
+.car-piece.is-target {
+  color: #fff8f1;
+  border-color: #fde047;
+  box-shadow: 0 6px 16px rgba(239, 68, 68, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.45);
+}
+.car-piece.is-selected {
+  outline: 3px solid #ffffff;
+  outline-offset: 1px;
+  z-index: 4;
+}
+.car-piece.is-hint {
+  outline: 3px dashed #fde047;
+  outline-offset: 2px;
+  z-index: 5;
+}
+.car-piece.dragging {
+  cursor: grabbing;
+  z-index: 8;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+.car-label {
+  position: relative;
+  z-index: 1;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  color: #102019;
+  font-size: clamp(11px, 2.1vw, 15px);
+  white-space: nowrap;
+}
+.car-piece.is-target .car-label {
+  background: rgba(127, 29, 29, 0.85);
+  color: #fef08a;
+}
+@media (max-width: 760px) {
+  .vehicles-layer {
+    gap: 3px;
+  }
+  .traffic-board {
+    width: calc(100% - 46px);
+  }
+}
 .directions {
   display: grid;
   grid-template-columns: repeat(3, 56px);

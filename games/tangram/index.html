@@ -3,12 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>七巧板 · 小小益智馆</title>
+    <title>七巧板创意馆 · 小小益智馆</title>
     <link rel="stylesheet" href="../../src/style.css" />
+    <link rel="stylesheet" href="../../src/kids-shell.css" />
     <link rel="stylesheet" href="./styles.css" />
     <script defer src="../../src/library.js" data-game="tangram"></script>
     <script defer src="../../src/guardian-core.js"></script>
     <script defer src="../../src/guardian.js"></script>
+    <script defer src="../../src/kids-audio.js"></script>
+    <script defer src="../../src/kids-shell.js"></script>
   </head>
   <body>
     <aside class="sidebar">
@@ -49,27 +52,43 @@
     </aside>
     <main class="kids-main">
       <a href="../../index.html">← 游戏大厅</a>
-      <p class="footnote">小小益智馆 · 动脑筋，慢慢来</p>
-      <h1>七巧板</h1>
+      <p class="footnote">小小益智馆 · 空间几何与图形创造</p>
+      <h1>七巧板创意馆</h1>
       <p class="intro">
-        用七块图形覆盖上方轮廓。选中图块后拖动，或用方向、旋转和翻面按钮。每次转动
-        90°。
+        直接按住图块实时拖动并磁吸对齐，轻点已选中的图块即可旋转 90°（键盘支持方向键、<kbd>R</kbd> 旋转、<kbd>F</kbd> 翻面）。还能切换「纯剪影」挑战或自由画板！
       </p>
-      <div class="toolbar">
-        <label
-          >选择关卡
-          <select id="level"></select></label
-        ><span id="progress"></span>
+      <div id="pack-bar" class="toolbar">
+        <button type="button" data-pack="classic" class="selected">经典 12 关</button>
+        <button type="button" data-pack="extra">进阶剪影 6 关</button>
+        <button type="button" data-pack="free">🎨 自由画板</button>
       </div>
-      <div id="board" class="board"></div>
+      <div id="top-toolbar" class="toolbar">
+        <label id="level-wrap"
+          >选择图形
+          <select id="level"></select></label
+        >
+        <label id="assist-wrap"
+          >轮廓难度
+          <select id="assist">
+            <option value="auto">按关卡渐进</option>
+            <option value="lines">显示全部分块线</option>
+            <option value="half">半提示（仅大块线）</option>
+            <option value="silhouette">纯剪影（高阶挑战）</option>
+          </select></label
+        >
+        <span id="progress"></span>
+      </div>
+      <div id="board" class="board big-board"></div>
       <div id="controls" class="toolbar"></div>
       <div class="toolbar">
-        <button id="undo">撤销</button><button id="hint">提示</button
-        ><button id="restart">再玩一次</button><button id="next">下一关</button>
+        <button id="undo" type="button">撤销</button>
+        <button id="hint" type="button">💡 提示</button>
+        <button id="restart" type="button">重置摆法</button>
+        <button id="next" type="button">下一关</button>
       </div>
       <p id="status" class="status" role="status" aria-live="polite"></p>
       <p class="footnote">
-        没有倒计时。可以多试几次，找到自己的办法。进度只保存在这台设备上。
+        小贴士：两块大三角形面积占整套七巧板的一半（16/32），先摆好两块大三角形，剩下的位置就一目了然啦！
       </p>
     </main>
     <script src="./levels.js"></script>

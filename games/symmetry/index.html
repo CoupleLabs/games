@@ -3,12 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>对称画画 · 小小益智馆</title>
+    <title>对称画室 · 小小益智馆</title>
     <link rel="stylesheet" href="../../src/style.css" />
+    <link rel="stylesheet" href="../../src/kids-shell.css" />
     <link rel="stylesheet" href="./styles.css" />
     <script defer src="../../src/library.js" data-game="symmetry"></script>
     <script defer src="../../src/guardian-core.js"></script>
     <script defer src="../../src/guardian.js"></script>
+    <script defer src="../../src/kids-audio.js"></script>
+    <script defer src="../../src/kids-shell.js"></script>
   </head>
   <body>
     <aside class="sidebar">
@@ -49,26 +52,33 @@
     </aside>
     <main class="kids-main">
       <a href="../../index.html">← 游戏大厅</a>
-      <p class="footnote">小小益智馆 · 动脑筋，慢慢来</p>
-      <h1>对称画画</h1>
+      <p class="footnote">小小益智馆 · 镜面对称与中心旋转对称</p>
+      <h1>对称画室</h1>
       <p class="intro">
-        像照镜子一样补全另一半。选择图案，再点空格；画错了可以擦除或撤销。
+        支持按住手指连续涂色，再次轻点同色格可擦除。除了经典的左右/上下照镜子，还有适合二三年级挑战的「十字四象限对称」与「180° 中心旋转对称」！
       </p>
-      <div class="toolbar">
+      <div id="pack-bar" class="toolbar">
+        <button type="button" data-pack="classic" class="selected">单轴镜面 18 关</button>
+        <button type="button" data-pack="extra">四象限与旋转对称 8 关</button>
+      </div>
+      <div id="top-toolbar" class="toolbar">
         <label
-          >选择关卡
+          >选择画作
           <select id="level"></select></label
         ><span id="progress"></span>
       </div>
-      <div id="board" class="board"></div>
+      <div id="axis-badge" class="axis-badge"></div>
+      <div id="board" class="board symmetry-board"></div>
       <div id="controls" class="toolbar"></div>
       <div class="toolbar">
-        <button id="undo">撤销</button><button id="hint">提示</button
-        ><button id="restart">再玩一次</button><button id="next">下一关</button>
+        <button id="undo" type="button">撤销</button>
+        <button id="hint" type="button">💡 提示</button>
+        <button id="restart" type="button">清空重画</button>
+        <button id="next" type="button">下一关</button>
       </div>
       <p id="status" class="status" role="status" aria-live="polite"></p>
       <p class="footnote">
-        没有倒计时。可以多试几次，找到自己的办法。进度只保存在这台设备上。
+        对称小课堂：镜面对称时「离镜子距离相等」；180° 中心对称时「行和列都要从对面反过来数」！
       </p>
     </main>
     <script src="./levels.js"></script>

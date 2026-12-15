@@ -3,12 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>机器人送快递 · 小小益智馆</title>
+    <title>机器人编程学院 · 小小益智馆</title>
     <link rel="stylesheet" href="../../src/style.css" />
+    <link rel="stylesheet" href="../../src/kids-shell.css" />
     <link rel="stylesheet" href="./styles.css" />
     <script defer src="../../src/library.js" data-game="robot"></script>
     <script defer src="../../src/guardian-core.js"></script>
     <script defer src="../../src/guardian.js"></script>
+    <script defer src="../../src/kids-audio.js"></script>
+    <script defer src="../../src/kids-shell.js"></script>
   </head>
   <body>
     <aside class="sidebar">
@@ -49,33 +52,54 @@
     </aside>
     <main class="kids-main">
       <a href="../../index.html">← 游戏大厅</a>
-      <p class="footnote">小小益智馆 · 动脑筋，慢慢来</p>
-      <h1>机器人送快递</h1>
+      <p class="footnote">小小益智馆 · 顺序、循环与子程序函数思维</p>
+      <h1>机器人编程学院</h1>
       <p id="from-maze" hidden>先试试单步，看看每条指令怎样改变位置。<a href="../maze/index.html">返回迷宫寻路</a></p>
       <p class="intro">
-        用前进、左转和右转安排路线。你可以单步观察，也可以用重复指令缩短程序。
+        用图形积木给机器人写程序！发现重复出现的动作规律，用「重复循环」和「函数 F1」把长程序压缩成精炼短代码，就能拿满 ★★★！
       </p>
-      <div class="toolbar">
+      <div id="pack-bar" class="toolbar">
+        <button type="button" data-pack="classic" class="selected">基础与循环 18 关</button>
+        <button type="button" data-pack="extra">循环与函数 F1 挑战 8 关</button>
+      </div>
+      <div id="top-toolbar" class="toolbar">
         <label
           >选择关卡
           <select id="level"></select></label
         ><span id="progress"></span>
       </div>
       <div class="toolbar">
-        <button id="run">运行</button><button id="step">单步</button
-        ><button id="stop">停止并复位</button>
+        <button id="run" type="button">▶ 运行</button>
+        <button id="step" type="button">⏯ 单步调试</button>
+        <button id="stop" type="button">⏹ 停止复位</button>
+        <button id="speed" type="button">⚡ 速度 1×</button>
+        <button id="clear-prog" type="button">🗑 清空积木</button>
       </div>
-      <p id="editing"></p>
-      <div id="program" class="toolbar" aria-label="指令程序"></div>
+      <div class="code-panel">
+        <div class="code-header">
+          <strong id="editing">正在编辑：主程序</strong>
+          <span id="block-budget" class="budget-pill"></span>
+        </div>
+        <div id="program" class="toolbar code-tray" aria-label="主程序积木"></div>
+        <div id="f1-panel" class="f1-box">
+          <div class="code-header">
+            <strong>📦 子程序「函数 F1」</strong>
+            <button id="edit-f1-toggle" type="button">切到编辑 F1</button>
+          </div>
+          <div id="f1-program" class="toolbar code-tray" aria-label="函数 F1 积木"></div>
+        </div>
+      </div>
       <div id="board" class="board"></div>
       <div id="controls" class="toolbar"></div>
       <div class="toolbar">
-        <button id="undo">撤销</button><button id="hint">提示</button
-        ><button id="restart">再玩一次</button><button id="next">下一关</button>
+        <button id="undo" type="button">撤销</button>
+        <button id="hint" type="button">💡 提示</button>
+        <button id="restart" type="button">复位机器人</button>
+        <button id="next" type="button">下一关</button>
       </div>
       <p id="status" class="status" role="status" aria-live="polite"></p>
       <p class="footnote">
-        没有倒计时。可以多试几次，找到自己的办法。进度只保存在这台设备上。
+        程序员秘诀：如果同一串动作要做好几次，就用「重复 N 次」或放进「函数 F1」再多次调用！
       </p>
     </main>
     <script src="./levels.js"></script>

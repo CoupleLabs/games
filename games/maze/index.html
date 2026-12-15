@@ -3,12 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>迷宫寻路 · 小小益智馆</title>
+    <title>小兔迷宫大冒险 · 小小益智馆</title>
     <link rel="stylesheet" href="../../src/style.css" />
+    <link rel="stylesheet" href="../../src/kids-shell.css" />
     <link rel="stylesheet" href="./styles.css" />
     <script defer src="../../src/library.js" data-game="maze"></script>
     <script defer src="../../src/guardian-core.js"></script>
     <script defer src="../../src/guardian.js"></script>
+    <script defer src="../../src/kids-audio.js"></script>
+    <script defer src="../../src/kids-shell.js"></script>
   </head>
   <body>
     <aside class="sidebar">
@@ -49,25 +52,35 @@
     </aside>
     <main class="kids-main">
       <a href="../../index.html">← 游戏大厅</a>
-      <p class="footnote">小小益智馆 · 动脑筋，慢慢来</p>
-      <h1>迷宫寻路</h1>
-      <p class="intro">带小兔回家。只能上下左右走一格，碰到墙可以换条路。</p>
-      <div class="toolbar">
-        <label
+      <p class="footnote">小小益智馆 · 最短路径规划与机关解谜</p>
+      <h1>小兔迷宫大冒险</h1>
+      <p class="intro">
+        支持按住手指沿着通道拖动小兔、点击同一条直道快走，或使用键盘方向键。新增金钥匙大门 🔑🚪、拔胡萝卜 🥕、冰川滑道 🧊 与每日迷宫！
+      </p>
+      <div id="pack-bar" class="toolbar">
+        <button type="button" data-pack="classic" class="selected">经典寻路 18 关</button>
+        <button type="button" data-pack="extra">奇幻机关 8 关</button>
+        <button type="button" data-pack="daily">📅 每日迷宫</button>
+      </div>
+      <div id="top-toolbar" class="toolbar">
+        <label id="level-wrap"
           >选择关卡
           <select id="level"></select></label
         ><span id="progress"></span>
       </div>
-      <div id="board" class="board"></div>
+      <div id="inventory" class="toolbar" hidden></div>
+      <div id="board" class="board maze-board"></div>
       <div id="controls" class="toolbar"></div>
       <div class="toolbar">
-        <button id="undo">撤销</button><button id="hint">提示</button
-        ><button id="restart">再玩一次</button><button id="next">下一关</button>
+        <button id="undo" type="button">撤销</button>
+        <button id="hint" type="button">💡 提示</button>
+        <button id="restart" type="button">再玩一次</button>
+        <button id="next" type="button">下一关</button>
       </div>
       <a id="try-robot" hidden href="../robot/index.html?from=maze">试试机器人送快递第 1 关，先排指令再出发 →</a>
       <p id="status" class="status" role="status" aria-live="polite"></p>
       <p class="footnote">
-        没有倒计时。可以多试几次，找到自己的办法。进度只保存在这台设备上。
+        最短路秘诀：遇到分岔口先用眼睛往前探一探，减少走冤枉路就能拿到 ★★★！
       </p>
     </main>
     <script src="./levels.js"></script>

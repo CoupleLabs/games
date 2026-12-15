@@ -147,6 +147,32 @@ body {
 .big-board {
   max-width: 560px;
 }
+.maze-board {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.board .ice {
+  background: linear-gradient(135deg, #164e63, #0e7490);
+  border-color: #38bdf8;
+}
+.board .door {
+  background: #5c3a21;
+  border-color: #fbbf24;
+}
+.board .door-open {
+  background: #234236;
+  border-style: dashed;
+  border-color: #86efac;
+}
+.inv-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #203a30;
+  border: 1px solid #557a6b;
+  font-size: 14px;
+  font-weight: 700;
+}
 .directions {
   display: grid;
   grid-template-columns: repeat(3, 56px);

@@ -203,3 +203,50 @@ body {
 .board .cell:disabled {
   opacity: 1;
 }
+.code-panel {
+  background: #14251f;
+  border: 1px solid #3c6051;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin: 14px 0;
+}
+.code-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.code-tray {
+  min-height: 52px;
+  margin: 10px 0 4px;
+  padding: 8px;
+  border-radius: 10px;
+  background: rgba(12, 22, 18, 0.55);
+  border: 1px dashed rgba(140, 198, 173, 0.3);
+}
+.code-tray.active-target {
+  border-color: #ffd477;
+  background: rgba(255, 212, 119, 0.07);
+}
+.f1-box {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(140, 198, 173, 0.22);
+}
+.budget-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #203b31;
+  border: 1px solid #588271;
+  font-size: 13px;
+  font-weight: 700;
+  color: #d9f7ea;
+}
+.running-block {
+  border-color: #fde047 !important;
+  background: #3d4f22 !important;
+}
+.board .star-cell {
+  background: #243c2e;
+}

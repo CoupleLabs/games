@@ -32,3 +32,20 @@ test("invalid actions and restart do not corrupt history", () => {
   assert.equal(s.moves, 0);
   assert.throws(() => C.createGame({ map: ["SG", "S "] }));
 });
+test("8 extra key-door, carrot-collection, and ice-slide mazes plus dailyLevel solve via getHint", () => {
+  assert.equal(C.EXTRA_LEVELS.length, 8);
+  for (const l of [...C.EXTRA_LEVELS, C.dailyLevel("2026-12-15")]) {
+    let s = C.createGame(l);
+    const opt = C.optimalSteps(l);
+    assert(opt >= 2, l.id);
+    let guard = 120;
+    while (s.status !== "won" && guard-- > 0) {
+      const h = C.getHint(s);
+      assert(h, `${l.id} has hint from player=${s.player}`);
+      s = C.move(s, h);
+    }
+    assert.equal(s.status, "won", l.id);
+    assert.equal(s.moves, opt, l.id);
+    assert.equal(C.calcStars(s.moves, opt, false), 3);
+  }
+});
