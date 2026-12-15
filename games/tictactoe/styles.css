@@ -21,8 +21,7 @@
 
 body {
   margin: 0;
-  height: 100vh;
-  overflow: hidden;
+  min-height: 100vh;
   font-family: "Avenir Next", "Trebuchet MS", sans-serif;
   color: var(--text);
   background:
@@ -31,13 +30,13 @@ body {
 }
 
 .page {
-  height: 100vh;
+  width: 100%;
   display: grid;
-  grid-template-columns: minmax(280px, var(--panel-width)) minmax(320px, var(--board-size));
+  grid-template-columns: minmax(260px, var(--panel-width)) minmax(280px, var(--board-size));
   align-items: center;
   justify-content: center;
   gap: clamp(18px, 2.4vw, 34px);
-  padding: clamp(12px, 2.2vw, 24px);
+  padding: clamp(8px, 1.5vw, 18px);
 }
 
 .panel {
@@ -132,29 +131,37 @@ body {
   cursor: pointer;
 }
 
+.cell.mark-x {
+  color: #d94646;
+}
+
+.cell.mark-o {
+  color: #2563eb;
+}
+
+.cell.win {
+  background: #fef08a;
+  box-shadow: inset 0 0 0 3px #eab308;
+}
+
 .cell:disabled {
   cursor: not-allowed;
-  opacity: 0.9;
+  opacity: 0.94;
 }
 
 @media (max-width: 980px) {
-  body {
-    overflow: auto;
-  }
-
   .page {
     height: auto;
-    min-height: 100vh;
     grid-template-columns: 1fr;
     justify-items: center;
-    align-content: center;
+    align-content: start;
     gap: 14px;
-    padding: 14px;
+    padding: 8px 0;
   }
 
   .panel,
   .board-wrap {
-    width: min(92vw, 560px);
+    width: min(92vw, 480px);
   }
 }
 

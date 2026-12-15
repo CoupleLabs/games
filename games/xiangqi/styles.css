@@ -120,9 +120,11 @@ h2 {
 
 .board {
   position: relative;
+  width: min(100%, 520px);
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(9, minmax(34px, 1fr));
-  grid-template-rows: repeat(10, minmax(34px, 1fr));
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-rows: repeat(10, minmax(0, 1fr));
   aspect-ratio: 9 / 10;
   gap: 0;
   background:
@@ -354,13 +356,22 @@ h2 {
 
 @media (max-width: 640px) {
   .xiangqi-page {
-    padding: 10px;
+    padding: 4px 0;
     gap: 12px;
   }
 
   .panel-main,
   .panel-side {
     padding: 10px;
+  }
+
+  .board-wrap {
+    padding: 6px;
+  }
+
+  .board {
+    width: min(92vw, 520px);
+    max-width: 100%;
   }
 
   .heading {

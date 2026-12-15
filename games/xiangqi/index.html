@@ -1,64 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Terminal Games - xiangqi</title>
+  <title>中国象棋 · Terminal Games</title>
   <link rel="stylesheet" href="../../src/style.css">
   <link rel="stylesheet" href="./styles.css">
-
-  <style>
-    /* Global Terminal Overrides for v1 */
-    body { margin: 0; }
-    
-    /* Strip out old backgrounds and colors */
-    .page, .layout, main, .board-wrap, .panel, .glass, .glass-sub { 
-      background: transparent !important; 
-      color: var(--text-primary) !important;
-      box-shadow: none !important;
-      border-radius: 0 !important;
-    }
-
-    .board, #board, canvas {
-      border: 1px solid var(--border-primary) !important;
-      background: var(--bg-elevated) !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-    }
-
-    button, .btn, .primary-btn {
-      background: transparent !important;
-      border: 1px solid var(--border-primary) !important;
-      color: var(--accent-green) !important;
-      font-family: var(--font-mono-ui) !important;
-      cursor: pointer !important;
-      border-radius: 0 !important;
-      text-transform: lowercase;
-    }
-    
-    button:before { content: "["; color: var(--text-secondary); }
-    button:after { content: "]"; color: var(--text-secondary); }
-
-    button:hover { border-color: var(--accent-green) !important; }
-    
-    /* Typography Overrides */
-    h1, h2, h3, h4, h5, h6 {
-      font-family: var(--font-mono-ui) !important;
-      color: var(--text-emphasis) !important;
-      text-transform: lowercase;
-    }
-
-    /* Strip rounded corners everywhere */
-    * { border-radius: 0 !important; }
-    
-    /* Make game-area take full width and height */
-    .game-area-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 100%;
-    }
-  </style>
   <script defer src="../../src/library.js" data-game="xiangqi"></script>
   <script defer src="../../src/guardian-core.js"></script>
   <script defer src="../../src/guardian.js"></script>
@@ -104,13 +51,10 @@
     </nav>
   </div>
   <div class="main-content">
-    <div class="header">
-      <div class="title-container">
-        <span class="title-prompt">&gt;</span>
-        <span class="title-text">game_xiangqi</span>
-      </div>
-      <div class="subtitle">// initialized</div>
-    </div>
+    <header class="page-topbar">
+      <a href="../../index.html">← 游戏大厅</a>
+      <span>$ run xiangqi</span>
+    </header>
     <div class="game-area">
       <div class="game-area-wrapper">
         
@@ -118,15 +62,15 @@
       <section class="panel panel-main">
         <div class="heading">
           <div>
-            <p class="eyebrow">Mini Games</p>
+            <p class="eyebrow">益智棋类</p>
             <h1>中国象棋</h1>
           </div>
-          <a class="back-link" href="../../">返回游戏列表</a>
+          <a class="back-link" href="../../index.html">返回游戏大厅</a>
         </div>
 
         <div class="board-wrap">
           <div class="board-meta top-meta">
-            <span>黑方</span>
+            <span id="top-side-label">黑方</span>
             <span id="top-side-status">等待</span>
           </div>
           <div id="board" class="board" role="grid" aria-label="中国象棋棋盘"></div>
@@ -135,7 +79,7 @@
             <span>汉 界</span>
           </div>
           <div class="board-meta bottom-meta">
-            <span>红方</span>
+            <span id="bottom-side-label">红方</span>
             <span id="bottom-side-status">等待</span>
           </div>
         </div>

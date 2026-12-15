@@ -1,64 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Terminal Games - codebreaker</title>
+  <title>密码破解 · Terminal Games</title>
   <link rel="stylesheet" href="../../src/style.css">
   <link rel="stylesheet" href="./styles.css">
-
-  <style>
-    /* Global Terminal Overrides for v1 */
-    body { margin: 0; }
-    
-    /* Strip out old backgrounds and colors */
-    .page, .layout, main, .board-wrap, .panel, .glass, .glass-sub { 
-      background: transparent !important; 
-      color: var(--text-primary) !important;
-      box-shadow: none !important;
-      border-radius: 0 !important;
-    }
-
-    .board, #board, canvas {
-      border: 1px solid var(--border-primary) !important;
-      background: var(--bg-elevated) !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-    }
-
-    button, .btn, .primary-btn {
-      background: transparent !important;
-      border: 1px solid var(--border-primary) !important;
-      color: var(--accent-green) !important;
-      font-family: var(--font-mono-ui) !important;
-      cursor: pointer !important;
-      border-radius: 0 !important;
-      text-transform: lowercase;
-    }
-    
-    button:before { content: "["; color: var(--text-secondary); }
-    button:after { content: "]"; color: var(--text-secondary); }
-
-    button:hover { border-color: var(--accent-green) !important; }
-    
-    /* Typography Overrides */
-    h1, h2, h3, h4, h5, h6 {
-      font-family: var(--font-mono-ui) !important;
-      color: var(--text-emphasis) !important;
-      text-transform: lowercase;
-    }
-
-    /* Strip rounded corners everywhere */
-    * { border-radius: 0 !important; }
-    
-    /* Make game-area take full width and height */
-    .game-area-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 100%;
-    }
-  </style>
   <script defer src="../../src/library.js" data-game="codebreaker"></script>
   <script defer src="../../src/guardian-core.js"></script>
   <script defer src="../../src/guardian.js"></script>
@@ -104,49 +51,47 @@
     </nav>
   </div>
   <div class="main-content">
-    <div class="header">
-      <div class="title-container">
-        <span class="title-prompt">&gt;</span>
-        <span class="title-text">game_codebreaker</span>
-      </div>
-      <div class="subtitle">// initialized</div>
-    </div>
+    <header class="page-topbar">
+      <a href="../../index.html">← 游戏大厅</a>
+      <span>$ run codebreaker</span>
+    </header>
     <div class="game-area">
       <div class="game-area-wrapper">
         
   <main class="page codebreaker-page">
     <section class="panel terminal-card">
       <div class="heading">
-        <h1>Codebreaker</h1>
-        <p>Crack the four-digit vault code. Digits can repeat.</p>
+        <h1>密码破解</h1>
+        <p>猜出隐藏的 4 位彩色密码（数字 0–5，可以重复）。● 表示位置和数字都对，○ 表示数字对但位置不对。</p>
       </div>
 
       <div class="scores">
         <div class="score-card">
-          <span class="label">State</span>
-          <strong id="status">Cracking</strong>
+          <span class="label">状态</span>
+          <strong id="status">推理中</strong>
         </div>
         <div class="score-card">
-          <span class="label">Tries</span>
+          <span class="label">次数</span>
           <strong id="attempts">0/10</strong>
         </div>
         <div class="score-card">
-          <span class="label">Secret</span>
+          <span class="label">答案</span>
           <strong id="reveal">****</strong>
         </div>
       </div>
 
-      <div id="current" class="current-code" aria-label="Current guess"></div>
-      <div id="picker" class="picker" aria-label="Digit picker"></div>
+      <div id="current" class="current-code" aria-label="当前猜测"></div>
+      <div id="picker" class="picker" aria-label="数字选择"></div>
 
       <div class="actions">
-        <button id="submit" class="primary-btn" type="button">Submit</button>
-        <button id="reset" class="primary-btn" type="button">Reset</button>
+        <button id="backspace" class="primary-btn" type="button">删除</button>
+        <button id="submit" class="primary-btn" type="button">提交猜测</button>
+        <button id="reset" class="primary-btn" type="button">换一题</button>
       </div>
     </section>
 
     <section class="board-wrap terminal-card">
-      <h2>Probe Log</h2>
+      <h2>推理记录</h2>
       <div id="history" class="history" aria-live="polite"></div>
     </section>
   </main>

@@ -1,64 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Terminal Games - pong</title>
+  <title>乒乓对决 · Terminal Games</title>
   <link rel="stylesheet" href="../../src/style.css">
   <link rel="stylesheet" href="./styles.css">
-
-  <style>
-    /* Global Terminal Overrides for v1 */
-    body { margin: 0; }
-    
-    /* Strip out old backgrounds and colors */
-    .page, .layout, main, .board-wrap, .panel, .glass, .glass-sub { 
-      background: transparent !important; 
-      color: var(--text-primary) !important;
-      box-shadow: none !important;
-      border-radius: 0 !important;
-    }
-
-    .board, #board, canvas {
-      border: 1px solid var(--border-primary) !important;
-      background: var(--bg-elevated) !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-    }
-
-    button, .btn, .primary-btn {
-      background: transparent !important;
-      border: 1px solid var(--border-primary) !important;
-      color: var(--accent-green) !important;
-      font-family: var(--font-mono-ui) !important;
-      cursor: pointer !important;
-      border-radius: 0 !important;
-      text-transform: lowercase;
-    }
-    
-    button:before { content: "["; color: var(--text-secondary); }
-    button:after { content: "]"; color: var(--text-secondary); }
-
-    button:hover { border-color: var(--accent-green) !important; }
-    
-    /* Typography Overrides */
-    h1, h2, h3, h4, h5, h6 {
-      font-family: var(--font-mono-ui) !important;
-      color: var(--text-emphasis) !important;
-      text-transform: lowercase;
-    }
-
-    /* Strip rounded corners everywhere */
-    * { border-radius: 0 !important; }
-    
-    /* Make game-area take full width and height */
-    .game-area-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 100%;
-    }
-  </style>
   <script defer src="../../src/library.js" data-game="pong"></script>
   <script defer src="../../src/guardian-core.js"></script>
   <script defer src="../../src/guardian.js"></script>
@@ -104,47 +51,51 @@
     </nav>
   </div>
   <div class="main-content">
-    <div class="header">
-      <div class="title-container">
-        <span class="title-prompt">&gt;</span>
-        <span class="title-text">game_pong</span>
-      </div>
-      <div class="subtitle">// initialized</div>
-    </div>
+    <header class="page-topbar">
+      <a href="../../index.html">← 游戏大厅</a>
+      <span>$ run pong</span>
+    </header>
     <div class="game-area">
       <div class="game-area-wrapper">
         
   <main class="page pong-page">
     <section class="panel">
       <div class="heading">
-        <h1>Pong</h1>
-        <p>Human operator versus CPU paddle daemon.</p>
+        <h1>乒乓对决</h1>
+        <p>上下移动球拍接球，用球拍上中下控制反弹角度，先得 7 分获胜！</p>
+      </div>
+
+      <div class="difficulty" role="group" aria-label="电脑难度">
+        <button data-diff="easy" class="diff-btn" type="button" aria-pressed="true">轻松</button>
+        <button data-diff="normal" class="diff-btn" type="button" aria-pressed="false">标准</button>
+        <button data-diff="hard" class="diff-btn" type="button" aria-pressed="false">高手</button>
       </div>
 
       <div class="scores">
         <div class="score-card">
-          <span class="label">You</span>
+          <span class="label">我方</span>
           <strong id="player-score">0</strong>
         </div>
         <div class="score-card">
-          <span class="label">CPU</span>
+          <span class="label">电脑</span>
           <strong id="cpu-score">0</strong>
         </div>
         <div class="score-card">
-          <span class="label">State</span>
-          <strong id="status">Rally</strong>
+          <span class="label">状态</span>
+          <strong id="status">准备</strong>
         </div>
       </div>
 
       <div class="actions">
-        <button id="up" class="primary-btn" type="button">Up</button>
-        <button id="down" class="primary-btn" type="button">Down</button>
-        <button id="reset" class="primary-btn" type="button">Reset</button>
+        <button id="start" class="primary-btn" type="button">开始</button>
+        <button id="up" class="primary-btn" type="button">↑ 上移</button>
+        <button id="down" class="primary-btn" type="button">↓ 下移</button>
+        <button id="reset" class="primary-btn" type="button">重来</button>
       </div>
     </section>
 
     <section class="board-wrap">
-      <div id="board" class="board" aria-label="Pong board"></div>
+      <div id="board" class="board" aria-label="乒乓球台"></div>
     </section>
   </main>
 

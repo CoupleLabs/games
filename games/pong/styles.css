@@ -40,6 +40,39 @@
   padding-bottom: 8px;
 }
 
+.difficulty {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.diff-btn,
+.primary-btn {
+  padding: 9px 14px;
+  border-radius: 8px;
+  border: 1px solid #355246;
+  background: #14231d;
+  color: #edf6f1;
+  font: 600 14px var(--font-mono-ui);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.diff-btn {
+  flex: 1;
+}
+
+.diff-btn[aria-pressed="true"] {
+  background: var(--accent-green);
+  color: #07281c;
+  border-color: var(--accent-green);
+}
+
+.diff-btn:hover,
+.primary-btn:hover {
+  border-color: var(--accent-green);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -50,9 +83,13 @@
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
   gap: 2px;
-  width: min(74vw, 650px);
+  width: min(74vw, 620px);
+  max-width: 100%;
   aspect-ratio: 28 / 16;
   padding: 12px;
+  border: 1px solid var(--border-primary);
+  border-radius: 10px;
+  background: var(--bg-elevated);
 }
 
 .cell {

@@ -1,64 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Terminal Games - connect4</title>
+  <title>四子棋 · Terminal Games</title>
   <link rel="stylesheet" href="../../src/style.css">
   <link rel="stylesheet" href="./styles.css">
-
-  <style>
-    /* Global Terminal Overrides for v1 */
-    body { margin: 0; }
-    
-    /* Strip out old backgrounds and colors */
-    .page, .layout, main, .board-wrap, .panel, .glass, .glass-sub { 
-      background: transparent !important; 
-      color: var(--text-primary) !important;
-      box-shadow: none !important;
-      border-radius: 0 !important;
-    }
-
-    .board, #board, canvas {
-      border: 1px solid var(--border-primary) !important;
-      background: var(--bg-elevated) !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-    }
-
-    button, .btn, .primary-btn {
-      background: transparent !important;
-      border: 1px solid var(--border-primary) !important;
-      color: var(--accent-green) !important;
-      font-family: var(--font-mono-ui) !important;
-      cursor: pointer !important;
-      border-radius: 0 !important;
-      text-transform: lowercase;
-    }
-    
-    button:before { content: "["; color: var(--text-secondary); }
-    button:after { content: "]"; color: var(--text-secondary); }
-
-    button:hover { border-color: var(--accent-green) !important; }
-    
-    /* Typography Overrides */
-    h1, h2, h3, h4, h5, h6 {
-      font-family: var(--font-mono-ui) !important;
-      color: var(--text-emphasis) !important;
-      text-transform: lowercase;
-    }
-
-    /* Strip rounded corners everywhere */
-    * { border-radius: 0 !important; }
-    
-    /* Make game-area take full width and height */
-    .game-area-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 100%;
-    }
-  </style>
   <script defer src="../../src/library.js" data-game="connect4"></script>
   <script defer src="../../src/guardian-core.js"></script>
   <script defer src="../../src/guardian.js"></script>
@@ -104,39 +51,39 @@
     </nav>
   </div>
   <div class="main-content">
-    <div class="header">
-      <div class="title-container">
-        <span class="title-prompt">&gt;</span>
-        <span class="title-text">game_connect4</span>
-      </div>
-      <div class="subtitle">// initialized</div>
-    </div>
+    <header class="page-topbar">
+      <a href="../../index.html">← 游戏大厅</a>
+      <span>$ run connect4</span>
+    </header>
     <div class="game-area">
       <div class="game-area-wrapper">
         
     <main class="page">
       <section class="panel">
         <div class="heading">
-          <h1>Connect Four</h1>
-          <p>Drop discs and connect 4 in a row.</p>
+          <h1>四子棋</h1>
+          <p>点击任意一列投放棋子，横、竖、斜先连成 4 颗即获胜！</p>
         </div>
 
         <div class="stats">
           <div class="stat-card">
-            <span class="label">Turn</span>
-            <strong id="turn">Red</strong>
+            <span class="label">当前回合</span>
+            <strong id="turn">红方</strong>
           </div>
           <div class="stat-card">
-            <span class="label">Status</span>
-            <strong id="status">Playing</strong>
+            <span class="label">对局状态</span>
+            <strong id="status">对局中</strong>
           </div>
         </div>
 
-        <button id="restart" class="primary-btn" type="button">New Game</button>
+        <div class="btn-row">
+          <button id="undo" class="secondary-btn" type="button">悔棋</button>
+          <button id="restart" class="primary-btn" type="button">重新开始</button>
+        </div>
       </section>
 
       <section class="board-wrap">
-        <div id="board" class="board" aria-label="Connect four board"></div>
+        <div id="board" class="board" aria-label="四子棋棋盘"></div>
       </section>
     </main>
 

@@ -1,64 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Terminal Games - 2048</title>
+  <title>2048 · Terminal Games</title>
   <link rel="stylesheet" href="../../src/style.css">
   <link rel="stylesheet" href="./styles.css">
-
-  <style>
-    /* Global Terminal Overrides for v1 */
-    body { margin: 0; }
-    
-    /* Strip out old backgrounds and colors */
-    .page, .layout, main, .board-wrap, .panel, .glass, .glass-sub { 
-      background: transparent !important; 
-      color: var(--text-primary) !important;
-      box-shadow: none !important;
-      border-radius: 0 !important;
-    }
-
-    .board, #board, canvas {
-      border: 1px solid var(--border-primary) !important;
-      background: var(--bg-elevated) !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-    }
-
-    button, .btn, .primary-btn {
-      background: transparent !important;
-      border: 1px solid var(--border-primary) !important;
-      color: var(--accent-green) !important;
-      font-family: var(--font-mono-ui) !important;
-      cursor: pointer !important;
-      border-radius: 0 !important;
-      text-transform: lowercase;
-    }
-    
-    button:before { content: "["; color: var(--text-secondary); }
-    button:after { content: "]"; color: var(--text-secondary); }
-
-    button:hover { border-color: var(--accent-green) !important; }
-    
-    /* Typography Overrides */
-    h1, h2, h3, h4, h5, h6 {
-      font-family: var(--font-mono-ui) !important;
-      color: var(--text-emphasis) !important;
-      text-transform: lowercase;
-    }
-
-    /* Strip rounded corners everywhere */
-    * { border-radius: 0 !important; }
-    
-    /* Make game-area take full width and height */
-    .game-area-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 100%;
-    }
-  </style>
   <script defer src="../../src/library.js" data-game="2048"></script>
   <script defer src="../../src/guardian-core.js"></script>
   <script defer src="../../src/guardian.js"></script>
@@ -104,13 +51,10 @@
     </nav>
   </div>
   <div class="main-content">
-    <div class="header">
-      <div class="title-container">
-        <span class="title-prompt">&gt;</span>
-        <span class="title-text">game_2048</span>
-      </div>
-      <div class="subtitle">// initialized</div>
-    </div>
+    <header class="page-topbar">
+      <a href="../../index.html">← 游戏大厅</a>
+      <span>$ run 2048</span>
+    </header>
     <div class="game-area">
       <div class="game-area-wrapper">
         
@@ -118,29 +62,32 @@
       <section class="panel">
         <div class="heading">
           <h1>2048</h1>
-          <p>Swipe or use arrow keys to combine tiles.</p>
+          <p>滑动或按方向键，把相同的数字合并翻倍，拼出 2048！</p>
         </div>
 
         <div class="scores">
           <div class="score-card">
-            <span class="label">Score</span>
+            <span class="label">得分</span>
             <strong id="score">0</strong>
           </div>
           <div class="score-card">
-            <span class="label">Best</span>
+            <span class="label">最高分</span>
             <strong id="best">0</strong>
           </div>
         </div>
 
-        <button id="new-game" class="primary-btn" type="button">New Game</button>
+        <button id="new-game" class="primary-btn" type="button">重新开局</button>
       </section>
 
       <section class="board-wrap">
         <div id="overlay" class="overlay hidden">
           <h2 id="overlay-title"></h2>
-          <button id="overlay-action" class="primary-btn" type="button">Play Again</button>
+          <div class="overlay-actions">
+            <button id="overlay-continue" class="primary-btn hidden" type="button">继续挑战</button>
+            <button id="overlay-action" class="primary-btn" type="button">再玩一次</button>
+          </div>
         </div>
-        <div id="board" class="board" aria-label="2048 game board"></div>
+        <div id="board" class="board" aria-label="2048 棋盘"></div>
       </section>
     </main>
 
