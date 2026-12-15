@@ -146,7 +146,9 @@
   document.addEventListener("visibilitychange", refreshDaily);
   window.addEventListener("storage", (event) => {
     if (event.key === dailyKey) refreshDaily();
-    if (Object.values(GameLibrary.progressKeys).includes(event.key)) refreshProgress();
+    if (Object.values(GameLibrary.progressKeys).includes(event.key) || event.key === GameLibrary.summaryKey) {
+      refreshProgress();
+    }
     if (event.key === GameLibrary.key || event.key === null) {
       load();
       render();

@@ -19,6 +19,7 @@
 }
 .topbar, dialog label, dialog footer, .game-command { justify-content: space-between; }
 .topbar { min-height: 76px; border-bottom: 1px solid var(--line); }
+.topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .logo, h1, .game-command, output, h2 small { font-family: var(--font-mono-ui); }
 .logo-prompt, h1 span, output { color: var(--mint); }
 button, .home-start, select, input[type=search] {

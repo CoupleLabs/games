@@ -7,13 +7,18 @@
   <link rel="stylesheet" href="./src/style.css">
   <link rel="stylesheet" href="./src/portal.css">
   <script defer src="./src/library.js"></script>
+  <script defer src="./src/guardian-core.js"></script>
+  <script defer src="./src/guardian.js"></script>
   <script defer src="./src/portal.js"></script>
 </head>
 <body class="home-body">
   <main class="home-shell">
     <header class="topbar">
       <div class="logo"><span class="logo-prompt">&gt;_</span> terminal_games</div>
-      <button id="settings" hidden aria-haspopup="dialog">游戏设置</button>
+      <div class="topbar-actions">
+        <button id="guardian-parent" hidden>家长设置</button>
+        <button id="settings" hidden aria-haspopup="dialog">游戏设置</button>
+      </div>
     </header>
     <section class="home-hero">
       <div class="home-copy">

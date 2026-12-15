@@ -181,5 +181,12 @@
   restartBtn.addEventListener("click", restartGame);
   overlayActionEl.addEventListener("click", restartGame);
 
+  window.addEventListener("guardian:pause", () => {
+    if (!ready && !state.paused && !state.gameOver) {
+      state = togglePause(state);
+      syncTimer();
+    }
+  });
+
   render();
 })();

@@ -21,9 +21,21 @@ test("the current catalog and game pages agree on IDs, filters and new game navi
   const tagged = (tag) => cards.filter((c) => c[2].split(" ").includes(tag)).map((c) => c[1]).sort();
   assert.deepEqual(tagged("duo"), ["chess", "connect4", "gomoku", "reversi", "tictactoe", "xiangqi"]);
   assert.equal(tagged("kids").length, 13);
+  const libIndex = html.indexOf('src="./src/library.js"');
+  const gcIndex = html.indexOf('src="./src/guardian-core.js"');
+  const gIndex = html.indexOf('src="./src/guardian.js"');
+  assert.ok(libIndex > 0 && gcIndex > libIndex && gIndex > gcIndex, "portal loads guardian after library");
+  assert.equal(html.split('src="./src/guardian-core.js"').length, 2, "portal guardian-core once");
+  assert.equal(html.split('src="./src/guardian.js"').length, 2, "portal guardian once");
   for (const name of names) {
     const page = fs.readFileSync(path.join(root, "games", name, "index.html"), "utf8");
-    assert.ok(page.includes('src="../../src/library.js" data-game="' + name + '"'), name);
+    const pLib = page.indexOf('src="../../src/library.js" data-game="' + name + '"');
+    const pGc = page.indexOf('src="../../src/guardian-core.js"');
+    const pG = page.indexOf('src="../../src/guardian.js"');
+    assert.ok(pLib > 0, name);
+    assert.ok(pGc > pLib && pG > pGc, name + " loads guardian after library");
+    assert.equal(page.split('src="../../src/guardian-core.js"').length, 2, name + " guardian-core once");
+    assert.equal(page.split('src="../../src/guardian.js"').length, 2, name + " guardian once");
     for (const slug of ["slider", "reversi", "gomoku", "circus"]) {
       assert.equal(page.split('href="../' + slug + '/index.html"').length, 2, name);
     }
@@ -63,9 +75,15 @@ test("favorites survive visits and clearing or disabling recent history", (t) =>
   assert.deepEqual(library.progress("sokoban"), { completed: 12, level: 2, total: kids.length });
   write(kidsKey, { mode: "classic", completed, index: 1 });
   assert.equal(library.progress("sokoban").level, null);
+  assert.equal(library.progress("circus"), null);
+  assert.equal(library.report("circus", { completed: 3, total: 5, best: 1800 }), true);
+  assert.deepEqual(library.progress("circus"), { completed: 3, total: 5, level: null });
+  assert.equal(library.report("bad/id", { completed: 1, total: 5 }), false);
   Object.defineProperty(globalThis, "localStorage", {
     configurable: true, get() { throw new Error("blocked"); },
   });
   assert.equal(library.progress("sudoku"), null);
+  assert.equal(library.progress("circus"), null);
+  assert.equal(library.report("circus", { completed: 1, total: 5 }), false);
   assert.equal(library.save({}), false);
 });

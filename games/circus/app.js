@@ -119,7 +119,15 @@
     } catch {
       // Keep in-memory cleared set when storage is blocked.
     }
+    reportCircusProgress();
     renderStagePicker();
+  }
+
+  function reportCircusProgress() {
+    if (window.GameLibrary && typeof window.GameLibrary.report === 'function') {
+      const completed = [...clearedStages].filter((n) => n >= 1 && n <= STAGES.length).length;
+      window.GameLibrary.report('circus', { completed, total: STAGES.length, best: bestScore });
+    }
   }
 
   function ensureAudio() {
@@ -1216,6 +1224,20 @@
     requestAnimationFrame(frame);
   }
 
+  window.addEventListener('guardian:pause', () => {
+    keyState.left = false;
+    keyState.right = false;
+    keyState.jumpHeld = false;
+    activePointers.clear();
+    updatePadVisuals();
+    if (state.status === 'playing') {
+      state = togglePause(state);
+      prevState = state;
+      updateHud();
+    }
+  });
+
+  reportCircusProgress();
   renderStagePicker();
   updateHud();
   render(1);

@@ -10,7 +10,8 @@
 | `games/<name>/` | 当前维护的游戏源码 |
 | `src/style.css` | 门户和当前游戏共用的终端风格样式 |
 | `src/portal.js`、`src/portal.css`、`src/arcade.svg` | 首页静态卡片的搜索、筛选、随机启动、设置及样式 |
-| `src/library.js` | 管理大厅偏好，现行游戏页面通过脚本的 `data-game` 标识记录访问 |
+| `src/library.js` | 管理大厅偏好、进度汇总（`mini-games:progress-summary:v1`）与页面访问记录 |
+| `src/guardian-core.js`、`src/guardian.js` | 全站防沉迷纯逻辑与 DOM 护眼遮罩/家长控制面板（全站 32 页静态引入，存储键 `mini-games:guardian:v1`、`mini-games:guardian:lease`） |
 | `src/play.css` | 五子棋、黑白棋、扫雷和贪吃蛇的页面布局与共用控件样式 |
 | `src/sidebar.js` | 尚未接入页面的侧栏模块；当前游戏使用 HTML 内联导航 |
 | `v1/` | 历史页面和游戏快照，继续随站点发布，不与当前版本自动同步 |
@@ -50,7 +51,7 @@ games/<name>/
 
 数织每日题使用 UTC 日期对应的天数对题库长度取余，`?daily=1` 可直接进入。仅将最近完成日期写入 `mini-games:nonogram:daily:v1`，不覆盖原有普通关卡存档。
 
-首页以静态链接作为游戏目录，分类和别名由卡片的 `data-tags` 和 `data-alias` 提供。大厅使用 `mini-games:library:v1` 保存默认分类、收藏列表、历史开关和最近三个游戏标识，按进入页面的顺序去重。关闭记录或清空最近列表均不会修改收藏和单款游戏的进度。大厅只读数独和儿童推箱子的原有存档，区分已完成数和可重新开始的关卡。数字滑块用合法移动生成可解的初始布局，最佳步数按棋盘大小分别保存。
+首页以静态链接作为游戏目录，分类和别名由卡片的 `data-tags` 和 `data-alias` 提供。大厅使用 `mini-games:library:v1` 保存默认分类、收藏列表、历史开关和最近三个游戏标识，按进入页面的顺序去重。关闭记录或清空最近列表均不会修改收藏和单款游戏的进度。大厅优先读取数独和儿童推箱子的原有存档，其余游戏回退读取 `mini-games:progress-summary:v1` 进度汇总（如 `circus` 已接入通关数上报）。防沉迷状态与家长设置保存在 `mini-games:guardian:v1`，多标签页通过 `mini-games:guardian:lease` 租约防止重复计时；5 款实时循环游戏（`circus`、`snake`、`breakout`、`invaders`、`pong`）监听 `guardian:pause` / `guardian:resume` 暂停或恢复时钟。数字滑块用合法移动生成可解的初始布局，最佳步数按棋盘大小分别保存。
 
 各游戏独立维护，共用样式会影响多个页面。新增游戏时补齐门户卡片、游戏页的访问记录脚本、相关游戏导航与 README 在线目录；发布检查从目录发现游戏，不依赖固定数量。`.pen` 文件是设计参考，不参与运行。
 
