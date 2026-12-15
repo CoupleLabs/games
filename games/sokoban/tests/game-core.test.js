@@ -1,6 +1,13 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createGame, isSolved, move, parseLevel } = require("../game-core.js");
+const {
+  createGame,
+  isSolved,
+  move,
+  parseLevel,
+  deadlockInfo,
+  calcStars,
+} = require("../game-core.js");
 
 test("parseLevel reads walls targets boxes and player", () => {
   const level = parseLevel(["#####", "#.@$#", "#####"]);
@@ -57,4 +64,19 @@ test("move refuses to push box into wall", () => {
 test("isSolved requires every box on target", () => {
   assert.equal(isSolved(new Set(["1:1"]), new Set(["1:1"])), true);
   assert.equal(isSolved(new Set(["1:2"]), new Set(["1:1"])), false);
+});
+
+test("deadlockInfo detects both corner deadlocks and 2x2 solid block deadlocks", () => {
+  const corner = {
+    ...parseLevel(["#####", "#$ @#", "# . #", "#####"]),
+    status: "playing",
+  };
+  assert.equal(deadlockInfo(corner).reason, "corner");
+
+  const block2x2 = {
+    ...parseLevel(["######", "# $$ #", "# ##.#", "#  @.#", "######"]),
+    status: "playing",
+  };
+  assert.equal(deadlockInfo(block2x2).reason, "block2x2");
+  assert.equal(calcStars(8, 8, false), 3);
 });

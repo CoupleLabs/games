@@ -3,13 +3,16 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>扫雷 · Terminal Games</title>
+    <title>逻辑扫雷学院 · Terminal Games</title>
     <link rel="stylesheet" href="../../src/style.css">
     <link rel="stylesheet" href="../../src/play.css">
+    <link rel="stylesheet" href="../../src/kids-shell.css">
     <link rel="stylesheet" href="./styles.css">
     <script defer src="../../src/library.js" data-game="minesweeper"></script>
     <script defer src="../../src/guardian-core.js"></script>
     <script defer src="../../src/guardian.js"></script>
+    <script defer src="../../src/kids-audio.js"></script>
+    <script defer src="../../src/kids-shell.js"></script>
     <script defer src="./game-core.js"></script>
     <script defer src="./app.js"></script>
   </head>
@@ -57,20 +60,30 @@
       </header>
       <section class="play">
         <div class="guide">
-          <h1>扫雷</h1>
-          <p>数字表示周围八格的地雷数。揭开所有安全格即可过关。切到插旗模式后轻触格子可标记或取消，也可以用鼠标右键。</p>
+          <h1>逻辑扫雷学院</h1>
+          <p>数字代表周围 8 格里藏着几颗地雷。第一步必安全；轻点已插够旗的数字格可一键快开周围！拿不准时点「💡 逻辑提示」学推理，不用瞎猜！</p>
+          <div class="choices" role="group" aria-label="难度尺寸">
+            <button data-tier="kids" aria-pressed="true">🐣 儿童 6×6</button>
+            <button data-tier="classic" aria-pressed="false">经典 9×9</button>
+            <button data-tier="pro" aria-pressed="false">进阶 12×12</button>
+          </div>
           <div class="choices" role="group" aria-label="点击操作">
-            <button id="reveal" aria-pressed="true">揭开</button>
-            <button id="flag" aria-pressed="false">插旗</button>
+            <button id="reveal" aria-pressed="true">⛏ 揭开</button>
+            <button id="flag" aria-pressed="false">⚑ 插旗</button>
+            <button id="hint-btn" type="button">💡 逻辑提示</button>
           </div>
           <dl>
-            <div><dt>剩余地雷</dt><dd id="mines-left">10</dd></div>
+            <div><dt>剩余地雷</dt><dd id="mines-left">5</dd></div>
+            <div><dt>防爆护盾</dt><dd id="shields-left">🛡 1</dd></div>
             <div><dt>状态</dt><dd id="status" role="status">进行中</dd></div>
           </dl>
+          <p id="coach-box" class="coach-box" role="status" aria-live="polite">
+            💡 推理小课堂：儿童 6×6 自带 1 次防爆护盾，先点任意一格安全开局吧！
+          </p>
         </div>
         <div class="puzzle">
           <div id="board" role="group" aria-label="扫雷棋盘"></div>
-          <div class="choices">
+          <div id="action-row" class="choices">
             <button id="restart" class="primary">重新开局</button>
           </div>
         </div>

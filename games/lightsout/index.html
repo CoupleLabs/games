@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>熄灯游戏 · Terminal Games</title>
+  <title>熄灯实验室 · Terminal Games</title>
   <link rel="stylesheet" href="../../src/style.css">
+  <link rel="stylesheet" href="../../src/kids-shell.css">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="../../src/library.js" data-game="lightsout"></script>
   <script defer src="../../src/guardian-core.js"></script>
   <script defer src="../../src/guardian.js"></script>
+  <script defer src="../../src/kids-audio.js"></script>
+  <script defer src="../../src/kids-shell.js"></script>
 </head>
 <body>
   <div class="sidebar">
@@ -38,16 +41,16 @@
       <a href="../sokoban/index.html" class="nav-item ">$ sokoban</a>
       <a href="../tictactoe/index.html" class="nav-item ">$ tictactoe</a>
       <a href="../xiangqi/index.html" class="nav-item ">$ xiangqi</a>
-    <a href="../maze/index.html" class="nav-item">$ maze</a>
-    <a href="../patterns/index.html" class="nav-item">$ patterns</a>
-    <a href="../sudoku/index.html" class="nav-item">$ sudoku</a>
-    <a href="../tangram/index.html" class="nav-item">$ tangram</a>
-    <a href="../traffic/index.html" class="nav-item">$ traffic</a>
-    <a href="../symmetry/index.html" class="nav-item">$ symmetry</a>
-    <a href="../make-ten/index.html" class="nav-item">$ make-ten</a>
-    <a href="../pipes/index.html" class="nav-item">$ pipes</a>
-    <a href="../robot/index.html" class="nav-item">$ robot</a>
-    <a href="../nonogram/index.html" class="nav-item">$ nonogram</a>
+      <a href="../maze/index.html" class="nav-item">$ maze</a>
+      <a href="../patterns/index.html" class="nav-item">$ patterns</a>
+      <a href="../sudoku/index.html" class="nav-item">$ sudoku</a>
+      <a href="../tangram/index.html" class="nav-item">$ tangram</a>
+      <a href="../traffic/index.html" class="nav-item">$ traffic</a>
+      <a href="../symmetry/index.html" class="nav-item">$ symmetry</a>
+      <a href="../make-ten/index.html" class="nav-item">$ make-ten</a>
+      <a href="../pipes/index.html" class="nav-item">$ pipes</a>
+      <a href="../robot/index.html" class="nav-item">$ robot</a>
+      <a href="../nonogram/index.html" class="nav-item">$ nonogram</a>
     </nav>
   </div>
   <div class="main-content">
@@ -57,42 +60,51 @@
     </header>
     <div class="game-area">
       <div class="game-area-wrapper">
-        
-  <main class="page lightsout-page">
-    <section class="panel">
-      <div class="heading">
-        <h1>熄灯游戏</h1>
-        <p>点一下灯格会同时切换它和上下左右四盏灯，把所有灯都关掉吧！</p>
-      </div>
+        <main class="page lightsout-page">
+          <section class="panel">
+            <div class="heading">
+              <h1>熄灯实验室</h1>
+              <p>点一下开关会同时翻转「它自己 + 上下左右」十字 5 盏灯。从 3×3 入门练起，发现奇偶抵消规律！</p>
+            </div>
 
-      <div class="scores">
-        <div class="score-card">
-          <span class="label">步数</span>
-          <strong id="moves">0</strong>
-        </div>
-        <div class="score-card">
-          <span class="label">状态</span>
-          <strong id="status">还有灯亮着</strong>
-        </div>
-      </div>
+            <div class="actions" style="margin-top: 14px;" role="group" aria-label="面板尺寸">
+              <button type="button" class="primary-btn size-btn active" data-size="3">3×3 入门</button>
+              <button type="button" class="primary-btn size-btn" data-size="4">4×4 进阶</button>
+              <button type="button" class="primary-btn size-btn" data-size="5">5×5 挑战</button>
+            </div>
 
-      <div class="actions">
-        <button id="undo" class="primary-btn" type="button">撤销</button>
-        <button id="replay" class="primary-btn" type="button">重来本题</button>
-        <button id="reset" class="primary-btn" type="button">换一题</button>
-      </div>
-    </section>
+            <div class="scores">
+              <div class="score-card">
+                <span class="label">当前步数</span>
+                <strong id="moves">0</strong>
+              </div>
+              <div class="score-card">
+                <span class="label">初始最优</span>
+                <strong id="optimal-moves">3</strong>
+              </div>
+              <div class="score-card">
+                <span class="label">状态</span>
+                <strong id="status">还有灯亮着</strong>
+              </div>
+            </div>
 
-    <section class="board-wrap">
-      <div id="board" class="board" aria-label="熄灯棋盘"></div>
-    </section>
-  </main>
+            <div id="actions-bar" class="actions">
+              <button id="undo" class="primary-btn" type="button">撤销</button>
+              <button id="hint-btn" class="primary-btn" type="button">💡 最优提示</button>
+              <button id="replay" class="primary-btn" type="button">重来本题</button>
+              <button id="reset" class="primary-btn" type="button">换一题</button>
+            </div>
+            <p id="coach-msg" class="coach-msg" role="status" aria-live="polite">
+              💡 奇偶小定律：同一个格子按 2 次等于没按，而且先按 A 再按 B 与先按 B 再按 A 结果完全一样！
+            </p>
+          </section>
 
-  
-  
-
-<script src="./game-core.js"></script>
-<script src="./app.js"></script>
+          <section class="board-wrap">
+            <div id="board" class="board" aria-label="熄灯棋盘"></div>
+          </section>
+        </main>
+        <script src="./game-core.js"></script>
+        <script src="./app.js"></script>
       </div>
     </div>
   </div>

@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>密码破解 · Terminal Games</title>
+  <title>宝石密码侦探 · Terminal Games</title>
   <link rel="stylesheet" href="../../src/style.css">
+  <link rel="stylesheet" href="../../src/kids-shell.css">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="../../src/library.js" data-game="codebreaker"></script>
   <script defer src="../../src/guardian-core.js"></script>
   <script defer src="../../src/guardian.js"></script>
+  <script defer src="../../src/kids-audio.js"></script>
+  <script defer src="../../src/kids-shell.js"></script>
 </head>
 <body>
   <div class="sidebar">
@@ -38,16 +41,16 @@
       <a href="../sokoban/index.html" class="nav-item ">$ sokoban</a>
       <a href="../tictactoe/index.html" class="nav-item ">$ tictactoe</a>
       <a href="../xiangqi/index.html" class="nav-item ">$ xiangqi</a>
-    <a href="../maze/index.html" class="nav-item">$ maze</a>
-    <a href="../patterns/index.html" class="nav-item">$ patterns</a>
-    <a href="../sudoku/index.html" class="nav-item">$ sudoku</a>
-    <a href="../tangram/index.html" class="nav-item">$ tangram</a>
-    <a href="../traffic/index.html" class="nav-item">$ traffic</a>
-    <a href="../symmetry/index.html" class="nav-item">$ symmetry</a>
-    <a href="../make-ten/index.html" class="nav-item">$ make-ten</a>
-    <a href="../pipes/index.html" class="nav-item">$ pipes</a>
-    <a href="../robot/index.html" class="nav-item">$ robot</a>
-    <a href="../nonogram/index.html" class="nav-item">$ nonogram</a>
+      <a href="../maze/index.html" class="nav-item">$ maze</a>
+      <a href="../patterns/index.html" class="nav-item">$ patterns</a>
+      <a href="../sudoku/index.html" class="nav-item">$ sudoku</a>
+      <a href="../tangram/index.html" class="nav-item">$ tangram</a>
+      <a href="../traffic/index.html" class="nav-item">$ traffic</a>
+      <a href="../symmetry/index.html" class="nav-item">$ symmetry</a>
+      <a href="../make-ten/index.html" class="nav-item">$ make-ten</a>
+      <a href="../pipes/index.html" class="nav-item">$ pipes</a>
+      <a href="../robot/index.html" class="nav-item">$ robot</a>
+      <a href="../nonogram/index.html" class="nav-item">$ nonogram</a>
     </nav>
   </div>
   <div class="main-content">
@@ -57,50 +60,62 @@
     </header>
     <div class="game-area">
       <div class="game-area-wrapper">
-        
-  <main class="page codebreaker-page">
-    <section class="panel terminal-card">
-      <div class="heading">
-        <h1>密码破解</h1>
-        <p>猜出隐藏的 4 位彩色密码（数字 0–5，可以重复）。● 表示位置和数字都对，○ 表示数字对但位置不对。</p>
-      </div>
+        <main class="page codebreaker-page">
+          <section class="panel terminal-card">
+            <div class="heading">
+              <h1>宝石密码侦探</h1>
+              <p id="rule-desc">推理隐藏的 3 位不重复宝石密码（0–5）。● 表示「宝石和位置都对」，○ 表示「宝石对但放错了位置」。</p>
+            </div>
 
-      <div class="scores">
-        <div class="score-card">
-          <span class="label">状态</span>
-          <strong id="status">推理中</strong>
-        </div>
-        <div class="score-card">
-          <span class="label">次数</span>
-          <strong id="attempts">0/10</strong>
-        </div>
-        <div class="score-card">
-          <span class="label">答案</span>
-          <strong id="reveal">****</strong>
-        </div>
-      </div>
+            <div class="tier-row" role="group" aria-label="难度选择">
+              <button type="button" class="primary-btn tier-btn active" data-tier="easy">3位不重复·入门</button>
+              <button type="button" class="primary-btn tier-btn" data-tier="normal">4位不重复·进阶</button>
+              <button type="button" class="primary-btn tier-btn" data-tier="hard">4位可重复·大师</button>
+            </div>
 
-      <div id="current" class="current-code" aria-label="当前猜测"></div>
-      <div id="picker" class="picker" aria-label="数字选择"></div>
+            <div class="scores">
+              <div class="score-card">
+                <span class="label">状态</span>
+                <strong id="status">推理中</strong>
+              </div>
+              <div class="score-card">
+                <span class="label">次数</span>
+                <strong id="attempts">0/10</strong>
+              </div>
+              <div class="score-card">
+                <span class="label">密码箱</span>
+                <strong id="reveal">***</strong>
+              </div>
+            </div>
 
-      <div class="actions">
-        <button id="backspace" class="primary-btn" type="button">删除</button>
-        <button id="submit" class="primary-btn" type="button">提交猜测</button>
-        <button id="reset" class="primary-btn" type="button">换一题</button>
-      </div>
-    </section>
+            <div class="sub-label">当前密码槽（点击任意槽位可直接修改）：</div>
+            <div id="current" class="current-code" aria-label="当前猜测"></div>
+            <div class="sub-label">点选宝石填入（数字键 0–5 也可输入）：</div>
+            <div id="picker" class="picker" aria-label="宝石选择"></div>
 
-    <section class="board-wrap terminal-card">
-      <h2>推理记录</h2>
-      <div id="history" class="history" aria-live="polite"></div>
-    </section>
-  </main>
+            <div class="scratch-wrap">
+              <div class="sub-label">📝 排除法草稿板（点击把确定没有的宝石划掉 ✕）：</div>
+              <div id="scratchpad" class="picker" aria-label="排除法草稿板"></div>
+            </div>
 
-  
-  
+            <div id="actions-bar" class="actions">
+              <button id="backspace" class="primary-btn" type="button">退格</button>
+              <button id="submit" class="primary-btn submit-accent" type="button">🔍 提交推理</button>
+              <button id="hint-btn" class="primary-btn" type="button">💡 侦探提示</button>
+              <button id="reset" class="primary-btn" type="button">换一题</button>
+            </div>
+            <p id="coach-msg" class="coach-msg" role="status" aria-live="polite">
+              💡 侦探技巧：如果某次猜测得到「0 对 0 存在」，说明那几个宝石全都不在答案里，快在草稿板上划掉它们！
+            </p>
+          </section>
 
-<script src="./game-core.js"></script>
-<script src="./app.js"></script>
+          <section class="board-wrap terminal-card">
+            <h2>推理记录板</h2>
+            <div id="history" class="history" aria-live="polite"></div>
+          </section>
+        </main>
+        <script src="./game-core.js"></script>
+        <script src="./app.js"></script>
       </div>
     </div>
   </div>

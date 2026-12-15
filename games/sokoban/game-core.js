@@ -5,6 +5,7 @@
     root.SokobanCore = factory();
   }
 })(typeof globalThis !== "undefined" ? globalThis : window, function () {
+  "use strict";
   const LEVELS = [
     [
       "#######",
@@ -180,6 +181,7 @@
       status: "playing",
     };
   }
+
   function undo(game) {
     if (!game.history?.length) return game;
     const before = game.history.at(-1);
@@ -191,6 +193,7 @@
       history: game.history.slice(0, -1),
     };
   }
+
   function cornerBoxes(game) {
     return [...game.boxes].filter((id) => {
       if (game.targets.has(id)) return false;
@@ -202,10 +205,64 @@
     });
   }
 
+  function deadlockInfo(game) {
+    const corners = cornerBoxes(game);
+    if (corners.length) {
+      return {
+        boxes: corners,
+        reason: "corner",
+        text: "⚠️ 死角警报：红框箱子被推到了两面墙夹角里！因为人只能推不能拉，它再也出不来啦，快点「撤销」退一步！",
+      };
+    }
+    const solid = (k) => game.walls.has(k) || game.boxes.has(k);
+    const block2x2 = [];
+    for (const id of game.boxes) {
+      if (game.targets.has(id)) continue;
+      const [r, c] = id.split(":").map(Number);
+      for (const [dr, dc] of [
+        [-1, -1],
+        [-1, 0],
+        [0, -1],
+        [0, 0],
+      ]) {
+        const r0 = r + dr,
+          c0 = c + dc;
+        const quad = [
+          key(r0, c0),
+          key(r0, c0 + 1),
+          key(r0 + 1, c0),
+          key(r0 + 1, c0 + 1),
+        ];
+        if (quad.every(solid)) {
+          block2x2.push(id);
+          break;
+        }
+      }
+    }
+    if (block2x2.length) {
+      return {
+        boxes: block2x2,
+        reason: "block2x2",
+        text: "⚠️ 方块卡死：红框箱子和旁边的墙/箱子挤成了 2×2 实心块，哪边都推不动啦，快点「撤销」重推一步！",
+      };
+    }
+    return null;
+  }
+
+  function calcStars(moves, parMoves, hintUsed = false) {
+    const par = Math.max(1, Number(parMoves) || 10);
+    let stars =
+      moves <= par + 2 ? 3 : moves <= Math.ceil(par * 1.45) + 3 ? 2 : 1;
+    if (hintUsed && stars === 3) stars = 2;
+    return stars;
+  }
+
   return {
     createGameFromLevel,
     undo,
     cornerBoxes,
+    deadlockInfo,
+    calcStars,
     LEVELS,
     createGame,
     isSolved,

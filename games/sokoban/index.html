@@ -3,12 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>推箱子 · 小小益智馆</title>
+    <title>推箱子规划馆 · 小小益智馆</title>
     <link rel="stylesheet" href="../../src/style.css" />
+    <link rel="stylesheet" href="../../src/kids-shell.css" />
     <link rel="stylesheet" href="./styles.css" />
     <script defer src="../../src/library.js" data-game="sokoban"></script>
     <script defer src="../../src/guardian-core.js"></script>
     <script defer src="../../src/guardian.js"></script>
+    <script defer src="../../src/kids-audio.js"></script>
+    <script defer src="../../src/kids-shell.js"></script>
   </head>
   <body>
     <aside class="sidebar">
@@ -49,30 +52,32 @@
     </aside>
     <main class="kids-main">
       <a href="../../index.html">← 游戏大厅</a>
-      <p class="footnote">小小益智馆 · 经典与儿童模式</p>
-      <h1>推箱子</h1>
+      <p class="footnote">小小益智馆 · 空间前瞻与死角规避</p>
+      <h1>推箱子规划馆</h1>
       <p class="intro">
-        把每个箱子推到目标上。只能推，不能拉；推错了可以撤销。儿童模式从一个箱子开始。
+        把每个木箱 📦 推到绿色目标点上（支持点击相邻格子、手指滑动、方向键或按钮）。记住：只能推不能拉，千万别把箱子推进墙角死胡同哦！
       </p>
-      <div class="toolbar">
+      <div id="top-toolbar" class="toolbar">
         <label
           >模式
           <select id="mode">
-            <option value="classic">经典模式</option>
-            <option value="kids">儿童模式</option>
+            <option value="kids">儿童闯关 (12关)</option>
+            <option value="classic">经典仓库 (3关)</option>
           </select></label
         ><label
           >关卡
           <select id="level"></select></label
-        ><button id="reset">重新开始</button><button id="next">下一关</button
-        ><button id="undo">撤销</button><button id="hint">提示</button
+        ><button id="reset" type="button">重新开始</button
+        ><button id="next" type="button">下一关</button
+        ><button id="undo" type="button">撤销</button
+        ><button id="hint" type="button">💡 提示</button
         ><span id="progress"></span>
       </div>
-      <div id="board" class="board"></div>
+      <div id="board" class="board sokoban-board"></div>
       <div id="controls" class="toolbar"></div>
       <p id="status" class="status" role="status" aria-live="polite"></p>
       <p class="footnote">
-        没有倒计时。儿童模式可以慢慢试；模式偏好只保存在当前设备。
+        思考秘诀：推箱子前先确认「人能不能绕到箱子后面去」——如果不小心卡进死角，红框警报会提醒你点「撤销」！
       </p>
     </main>
     <script src="./kids-levels.js"></script>

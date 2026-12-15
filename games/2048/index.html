@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2048 · Terminal Games</title>
+  <title>2048 倍增实验室 · Terminal Games</title>
   <link rel="stylesheet" href="../../src/style.css">
+  <link rel="stylesheet" href="../../src/kids-shell.css">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="../../src/library.js" data-game="2048"></script>
   <script defer src="../../src/guardian-core.js"></script>
   <script defer src="../../src/guardian.js"></script>
+  <script defer src="../../src/kids-audio.js"></script>
+  <script defer src="../../src/kids-shell.js"></script>
 </head>
 <body>
   <div class="sidebar">
@@ -38,16 +41,16 @@
       <a href="../sokoban/index.html" class="nav-item ">$ sokoban</a>
       <a href="../tictactoe/index.html" class="nav-item ">$ tictactoe</a>
       <a href="../xiangqi/index.html" class="nav-item ">$ xiangqi</a>
-    <a href="../maze/index.html" class="nav-item">$ maze</a>
-    <a href="../patterns/index.html" class="nav-item">$ patterns</a>
-    <a href="../sudoku/index.html" class="nav-item">$ sudoku</a>
-    <a href="../tangram/index.html" class="nav-item">$ tangram</a>
-    <a href="../traffic/index.html" class="nav-item">$ traffic</a>
-    <a href="../symmetry/index.html" class="nav-item">$ symmetry</a>
-    <a href="../make-ten/index.html" class="nav-item">$ make-ten</a>
-    <a href="../pipes/index.html" class="nav-item">$ pipes</a>
-    <a href="../robot/index.html" class="nav-item">$ robot</a>
-    <a href="../nonogram/index.html" class="nav-item">$ nonogram</a>
+      <a href="../maze/index.html" class="nav-item">$ maze</a>
+      <a href="../patterns/index.html" class="nav-item">$ patterns</a>
+      <a href="../sudoku/index.html" class="nav-item">$ sudoku</a>
+      <a href="../tangram/index.html" class="nav-item">$ tangram</a>
+      <a href="../traffic/index.html" class="nav-item">$ traffic</a>
+      <a href="../symmetry/index.html" class="nav-item">$ symmetry</a>
+      <a href="../make-ten/index.html" class="nav-item">$ make-ten</a>
+      <a href="../pipes/index.html" class="nav-item">$ pipes</a>
+      <a href="../robot/index.html" class="nav-item">$ robot</a>
+      <a href="../nonogram/index.html" class="nav-item">$ nonogram</a>
     </nav>
   </div>
   <div class="main-content">
@@ -57,45 +60,57 @@
     </header>
     <div class="game-area">
       <div class="game-area-wrapper">
-        
-    <main class="page">
-      <section class="panel">
-        <div class="heading">
-          <h1>2048</h1>
-          <p>滑动或按方向键，把相同的数字合并翻倍，拼出 2048！</p>
-        </div>
+        <main class="page">
+          <section class="panel">
+            <div class="heading">
+              <h1>2048</h1>
+              <p>滑动或按方向键，把相同数字翻倍相加（2 → 4 → 8 → 16…），守住角落冲向 2048！</p>
+            </div>
 
-        <div class="scores">
-          <div class="score-card">
-            <span class="label">得分</span>
-            <strong id="score">0</strong>
-          </div>
-          <div class="score-card">
-            <span class="label">最高分</span>
-            <strong id="best">0</strong>
-          </div>
-        </div>
+            <div class="scores">
+              <div class="score-card">
+                <span class="label">得分</span>
+                <strong id="score">0</strong>
+              </div>
+              <div class="score-card">
+                <span class="label">最高分</span>
+                <strong id="best">0</strong>
+              </div>
+              <div class="score-card">
+                <span class="label">当前最大</span>
+                <strong id="max-tile">2</strong>
+              </div>
+              <div class="score-card">
+                <span class="label">历史最大块</span>
+                <strong id="best-tile">2</strong>
+              </div>
+            </div>
 
-        <button id="new-game" class="primary-btn" type="button">重新开局</button>
-      </section>
+            <div id="eq-banner" class="eq-banner" role="status" aria-live="polite">
+              🧮 等待第一次翻倍合并：2 + 2 = 4
+            </div>
+            <p id="coach-tip" class="coach-tip"></p>
 
-      <section class="board-wrap">
-        <div id="overlay" class="overlay hidden">
-          <h2 id="overlay-title"></h2>
-          <div class="overlay-actions">
-            <button id="overlay-continue" class="primary-btn hidden" type="button">继续挑战</button>
-            <button id="overlay-action" class="primary-btn" type="button">再玩一次</button>
-          </div>
-        </div>
-        <div id="board" class="board" aria-label="2048 棋盘"></div>
-      </section>
-    </main>
+            <div id="btn-row" class="btn-row">
+              <button id="undo-btn" class="secondary-btn" type="button">↩ 思考悔棋 (3)</button>
+              <button id="new-game" class="primary-btn" type="button">重新开局</button>
+            </div>
+          </section>
 
-    
-    
-  
-<script src="./game-core.js"></script>
-<script src="./app.js"></script>
+          <section class="board-wrap">
+            <div id="overlay" class="overlay hidden">
+              <h2 id="overlay-title"></h2>
+              <div class="overlay-actions">
+                <button id="overlay-continue" class="primary-btn hidden" type="button">继续挑战</button>
+                <button id="overlay-undo" class="secondary-btn hidden" type="button">↩ 悔棋救场</button>
+                <button id="overlay-action" class="primary-btn" type="button">再玩一次</button>
+              </div>
+            </div>
+            <div id="board" class="board" aria-label="2048 棋盘"></div>
+          </section>
+        </main>
+        <script src="./game-core.js"></script>
+        <script src="./app.js"></script>
       </div>
     </div>
   </div>

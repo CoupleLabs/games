@@ -147,6 +147,22 @@ body {
 .big-board {
   max-width: 560px;
 }
+.sokoban-board {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sokoban-board .cell {
+  cursor: pointer;
+}
+.sokoban-board .wall {
+  cursor: default;
+}
+.board .box-done {
+  background: #34d399;
+  color: #092218;
+  border-color: #a7f3d0;
+}
 .directions {
   display: grid;
   grid-template-columns: repeat(3, 56px);

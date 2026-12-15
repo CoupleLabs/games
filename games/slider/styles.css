@@ -60,6 +60,23 @@ dd { margin-top: 6px; font: 700 32px var(--font-mono-ui); }
 #board .blank { background: #09100d; border: 1px dashed #416254; box-shadow: none; }
 #board [aria-disabled=true] { cursor: default; }
 #board.won { border-color: var(--mint); }
+#board { touch-action: none; }
+#board .hint-tile {
+  outline: 3px dashed #fbbf24;
+  outline-offset: -3px;
+  color: #fef08a;
+}
+.coach-tip {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #12231c;
+  border-left: 3px solid var(--mint);
+  color: #d7f5e8;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.actions { flex-wrap: wrap; }
 #status { margin: 15px auto; font-size: 14px; color: var(--mint); text-align: center; }
 @media (max-width: 1040px) {
   .sidebar { display: none; }

@@ -5,10 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>数字滑块 · Terminal Games</title>
     <link rel="stylesheet" href="../../src/style.css">
+    <link rel="stylesheet" href="../../src/kids-shell.css">
     <link rel="stylesheet" href="./styles.css">
     <script defer src="../../src/library.js" data-game="slider"></script>
     <script defer src="../../src/guardian-core.js"></script>
     <script defer src="../../src/guardian.js"></script>
+    <script defer src="../../src/kids-audio.js"></script>
+    <script defer src="../../src/kids-shell.js"></script>
     <script defer src="./game-core.js"></script>
     <script defer src="./app.js"></script>
   </head>
@@ -57,23 +60,26 @@
       <section class="play">
         <div class="guide">
           <h1>数字滑块</h1>
-          <p>点击空格旁的数字，或用方向键移动空格。把数字从左到右、从上到下排好，右下角留空。</p>
-          <div class="sizes" role="group" aria-label="棋盘大小">
-            <button data-size="3">3 × 3</button>
-            <button data-size="4">4 × 4</button>
+          <p>点击空格所在同一行或同一列的任意数字即可整排推滑（也支持手指滑动和键盘方向键）！先从「6 步热身」学会分层归位法吧。</p>
+          <div class="sizes" role="group" aria-label="棋盘大小与难度">
+            <button id="warmup-btn" type="button">🌱 6步热身</button>
+            <button data-size="3" type="button">3 × 3</button>
+            <button data-size="4" type="button">4 × 4</button>
           </div>
           <dl>
             <div><dt>当前步数</dt><dd id="moves">0</dd></div>
             <div><dt>最佳步数</dt><dd id="best">—</dd></div>
           </dl>
+          <p id="coach-tip" class="coach-tip" role="status" aria-live="polite"></p>
         </div>
         <div class="puzzle">
           <div id="board" role="group" aria-label="数字滑块棋盘"></div>
           <p id="status" role="status"></p>
-          <div class="actions">
-            <button id="undo">撤销</button>
-            <button id="restart">重来</button>
-            <button id="shuffle">换一局</button>
+          <div id="actions-bar" class="actions">
+            <button id="undo" type="button">撤销</button>
+            <button id="hint" type="button">💡 提示</button>
+            <button id="restart" type="button">重来</button>
+            <button id="shuffle" type="button">换一局</button>
           </div>
         </div>
       </section>

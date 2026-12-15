@@ -176,3 +176,53 @@ test("filling the entire board sets won and gameOver", () => {
   assert.equal(next.gameOver, true);
   assert.equal(next.won, true);
 });
+
+test("math and sequence modes spawn numbered targets, handle wrong distractors gently, and wrapWalls wraps edges", () => {
+  let s = createInitialState({
+    rows: 8,
+    cols: 8,
+    mode: "math",
+    wrapWalls: true,
+    randomFn: () => 0.3,
+  });
+  assert.equal(s.foods.length, 3);
+  assert.equal(s.foods.filter((f) => f.isTarget).length, 1);
+
+  // Place target right in front of head and verify +3 score & next round
+  const head = s.snake[0];
+  s = {
+    ...s,
+    foods: [
+      { x: head.x + 1, y: head.y, value: s.challenge.answer, isTarget: true },
+      { x: 0, y: 0, value: s.challenge.answer + 2, isTarget: false },
+    ],
+  };
+  const afterGood = stepGame(s, () => 0.2);
+  assert.equal(afterGood.score, 3);
+  assert.equal(afterGood.round, 1);
+  assert.equal(afterGood.lastEvent.type, "good");
+
+  // Eating wrong distractor does not end game
+  const h2 = afterGood.snake[0];
+  const wrongPlaced = {
+    ...afterGood,
+    foods: [
+      { x: 0, y: 7, value: afterGood.challenge.answer, isTarget: true },
+      { x: h2.x + 1, y: h2.y, value: afterGood.challenge.answer + 5, isTarget: false },
+    ],
+  };
+  const afterWrong = stepGame(wrongPlaced, () => 0.2);
+  assert.equal(afterWrong.gameOver, false);
+  assert.equal(afterWrong.lastEvent.type, "wrong");
+
+  // wrapWalls wraps across right border
+  const edge = {
+    ...afterWrong,
+    snake: [{ x: 7, y: 1 }, { x: 6, y: 1 }],
+    direction: "right",
+    foods: [{ x: 3, y: 3, value: 10, isTarget: true }],
+  };
+  const wrapped = stepGame(edge, () => 0.1);
+  assert.equal(wrapped.gameOver, false);
+  assert.equal(wrapped.snake[0].x, 0);
+});

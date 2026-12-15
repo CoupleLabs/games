@@ -3,6 +3,8 @@ const assert = require("node:assert/strict");
 const {
   createGame,
   move,
+  undo,
+  strategyCoach,
   hasAvailableMoves,
   isWinningBoard,
 } = require("../game-core.js");
@@ -28,6 +30,7 @@ test("move left merges once per pair and updates score", () => {
   const next = move(game, "left", () => 0.9999);
   assert.deepEqual(next.board[0], [4, 2, 0, 0]);
   assert.equal(next.score, 4);
+  assert.deepEqual(next.merges, [4]);
 });
 
 test("move without board change does not spawn new tile", () => {
@@ -73,4 +76,16 @@ test("isWinningBoard detects 2048 tile", () => {
     ]),
     true,
   );
+});
+
+test("3x undo restores previous board and decrements undoLeft, and strategyCoach checks corner lock", () => {
+  let g = createGame(() => 0);
+  const initialBoard = g.board.map((r) => r.slice());
+  g = move(g, "down", () => 0.5);
+  assert.equal(g.moved, true);
+  const restored = undo(g);
+  assert.deepEqual(restored.board, initialBoard);
+  assert.equal(restored.undoLeft, 2);
+  assert(strategyCoach([[64, 4, 2, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]).includes("64"));
+  assert(strategyCoach([[2, 64, 2, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]).includes("离开角落"));
 });

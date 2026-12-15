@@ -1,6 +1,12 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createGame, revealCell, toggleFlag } = require("../game-core.js");
+const {
+  createGame,
+  revealCell,
+  toggleFlag,
+  chordCell,
+  deduceHint,
+} = require("../game-core.js");
 
 function read(g, r, c) {
   return g.cells[r][c];
@@ -64,4 +70,28 @@ test("safeFirstClick guarantees first revealed cell and its 8 neighbors have no 
     assert.equal(read(next, 4, 4).adjacent, 0);
     assert.equal(next.cells.flat().filter((cell) => cell.mine).length, 10);
   }
+});
+
+test("shields save once by auto-flagging, chordCell opens neighbors, and deduceHint finds mine and safe deductions", () => {
+  let g = createGame({ rows: 3, cols: 3, mines: 1, shields: 1, minePositions: [0] });
+  g = revealCell(g, 0, 0);
+  assert.equal(g.status, "playing");
+  assert.equal(g.shields, 0);
+  assert.equal(read(g, 0, 0).flagged, true);
+
+  g = revealCell(g, 0, 1);
+  assert.equal(read(g, 0, 1).adjacent, 1);
+  const hSafe = deduceHint(g);
+  assert.equal(hSafe.kind, "safe");
+  g = chordCell(g, 0, 1);
+  assert.equal(read(g, 1, 1).revealed, true);
+
+  let g2 = createGame({ rows: 2, cols: 2, mines: 1, minePositions: [3] });
+  g2 = revealCell(g2, 0, 0);
+  g2 = revealCell(g2, 0, 1);
+  g2 = revealCell(g2, 1, 0);
+  // Before winning, test single-hidden-mine deduction:
+  let g3 = createGame({ rows: 3, cols: 3, mines: 3, minePositions: [1, 3, 4] });
+  g3 = revealCell(g3, 0, 0);
+  assert.equal(deduceHint(g3).kind, "mine");
 });

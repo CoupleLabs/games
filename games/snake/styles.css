@@ -1,9 +1,48 @@
 .board-wrap { position: relative; }
-#board { --cols: 16; gap: 2px; padding: 6px; background: #0e1815; }
-.cell { border-radius: 3px; background: #192923; }
+#board {
+  --cols: 16;
+  gap: 2px;
+  padding: 6px;
+  background: #0e1815;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cell {
+  border-radius: 4px;
+  background: #192923;
+  display: grid;
+  place-items: center;
+  font-size: clamp(9px, 1.55vw, 13px);
+  font-weight: 800;
+  line-height: 1;
+}
 .cell.snake { background: #2bb17c; }
 .cell.head { background: #afffd5; box-shadow: 0 0 12px #53e9ac80; }
-.cell.food { background: #ffb55a; border-radius: 50%; transform: scale(.8); }
+.cell.food {
+  background: #ffb55a;
+  color: #1f1300;
+  border-radius: 50%;
+  transform: scale(.86);
+}
+.cell.num-food {
+  background: #fbbf24;
+  color: #1c1302;
+  border: 1.5px solid #fef3c7;
+  border-radius: 6px;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.45);
+}
+.math-banner {
+  margin-bottom: 10px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: #152b23;
+  border: 1px solid #3c6957;
+  color: #fef08a;
+  font-weight: 700;
+  font-size: clamp(14px, 2vw, 17px);
+  text-align: center;
+}
 #overlay:not([hidden]) {
   display: grid;
   place-content: center;

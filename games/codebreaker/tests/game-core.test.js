@@ -1,6 +1,12 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createGame, scoreGuess, submitGuess } = require("../game-core.js");
+const {
+  createGame,
+  scoreGuess,
+  submitGuess,
+  consistentSecrets,
+  deduceHint,
+} = require("../game-core.js");
 
 test("scoreGuess separates exact matches from present digits", () => {
   assert.deepEqual(scoreGuess(["1", "2", "3", "4"], ["1", "4", "2", "0"]), {
@@ -32,4 +38,20 @@ test("invalid guesses are ignored", () => {
   const next = submitGuess(game, ["0", "1"]);
 
   assert.equal(next, game);
+});
+
+test("3-digit no-duplicate mode and deduceHint elimination work accurately", () => {
+  let g = createGame({
+    codeLength: 3,
+    allowDuplicates: false,
+    secret: ["3", "4", "5"],
+  });
+  assert.equal(g.codeLength, 3);
+  g = submitGuess(g, ["0", "1", "2"]);
+  assert.deepEqual(g.guesses[0].feedback, { exact: 0, present: 0 });
+  const hint = deduceHint(g);
+  assert.deepEqual(hint.eliminated, ["0", "1", "2"]);
+  assert.equal(consistentSecrets(g).length, 6); // 3! permutations of 3,4,5
+  g = submitGuess(g, ["3", "4", "5"]);
+  assert.equal(g.status, "won");
 });
