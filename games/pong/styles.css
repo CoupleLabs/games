@@ -1,15 +1,17 @@
 .pong-page {
   width: min(1040px, 100%);
   display: grid;
-  grid-template-columns: minmax(250px, 320px) minmax(380px, 1fr);
-  gap: 26px;
-  align-items: center;
+  grid-template-columns: minmax(260px, 340px) minmax(320px, 1fr);
+  gap: 24px;
+  align-items: start;
 }
 
 .panel,
 .board-wrap {
+  min-width: 0;
   border: 1px solid var(--border-primary);
-  padding: 22px;
+  border-radius: 12px;
+  padding: 20px;
   background:
     linear-gradient(rgba(16, 185, 129, 0.035) 1px, transparent 1px),
     linear-gradient(90deg, rgba(16, 185, 129, 0.035) 1px, transparent 1px);
@@ -27,35 +29,27 @@
   font-size: 13px;
 }
 
-.scores {
-  display: grid;
-  gap: 12px;
-  margin: 24px 0;
-}
-
-.score-card {
-  display: flex;
-  justify-content: space-between;
-  border-bottom: 1px dashed var(--border-primary);
-  padding-bottom: 8px;
-}
-
 .difficulty {
   display: flex;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 12px;
+}
+
+.difficulty[hidden] {
+  display: none;
 }
 
 .diff-btn,
 .primary-btn {
-  padding: 9px 14px;
+  padding: 9px 12px;
   border-radius: 8px;
   border: 1px solid #355246;
   background: #14231d;
   color: #edf6f1;
-  font: 600 14px var(--font-mono-ui);
+  font: 600 13px var(--font-mono-ui);
   cursor: pointer;
   touch-action: manipulation;
+  user-select: none;
 }
 
 .diff-btn {
@@ -69,47 +63,58 @@
 }
 
 .diff-btn:hover,
-.primary-btn:hover {
+.primary-btn:hover:enabled {
   border-color: var(--accent-green);
+}
+
+.primary-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.scores {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.score-card {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dashed var(--border-primary);
+  padding-bottom: 8px;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
-.board {
-  display: grid;
-  grid-template-columns: repeat(var(--cols), 1fr);
-  gap: 2px;
-  width: min(74vw, 620px);
-  max-width: 100%;
-  aspect-ratio: 28 / 16;
-  padding: 12px;
-  border: 1px solid var(--border-primary);
-  border-radius: 10px;
-  background: var(--bg-elevated);
+.trophies {
+  margin: 12px 0 0;
+  color: #fde68a;
+  font-size: 13px;
+  font-weight: 700;
 }
 
-.cell {
-  min-width: 0;
-  min-height: 0;
-  background: rgba(255, 255, 255, 0.018);
+.coach {
+  min-height: 1.5em;
+  margin-top: 8px;
+  color: #a7f3d0;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
-.paddle {
-  background: var(--accent-green);
-  box-shadow: 0 0 14px rgba(16, 185, 129, 0.7);
-}
-
-.ball {
-  background: var(--accent-amber);
-  box-shadow: 0 0 14px rgba(245, 158, 11, 0.75);
-}
-
-.net {
-  background: rgba(250, 250, 250, 0.25);
+#canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 480 / 300;
+  touch-action: none;
+  border-radius: 12px;
+  border: 1px solid #2b4d3f;
+  background: #0b241c;
 }
 
 @media (max-width: 860px) {
@@ -121,11 +126,5 @@
   .panel,
   .board-wrap {
     padding: 14px;
-    min-width: 0;
-  }
-
-  .board {
-    width: 100%;
-    padding: 8px;
   }
 }

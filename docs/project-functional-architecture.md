@@ -49,6 +49,7 @@ games/<name>/
 - 马戏跳火圈在 `games/circus/levels.js` 定义 5 个主题关卡及无尽加演配置，在 `games/circus/game-core.js` 以固定步长模拟抛物线水平惯性、可变跳高、落地缓冲、关卡倒计时、双连/升降火圈与单/宽火盆；`app.js` 采用 2x 画布与帧间插值渲染，提供选关、多点触控手机手柄与可选 WebAudio 8-bit 音效/音乐。最高分与通关关卡存入 `mini-games:circus:best:v1` 和 `mini-games:circus:cleared:v1`，禁用存储时回退到页面内存。
 - 数字打砖块（`breakout`）已重构为 2x HiDPI Canvas + `1/120 s` 固定步长物理引擎（`levels.js` 定义 8 个数学规则关），保留 `guardian:pause`/`guardian:resume` 监听，星级与偏好保存在 `mini-games:breakout:stars:v1` 和 `mini-games:breakout:prefs:v1` 并上报进度汇总。
 - 算术防线（`invaders`）已重构为 2x HiDPI Canvas + `1/120 s` 固定步长引擎，包含 7 档心算关卡（每关 10 波飞碟），保留 `guardian:pause`/`guardian:resume` 监听，星级与偏好保存在 `mini-games:invaders:stars:v1` 和 `mini-games:invaders:prefs:v1` 并上报进度汇总。
+- 角度乒乓（`pong`）已重构为 2x HiDPI Canvas + `1/120 s` 固定步长物理引擎，提供三档可战胜电脑与同机双人模式、击球后反弹轨迹预览与角度提示，保留 `guardian:pause`/`guardian:resume` 监听，星级与偏好保存在 `mini-games:pong:ai-wins:v1` 和 `mini-games:pong:prefs:v1` 并上报进度汇总。
 - 棋类 AI 在浏览器内进行本地搜索。当前项目没有服务端或 OpenAI API 运行依赖。
 
 儿童游戏保持独立页面与局部样式：固定题库使用 `levels.js`（凑十由核心生成可配完的牌局），七巧板使用 `geometry.js`，小车解堵使用分片运行的 `solver.js`。翻牌和 Simon 在原页面增加儿童模式；推箱子另有 `kids-levels.js` 和 `solver.js`，新用户默认进入儿童模式，保留经典 `LEVELS` 及旧核心调用。11 个原 v1 壳页面（`2048`、`breakout`、`invaders`、`pong`、`lightsout`、`codebreaker`、`xiangqi`、`connect4`、`tictactoe`、`hangman`、`hackerword`）已移除内联 `!important` 样式覆写并统一为中文界面与 `.page-topbar` 返回栏。完成记录与模式偏好使用各游戏独立的版本化 localStorage 键；禁用存储仍可正常游戏。

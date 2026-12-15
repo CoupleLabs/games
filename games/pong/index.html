@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>乒乓对决 · Terminal Games</title>
+  <title>角度乒乓 · Terminal Games</title>
   <link rel="stylesheet" href="../../src/style.css">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="../../src/library.js" data-game="pong"></script>
@@ -61,28 +61,37 @@
   <main class="page pong-page">
     <section class="panel">
       <div class="heading">
-        <h1>乒乓对决</h1>
-        <p>上下移动球拍接球，用球拍上中下控制反弹角度，先得 7 分获胜！</p>
+        <h1>角度乒乓</h1>
+        <p>击中球拍的位置决定反弹角度：越靠边角度越大，先得 7 分获胜！</p>
       </div>
 
-      <div class="difficulty" role="group" aria-label="电脑难度">
-        <button data-diff="easy" class="diff-btn" type="button" aria-pressed="true">轻松</button>
-        <button data-diff="normal" class="diff-btn" type="button" aria-pressed="false">标准</button>
-        <button data-diff="hard" class="diff-btn" type="button" aria-pressed="false">高手</button>
+      <div class="difficulty" role="group" aria-label="对局模式">
+        <button data-mode="ai" class="diff-btn" type="button" aria-pressed="true">人机对战</button>
+        <button data-mode="duo" class="diff-btn" type="button" aria-pressed="false">同机双人</button>
+      </div>
+
+      <div id="level-row" class="difficulty" role="group" aria-label="电脑难度">
+        <button data-level="easy" class="diff-btn" type="button" aria-pressed="true">轻松</button>
+        <button data-level="normal" class="diff-btn" type="button" aria-pressed="false">标准</button>
+        <button data-level="hard" class="diff-btn" type="button" aria-pressed="false">高手</button>
       </div>
 
       <div class="scores">
         <div class="score-card">
-          <span class="label">我方</span>
-          <strong id="player-score">0</strong>
+          <span class="label">左方</span>
+          <strong id="score-left">0</strong>
         </div>
         <div class="score-card">
-          <span class="label">电脑</span>
-          <strong id="cpu-score">0</strong>
+          <span id="right-label" class="label">电脑</span>
+          <strong id="score-right">0</strong>
         </div>
         <div class="score-card">
           <span class="label">状态</span>
           <strong id="status">准备</strong>
+        </div>
+        <div class="score-card">
+          <span class="label">反弹角</span>
+          <strong id="angle">—</strong>
         </div>
       </div>
 
@@ -91,11 +100,15 @@
         <button id="up" class="primary-btn" type="button">↑ 上移</button>
         <button id="down" class="primary-btn" type="button">↓ 下移</button>
         <button id="reset" class="primary-btn" type="button">重来</button>
+        <button id="sound" class="primary-btn" type="button">🔊 声音开</button>
       </div>
+
+      <p id="trophies" class="trophies"></p>
+      <p id="coach" class="coach" role="status"></p>
     </section>
 
     <section class="board-wrap">
-      <div id="board" class="board" aria-label="乒乓球台"></div>
+      <canvas id="canvas" width="960" height="600" aria-label="角度乒乓球台"></canvas>
     </section>
   </main>
 

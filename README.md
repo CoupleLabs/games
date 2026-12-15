@@ -273,20 +273,19 @@ Turn off every glowing node on the grid.
 
 ### Goal
 
-Beat the CPU paddle daemon to `7` points.
+Beat the CPU or a same-device partner to `7` points by aiming bounce angles with your paddle.
 
 ### Controls
 
-- Keyboard: `Arrow Up / Arrow Down` or `W / S`; `Space` to start or pause
-- Mobile: on-screen `开始/暂停`、`上移`、`下移`、`重来` buttons
-- Difficulty selector: `轻松` / `标准` / `高手`
+- Mode selector: `人机对战` (`轻松` / `标准` / `高手`) or `同机双人`
+- Keyboard: in AI mode, `Arrow Up / Arrow Down` or `W / S` moves the left paddle; in Duo mode, `W / S` moves left and `Arrow Up / Arrow Down` moves right; `Space` starts or pauses
+- Mouse/touch: drag vertically on the canvas (in Duo mode, left half controls left paddle and right half controls right paddle), or hold on-screen `↑ 上移` / `↓ 下移` buttons; toggle audio with `🔊 声音开` / `🔇 声音关`
 
 ### Rules
 
-- Starts in ready state until you press Start or move.
-- Hitting the top, middle, or bottom of the paddle changes the vertical rebound angle.
-- CPU tracking speed scales with difficulty (`轻松` moves every 2nd tick, `标准` 2 of 3 ticks, `高手` every tick).
-- Score when the ball passes the CPU side; first side to `7` points wins.
+- Continuous Canvas physics (`1/120 s` fixed step): hitting farther from the paddle center produces a steeper rebound angle (up to `±55°`), briefly displaying a dotted predicted bounce path and rebound angle.
+- Wall bounces follow equal incidence/reflection angles; ball speed ramps slightly on each rally hit.
+- First side to `7` points wins; beaten AI difficulty stars are saved locally (`mini-games:pong:ai-wins:v1`) and reported to portal progress.
 
 ## Hackerword
 
