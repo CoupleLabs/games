@@ -170,12 +170,15 @@ test('puzzleFirstEnabled gates arcade games until puzzleGoal is reached', () => 
   // Arcade game is gated before solving 2 puzzles, while puzzle games and portal stay unlocked
   assert.equal(G.evaluate(data, now, 'circus').status, 'puzzle_gate');
   assert.equal(G.evaluate(data, now, 'snake').status, 'puzzle_gate');
+  assert.equal(G.evaluate(data, now, 'skyfall').status, 'puzzle_gate');
   assert.equal(G.evaluate(data, now, 'sudoku').status, 'ok');
   assert.equal(G.evaluate(data, now).status, 'ok');
 
   // Pure arcade runs do not increment puzzlesSolved
   data = G.recordPuzzleSolve(data, 'circus', now);
+  data = G.recordPuzzleSolve(data, 'skyfall', now);
   assert.equal(G.evaluate(data, now, 'circus').puzzlesSolved, 0);
+  assert.equal(G.evaluate(data, now, 'skyfall').status, 'puzzle_gate');
 
   // Solving 2 puzzles unlocks arcade games
   data = G.recordPuzzleSolve(data, 'sudoku', now);

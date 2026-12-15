@@ -11,7 +11,7 @@
 | `src/style.css` | 门户和当前游戏共用的基础样式、统一顶部返回栏（`.page-topbar`）及窄屏隐藏侧栏规则 |
 | `src/portal.js`、`src/portal.css`、`src/arcade.svg` | 首页静态卡片的搜索、筛选、随机启动、今日脑力小任务、星级徽章、设置及样式 |
 | `src/library.js` | 管理大厅偏好、进度与星级汇总（`mini-games:progress-summary:v1`）、每日三项均衡脑力任务（`dailyQuests`）与页面访问记录 |
-| `src/guardian-core.js`、`src/guardian.js` | 全站防沉迷纯逻辑（含单次护眼休息、每日上限、晚间宵禁与可选「先益智，后街机」`puzzle_gate`）与 DOM 护眼遮罩/家长控制面板（全站 32 页静态引入，存储键 `mini-games:guardian:v1`、`mini-games:guardian:lease`） |
+| `src/guardian-core.js`、`src/guardian.js` | 全站防沉迷纯逻辑（含单次护眼休息、每日上限、晚间宵禁与可选「先益智，后街机」`puzzle_gate`）与 DOM 护眼遮罩/家长控制面板（全站 33 页静态引入，存储键 `mini-games:guardian:v1`、`mini-games:guardian:lease`） |
 | `src/kids-audio.js`、`src/kids-shell.js`、`src/kids-shell.css` | 零依赖轻柔 WebAudio 音效合成器（含音阶 `note` 与 `guardian:pause` 挂起）、通关彩带提示、静音按钮挂载与统一进度/益智通关上报（`KidsShell.reportProgress` 联动 `GameLibrary.report` 与 `Guardian.recordSolve`） |
 | `src/play.css` | 五子棋、黑白棋、扫雷和贪吃蛇的页面布局与共用控件样式 |
 | `src/sidebar.js` | 尚未接入页面的侧栏模块；当前游戏使用 HTML 内联导航 |
@@ -56,7 +56,7 @@ games/<name>/
 
 数织每日题使用 UTC 日期对应的天数对题库长度取余，`?daily=1` 可直接进入。仅将最近完成日期写入 `mini-games:nonogram:daily:v1`，不覆盖原有普通关卡存档。
 
-《荒地疾行 · 十岛空降》（`games/skyfall/`）保留全彩画布和触屏控件，顶部的折叠菜单沿用站点导航样式。页面按顺序加载经典脚本，先由 `game-core.js` 提供局时、计分和投篮轨迹等纯规则，再加载地形、角色和交互模块，最后由 `app.js` 启动游戏。默认局时为两小时，`?mode=quick` 切换为 30 秒，两种模式均从落地开始计时。机舱默认飞行 600 秒，`K` 可跳过等待，`L` 跳出，`O` 开伞。`climate.js` 控制四季、昼夜和灾害，`realms.js` 处理穿梭、飞行、守卫、岛屿沉没与复原。高塔按当前楼层生成物资，避免绘制全部 600 层。
+《荒地疾行 · 十岛空降》（`games/skyfall/`）保留全彩 3D 投影画布和触屏控件，顶部的折叠菜单沿用站点导航样式。页面按顺序加载经典脚本，先由 `game-core.js` 提供局时配置（含 `?mode=kids` 10 分钟少儿科考版、`?mode=quick` 30 秒版与默认长局）、计分、投篮抛物线轨迹、八方位指南针（`compassBearing`）、10 项算术登塔/航行/气象科考任务（`EXPLORER_QUESTS`）与防灾科学提示（`scienceTipFor`），再加载地形、角色和交互模块，最后由 `app.js` 启动游戏并监听 `guardian:pause` / `guardian:resume` 同步暂停模拟与 WebAudio，科考进度写入 `mini-games:skyfall:quests:v1` 并上报大厅进度汇总。机舱默认飞行 600 秒，`K` 可跳过等待，`L` 跳出，`O` 开伞。`climate.js` 控制四季、昼夜和灾害，`realms.js` 处理穿梭、飞行、守卫、岛屿沉没与复原。高塔按当前楼层生成物资，避免绘制全部 600 层。
 
 首页以静态链接作为游戏目录，分类和别名由卡片的 `data-tags` 和 `data-alias` 提供。大厅使用 `mini-games:library:v1` 保存默认分类、收藏列表、历史开关和最近三个游戏标识，按进入页面的顺序去重。关闭记录或清空最近列表均不会修改收藏和单款游戏的进度。大厅优先读取数独和儿童推箱子的原有存档，其余游戏回退读取 `mini-games:progress-summary:v1` 进度汇总（如 `circus` 已接入通关数上报）。防沉迷状态与家长设置保存在 `mini-games:guardian:v1`，多标签页通过 `mini-games:guardian:lease` 租约防止重复计时；6 款实时循环游戏（`circus`、`snake`、`breakout`、`invaders`、`pong`、`skyfall`）监听 `guardian:pause` / `guardian:resume` 暂停或恢复时钟。数字滑块用合法移动生成可解的初始布局，最佳步数按棋盘大小分别保存。
 

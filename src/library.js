@@ -34,7 +34,7 @@
     }
   }
 
-  function report(id, summary) {
+  function report(id, summary, options) {
     if (typeof id !== "string" || !ID_RE.test(id) || !summary || typeof summary !== "object") {
       return false;
     }
@@ -52,7 +52,11 @@
       const all = readSummaries();
       all[id] = entry;
       root.localStorage.setItem(SUMMARY_KEY, JSON.stringify(all));
-      if (typeof root.dispatchEvent === "function" && typeof root.CustomEvent === "function") {
+      if (
+        !(options && options.silent) &&
+        typeof root.dispatchEvent === "function" &&
+        typeof root.CustomEvent === "function"
+      ) {
         root.dispatchEvent(new root.CustomEvent("library:solve", { detail: { id, entry } }));
       }
       return true;

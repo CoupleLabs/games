@@ -31,7 +31,23 @@ button:focus-visible, a:focus-visible { outline:2px solid white; outline-offset:
 @media(max-width:650px){.mode-link{grid-column:1/-1;justify-self:center}}
 .life-option {display:flex;align-items:center;gap:7px;cursor:pointer;color:#9ceace;font:bold 14px system-ui;margin:0 0 12px}
 #immortal {accent-color:#ffbf48;margin:0;width:16px;height:16px}
-.mode-link { display:block; width:max-content; margin:14px auto 0; color:#f5f6f1; font-size:14px; text-underline-offset:4px }
+.mode-links { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 16px; margin-top:12px; grid-column:1/-1 }
+.mode-link { display:inline-block; color:#f5f6f1; font-size:13px; text-underline-offset:4px }
+#kids-mode { color:#9ceace; font-weight:700 }
+#sound-toggle { background:#2c4658; color:#e2eff4; padding:5px 12px; font-size:13px; border-radius:4px }
+.quest-bar {
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px;
+  margin:0 0 8px; padding:9px 14px; border-radius:8px;
+  background:linear-gradient(90deg,#132c3a,#183545); border:1px solid #355a6c;
+  font-size:13.5px; line-height:1.45;
+}
+.quest-bar strong { color:#ffcf66; white-space:nowrap }
+.quest-bar span { color:#e8f6fb; font-weight:600 }
+.quest-bar small { color:#9ceace; margin-left:auto; font-size:12.5px }
+@media (max-width:740px) {
+  .quest-bar { padding:7px 10px; font-size:12px; gap:4px 10px }
+  .quest-bar small { margin-left:0; width:100% }
+}
 .kit { flex-wrap:wrap; gap:8px 18px; padding:13px 16px; background:#142734; font-size:14px; border-bottom:1px solid #344955 }
 .kit strong { border-left:3px solid var(--gold); padding-left:10px }
 .kit output { font-weight:650 }

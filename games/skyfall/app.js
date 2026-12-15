@@ -4,12 +4,19 @@ const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
 const ui = Object.fromEntries(['overlay', 'start', 'heading', 'result', 'time', 'score', 'distance', 'weapon', 'ammo', 'loot', 'status', 'grenade-status'].map(id => [id, document.getElementById(id)]));
 const otherMode = document.getElementById('other-mode');
+const kidsModeLink = document.getElementById('kids-mode');
+const questTitleEl = document.getElementById('quest-title');
+const questPromptEl = document.getElementById('quest-prompt');
+const scienceTipEl = document.getElementById('science-tip');
+const soundToggleBtn = document.getElementById('sound-toggle');
 const {width, height} = canvas;
 let focal = 510;
 const near = .2;
 const cameraOffset = 1.02;
-const hourMode = new URLSearchParams(location.search).get('mode') !== 'quick';
-const rules = SkyfallCore.roundRules(hourMode);
+const rawMode = new URLSearchParams(location.search).get('mode');
+const roundMode = rawMode === 'quick' ? 'quick' : rawMode === 'kids' ? 'kids' : 'hour';
+const hourMode = roundMode !== 'quick';
+const rules = SkyfallCore.roundConfig ? SkyfallCore.roundConfig(roundMode) : SkyfallCore.roundRules(hourMode);
 const roundSeconds = rules.seconds;
 const tileSize = 4;
 const pickupRadius = 6;
@@ -49,6 +56,68 @@ let bullets = [];
 let bursts = [];
 let spawnIn = 0;
 let audio;
+let soundMuted = false;
+let guardianAutoPaused = false;
+let threwBallThisRound = false;
+let completedQuestIds = new Set();
+let bestRoundScore = 0;
+
+const QUEST_SAVE_KEY = 'mini-games:skyfall:quests:v1';
+const SOUND_MUTE_KEY = 'mini-games:sound-muted:v1';
+
+try {
+  if (typeof localStorage !== 'undefined') {
+    soundMuted = localStorage.getItem(SOUND_MUTE_KEY) === '1';
+    const saved = JSON.parse(localStorage.getItem(QUEST_SAVE_KEY) || '{}');
+    if (saved && Array.isArray(saved.quests)) {
+      completedQuestIds = new Set(saved.quests);
+    }
+    if (saved && Number.isFinite(Number(saved.best))) {
+      bestRoundScore = Math.max(0, Math.floor(Number(saved.best)));
+    }
+  }
+} catch {}
+
+function saveSkyfallProgress(creditSolve) {
+  bestRoundScore = Math.max(bestRoundScore, Math.floor(score));
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(QUEST_SAVE_KEY, JSON.stringify({
+        version: 1,
+        quests: [...completedQuestIds],
+        best: bestRoundScore,
+      }));
+    }
+  } catch {}
+  const total = (SkyfallCore.EXPLORER_QUESTS || []).length || 10;
+  const completed = Math.min(total, completedQuestIds.size);
+  const stars = Math.min(3, Math.floor(completed / 3) + (completed >= 10 ? 1 : 0));
+  if (typeof KidsShell !== 'undefined' && KidsShell && typeof KidsShell.reportProgress === 'function') {
+    KidsShell.reportProgress('skyfall', {completed, total, stars, best:bestRoundScore}, Boolean(creditSolve));
+  }
+}
+
+function syncSoundButton() {
+  if (!soundToggleBtn) return;
+  setText(soundToggleBtn, soundMuted ? '🔇 静音' : '🔊 音效');
+}
+syncSoundButton();
+if (soundToggleBtn) {
+  soundToggleBtn.addEventListener('click', () => {
+    soundMuted = !soundMuted;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(SOUND_MUTE_KEY, soundMuted ? '1' : '0');
+      }
+    } catch {}
+    if (soundMuted && audio && audio.state === 'running' && typeof audio.suspend === 'function') {
+      audio.suspend().catch(() => {});
+    } else if (!soundMuted && audio && audio.state === 'suspended' && pausedAt === null && typeof audio.resume === 'function') {
+      audio.resume().catch(() => {});
+    }
+    syncSoundButton();
+  });
+}
 let lastPointer = null;
 const aim={x:width/2,y:height/2,client:null};
 function centreAim(){
@@ -231,7 +300,7 @@ function drawDrop(drop) {
 }
 
 function sound(frequency, end, seconds, shape, volume) {
-  if (audio?.state !== 'running') return;
+  if (soundMuted || audio?.state !== 'running') return;
   const now = audio.currentTime;
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
@@ -279,7 +348,7 @@ function damageTarget(target, damage) {
   relocateSlot(target);
   kills++;
   score += gruntPoints;
-  showNotice('击倒巡逻兵  +'+gruntPoints);
+  showNotice('击退巡逻守卫  +'+gruntPoints);
   bursts.push({x:target.x, y:target.y, z:target.z, life:.29, duration:.29, radius:.9});
   sound(458, 745, .11, 'triangle', .08);
 }
@@ -434,7 +503,7 @@ function update(dt) {
   if (!player.reviveAt && equipped && cooldown === 0 && (firePending || mouseFire || down('Space'))) {
     if (held === 'gun') shoot();
     else if(held==='ball'){
-      if(!shotMotion&&!grenades.some(g=>g.ball))beginJumper();
+      if(!shotMotion&&!grenades.some(g=>g.ball)){threwBallThisRound=true;beginJumper();}
     }else tossGrenade();
     firePending = false;
   }
@@ -453,6 +522,44 @@ function update(dt) {
   }
   updateJumper(dt);
   bursts = bursts.filter(burst => (burst.life -= dt) > 0);
+}
+
+function updateExplorerQuests() {
+  const quests = SkyfallCore.EXPLORER_QUESTS;
+  if (!quests || !questTitleEl) return;
+  const label = typeof climateLabel === 'function' ? climateLabel() : '';
+  const parts = label.split(' · ');
+  const season = parts[0] || '';
+  const night = typeof isNight === 'function' ? isNight() : parts[1] === '夜';
+  const weather = parts[2] || '';
+  const disaster = (parts[3] || '').replace(/预警.*$/, '');
+
+  const snap = {
+    equipped,
+    floor: typeof towerFloor === 'function' ? towerFloor() : 0,
+    island: typeof islandNumber === 'function' ? islandNumber(player.x, player.z) : 1,
+    season,
+    night,
+    threwBall: threwBallThisRound,
+  };
+
+  let nextQuest = quests.find(q => !completedQuestIds.has(q.id));
+  if (nextQuest && active && !flightActive() && SkyfallCore.checkExplorerQuest(nextQuest, snap)) {
+    completedQuestIds.add(nextQuest.id);
+    score += nextQuest.reward;
+    showNotice(`🎉 科考完成：${nextQuest.title}  +${nextQuest.reward}`);
+    saveSkyfallProgress(true);
+    if (typeof KidsShell !== 'undefined' && KidsShell && typeof KidsShell.celebrate === 'function') {
+      KidsShell.celebrate('十岛科考任务达成！', `${nextQuest.title}（+${nextQuest.reward} 分）`, completedQuestIds.size >= 10 ? 3 : 2);
+    }
+    nextQuest = quests.find(q => !completedQuestIds.has(q.id));
+  }
+
+  setText(questTitleEl, `🧭 十岛科考 (${completedQuestIds.size}/${quests.length})`);
+  setText(questPromptEl, nextQuest ? `${nextQuest.title}：${nextQuest.prompt}` : '🏆 恭喜完成全部 10 项算术登塔、指南针航行与气象科考挑战！');
+  if (scienceTipEl && SkyfallCore.scienceTipFor) {
+    setText(scienceTipEl, SkyfallCore.scienceTipFor({weather, disaster, night, season}));
+  }
 }
 
 function frame(now) {
@@ -483,17 +590,17 @@ function frame(now) {
   setText(ui.time, formatTime(time));
   setText(ui.score, score);
   setText(ui.distance, `${Math.floor(player.distance + 1e-6)} 米`);
-  displayEquipment();updateWorldBar();
+  displayEquipment();updateWorldBar();updateExplorerQuests();
   if (time > 0) {
     draw();
     requestAnimationFrame(frame);
     return;
   }
-  active = false;updateWorldBar();
+  active = false;updateWorldBar();saveSkyfallProgress(false);
   releaseInputs();
   draw();
-  ui.heading.textContent = `你拿了 ${score} 分`;
-  ui.result.textContent = `击倒 ${kills} 人 · 击败首领 ${victories} 次 · 射击 ${player.shots} 次 · 倒下 ${player.downs} 次`;
+  ui.heading.textContent = `科考结束 · 得分 ${score}`;
+  ui.result.textContent = `完成科考 ${completedQuestIds.size}/10 项 · 击退守卫 ${kills} 次 · 击败首领 ${victories} 次`;
   ui.start.textContent = '再次登机';
   ui.overlay.hidden = false;
   document.getElementById('pause').hidden = true;
@@ -505,6 +612,7 @@ function reset() {
   centreAim();
   Object.assign(player, {x:0,z:0,yaw:0,pitch:.085,stride:0,distance:0,motion:0,side:0,forward:1,stepDir:0,settle:0});
   score = kills = balls = weaponIndex = cooldown = flash = elapsed = hitMarker = noticeLeft = dropCount = 0;
+  threwBallThisRound = false;
   shotMotion=null;
   resetKit();
   resetRealms();
@@ -528,6 +636,7 @@ function reset() {
   setText(ui.score, '0');
   setText(ui.distance, '0 米');
   displayEquipment();
+  updateExplorerQuests();
 }
 
 function releaseInputs() {
@@ -634,9 +743,15 @@ for (const button of document.querySelectorAll('[data-key]')) {
 for (const button of document.querySelectorAll('[data-action]')) {
   button.addEventListener('click', () => changeEquipment(button.dataset.action));
 }
-ui.heading.textContent = hourMode ? '十岛空降 · 两小时' : '十岛空降 · 30 秒';
-otherMode.textContent = hourMode ? '玩 30 秒版' : '玩两小时版';
+ui.heading.textContent =
+  roundMode === 'kids' ? '十岛空降 · 10 分钟少儿科考' :
+  hourMode ? '十岛空降 · 自由科考' : '十岛空降 · 30 秒闪电版';
+otherMode.textContent = hourMode ? '玩 30 秒闪电版' : '玩自由长局版';
 otherMode.href = hourMode ? '?mode=quick' : '?mode=hour';
+if (kidsModeLink) {
+  kidsModeLink.textContent = roundMode === 'kids' ? '✓ 当前：10 分钟少儿科考版' : '🌱 推荐：10 分钟少儿科考版';
+  kidsModeLink.href = roundMode === 'kids' ? '?mode=hour' : '?mode=kids';
+}
 // Export only the in-game canvas, never the rest of the desktop.
 const captureButton=document.getElementById('capture');
 captureButton.addEventListener('click',()=>{
@@ -658,5 +773,24 @@ captureButton.addEventListener('click',()=>{
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&active&&pausedAt===null)togglePause();
 });
+addEventListener('guardian:pause', () => {
+  if (active && pausedAt === null) {
+    guardianAutoPaused = true;
+    togglePause();
+  }
+  if (audio && audio.state === 'running' && typeof audio.suspend === 'function') {
+    audio.suspend().catch(() => {});
+  }
+});
+addEventListener('guardian:resume', () => {
+  if (guardianAutoPaused && active && pausedAt !== null) {
+    guardianAutoPaused = false;
+    togglePause();
+  }
+  if (!soundMuted && audio && audio.state === 'suspended' && pausedAt === null && typeof audio.resume === 'function') {
+    audio.resume().catch(() => {});
+  }
+});
+saveSkyfallProgress(false);
 reset();
 draw();

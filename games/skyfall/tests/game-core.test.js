@@ -47,3 +47,34 @@ test('vertical and distant throws keep spin within bounds', () => {
   assert.equal(core.basketballTrajectory(2, 0, 0, 2, .148).spinRate, 7.4);
   assert.equal(core.basketballTrajectory(2, 34, 0, 2, .148).spinRate, 14.5);
 });
+
+test('roundConfig supports 10-minute kids expedition alongside quick and hour modes', () => {
+  assert.equal(core.roundConfig('kids').seconds, 600);
+  assert.equal(core.roundConfig('quick').seconds, 30);
+  assert.equal(core.roundConfig('hour').seconds, 7200);
+});
+
+test('compassBearing maps all 8 Chinese cardinal and intercardinal directions accurately', () => {
+  assert.deepEqual(core.compassBearing(0, 73), {dir:'正北', angle:0, distance:73});
+  assert.equal(core.compassBearing(50, 50).dir, '东北');
+  assert.equal(core.compassBearing(76, 0).dir, '正东');
+  assert.equal(core.compassBearing(50, -50).dir, '东南');
+  assert.equal(core.compassBearing(0, -60).dir, '正南');
+  assert.equal(core.compassBearing(-50, -50).dir, '西南');
+  assert.equal(core.compassBearing(-76, 0).dir, '正西');
+  assert.equal(core.compassBearing(-50, 50).dir, '西北');
+});
+
+test('all 10 EXPLORER_QUESTS verify math elevator floors, islands, weather, and ball physics', () => {
+  assert.equal(core.EXPLORER_QUESTS.length, 10);
+  assert.equal(core.checkExplorerQuest(core.EXPLORER_QUESTS[0], {equipped:false}), false);
+  assert.equal(core.checkExplorerQuest(core.EXPLORER_QUESTS[0], {equipped:true}), true);
+  assert.equal(core.checkExplorerQuest(core.EXPLORER_QUESTS[1], {floor:199}), false);
+  assert.equal(core.checkExplorerQuest(core.EXPLORER_QUESTS[1], {floor:200}), true);
+  assert.equal(core.checkExplorerQuest(core.EXPLORER_QUESTS[3], {floor:72}), true);
+  assert.equal(core.checkExplorerQuest(core.EXPLORER_QUESTS[4], {island:3, season:'冬'}), true);
+  assert.equal(core.checkExplorerQuest(core.EXPLORER_QUESTS[6], {floor:365}), true);
+  assert.equal(core.checkExplorerQuest(core.EXPLORER_QUESTS[9], {floor:600}), true);
+  assert.match(core.scienceTipFor({disaster:'龙卷风'}), /上升气流/);
+  assert.match(core.scienceTipFor({weather:'冰雹'}), /积雨云/);
+});

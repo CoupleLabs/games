@@ -15,7 +15,7 @@
   const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
   const ID_RE = /^[a-z0-9-]+$/;
   const PIN_RE = /^\d{4}$/;
-  const ARCADE_GAMES = Object.freeze(['circus', 'snake', 'breakout', 'invaders', 'pong']);
+  const ARCADE_GAMES = Object.freeze(['circus', 'snake', 'breakout', 'invaders', 'pong', 'skyfall']);
 
   const DEFAULTS = Object.freeze({
     enabled: true,
@@ -338,7 +338,7 @@
     }
     // Pure non-math arcade runs (circus/snake/pong) do not unlock the puzzle-first gate;
     // all 26 puzzle/board/word/kids games plus math levels do.
-    if (gameId === 'circus' || gameId === 'snake' || gameId === 'pong') {
+    if (gameId === 'circus' || gameId === 'snake' || gameId === 'pong' || gameId === 'skyfall') {
       return next;
     }
     const key = localDateKey(now);

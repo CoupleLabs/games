@@ -5,10 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>荒地疾行 · 十岛空降</title>
 <link rel="stylesheet" href="../../src/style.css">
+<link rel="stylesheet" href="../../src/kids-shell.css">
 <link rel="stylesheet" href="./styles.css">
 <script defer src="../../src/library.js" data-game="skyfall"></script>
 <script defer src="../../src/guardian-core.js"></script>
 <script defer src="../../src/guardian.js"></script>
+<script defer src="../../src/kids-audio.js"></script>
+<script defer src="../../src/kids-shell.js"></script>
 <script defer src="game-core.js"></script>
 <script defer src="supplies.js"></script>
 <script defer src="island.js"></script>
@@ -78,15 +81,23 @@
       <div><span>移动距离</span><output id="distance">0 米</output></div>
     </div>
   </header>
-  <div class="vital-row"><strong id="vitals">生命 ∞　日光岛</strong><span id="photo-note" role="status"></span><label class="pick-photo"><span id="photo-label">添加图片</span><input type="file" id="photo-input" accept="image/png,image/jpeg,image/webp,image/avif"></label><button id="capture" type="button" aria-label="保存当前游戏画面为 PNG 图片">保存画面</button><button id="deploy" data-action="KeyO" hidden>开伞 O</button><button id="pause" data-action="KeyP" hidden>暂停 P</button></div>
-  <section class="stage" aria-label="第三人称海岛战场">
-    <canvas width="1120" height="630" aria-label="海岛突围游戏画面"></canvas>
+  <div class="vital-row"><strong id="vitals">生命 ∞　日光岛</strong><span id="photo-note" role="status"></span><button id="sound-toggle" type="button">🔊 音效</button><label class="pick-photo"><span id="photo-label">添加图片</span><input type="file" id="photo-input" accept="image/png,image/jpeg,image/webp,image/avif"></label><button id="capture" type="button" aria-label="保存当前游戏画面为 PNG 图片">保存画面</button><button id="deploy" data-action="KeyO" hidden>开伞 O</button><button id="pause" data-action="KeyP" hidden>暂停 P</button></div>
+  <div id="quest-bar" class="quest-bar" role="status" aria-live="polite">
+    <strong id="quest-title">🧭 十岛科考任务 (0/10)</strong>
+    <span id="quest-prompt">上岛后按 E 领取装备，开启心算高塔电梯、八方位导航与四季气象科考挑战！</span>
+    <small id="science-tip">🧭 指南针口诀：上北下南、左西右东！</small>
+  </div>
+  <section class="stage" aria-label="第三人称海岛科考">
+    <canvas width="1120" height="630" aria-label="十岛空降探险画面"></canvas>
     <div class="overlay" id="overlay"><div class="card">
-      <small>10 座岛屿　/　600 层高塔　/　四季</small>
-      <h2 id="heading">两小时战斗模式</h2><p id="result">直接上岛就能飞行、穿梭和换天气。也可登机 10 分钟，K 快进，L 跳出，O 开伞。</p>
-      <label class="life-option"><input type="checkbox" id="immortal" checked> 无限生命</label>
-      <div class="launch"><button id="explore">直接上岛</button><button id="start">登机出发</button></div>
-      <a class="mode-link" id="other-mode" href="?mode=quick">玩 30 秒版</a>
+      <small>10 座岛屿　/　600 层算术高塔　/　四季气象</small>
+      <h2 id="heading">十岛空降科考</h2><p id="result">直接上岛就能飞行、用指南针跨岛穿梭、心算楼层乘电梯登塔并观察四季气象！也可登机按 K 快进、L 跳伞、O 开伞。</p>
+      <label class="life-option"><input type="checkbox" id="immortal" checked> 护航无限生命（推荐小朋友）</label>
+      <div class="launch"><button id="explore">直接上岛</button><button id="start">登机跳伞</button></div>
+      <div class="mode-links">
+        <a class="mode-link" id="kids-mode" href="?mode=kids">🌱 10 分钟少儿科考版</a>
+        <a class="mode-link" id="other-mode" href="?mode=quick">玩 30 秒闪电版</a>
+      </div>
     </div></div>
   </section>
   <div class="kit" aria-label="装备状态"><strong id="weapon">空手</strong><output id="ammo">无装备</output><output id="grenade-status"></output><output id="loot"></output><p id="status" aria-live="polite">空投在前方</p></div>

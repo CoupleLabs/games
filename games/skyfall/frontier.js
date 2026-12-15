@@ -91,9 +91,10 @@ function nextRoute(){
 function drawRoute(){
   const goal=regions[route-1],dx=goal.x-player.x,dz=goal.z-player.z;
   const angle=Math.atan2(dx,dz)-player.yaw;
-  panel(19,height-58,210,40);
+  const bearing=SkyfallCore.compassBearing?SkyfallCore.compassBearing(dx,dz):{dir:'',distance:Math.round(Math.hypot(dx,dz))};
+  panel(19,height-58,256,40);
   ctx.save();ctx.translate(39,height-38);ctx.rotate(angle);polygon([[0,-13],[9,10],[0,5],[-9,10]],goal.tone);ctx.restore();
-  textAt('M　'+goal.name+' · '+Math.round(Math.hypot(dx,dz))+' m',58,height-32,goal.tone,16);
+  textAt('M　'+goal.name+' · '+(bearing.dir?bearing.dir+' ':'')+bearing.distance+' m',58,height-32,goal.tone,15);
 }
 function landFlight(x,z){
   Object.assign(player,{x,z,shield:3,yaw:0,pitch:.085});

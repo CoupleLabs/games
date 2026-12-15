@@ -93,7 +93,7 @@
   function reportProgress(gameId, summary, creditSolve = true) {
     if (typeof window === 'undefined') return;
     if (summary && window.GameLibrary && typeof window.GameLibrary.report === 'function') {
-      window.GameLibrary.report(gameId, summary);
+      window.GameLibrary.report(gameId, summary, { silent: true });
     }
     if (creditSolve && window.Guardian && typeof window.Guardian.recordSolve === 'function') {
       window.Guardian.recordSolve(gameId);

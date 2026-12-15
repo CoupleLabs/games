@@ -61,12 +61,12 @@ Use the star beside a game to add or remove a favorite. 收藏 shows your favori
 
 ## 防沉迷与家长设置
 
-大厅及全部 31 款游戏页均内置轻量化防沉迷与护眼提醒（`src/guardian-core.js`、`src/guardian.js`），默认参数面向 8 岁儿童：
+大厅及全部 32 款游戏页均内置轻量化防沉迷与护眼提醒（`src/guardian-core.js`、`src/guardian.js`），默认参数面向 8 岁儿童：
 
 - **单次连续游玩**：15 分钟后进入 3 分钟护眼休息（20-20-20 远眺引导）。
 - **每日上限**：工作日 30 分钟、周末 45 分钟，到点后提供 1 次 2 分钟收尾缓冲（「打完这一关」）。
 - **晚间宵禁**：21:00 – 次日 07:30 暂停游玩。
-- **先益智，后街机（可选）**：家长开启后，访问 5 款街机游戏（`circus`、`snake`、`breakout`、`invaders`、`pong`）前需先完成当日设定数量（1–5 关，默认 2 关）的益智通关挑战。
+- **先益智，后街机（可选）**：家长开启后，访问 6 款街机游戏（`circus`、`snake`、`breakout`、`invaders`、`pong`、`skyfall`）前需先完成当日设定数量（1–5 关，默认 2 关）的益智通关挑战。
 - **家长控制中心**：可通过大厅右上角「家长设置」或锁定界面「家长解锁」进入（未设 PIN 时通过动态两位数乘法题验证，支持设置 4 位家长 PIN），可修改各项时长与益智目标、临时加时、查看近 7 天时长与益智通关统计，或关闭全站防沉迷总开关。
 
 > 说明：本项目为纯静态站点，所有时长与设置保存在当前浏览器 `localStorage`（`mini-games:guardian:v1`）中；清除缓存或更换无痕模式会重置本地计时，禁用存储时退化为当前页面内存状态。
@@ -171,20 +171,12 @@ PLAYWRIGHT_MODULE_PATH=/absolute/path/to/playwright GAMES_BASE_URL=http://127.0.
 
 ## Skyfall · 荒地疾行 · 十岛空降
 
-Explore ten islands and 600-floor towers. Each island has a 400 HP guardian.
-Choose the two-hour round or switch to the [30-second round](https://couplelabs.github.io/games/games/skyfall/?mode=quick) on the start screen. Unlimited health is enabled by default. Uncheck it to take damage from enemies and disasters.
+3D 海岛空降与科学探索街机。涵盖 10 座主题岛屿、600 层摩天高塔与四季昼夜气象系统，内置 **10 项循序渐进的「十岛科考任务」**（结合心算加减乘除计算目标电梯楼层、8 方位指南针跨岛航行、四季昼夜声学观察与 `9.81 m/s²` 抛物线黄金投篮实验）及实时气象/防灾科普提示。支持 [10 分钟少儿科考版](https://couplelabs.github.io/games/games/skyfall/?mode=kids)、[30 秒闪电版](https://couplelabs.github.io/games/games/skyfall/?mode=quick) 与默认自由长局版；默认勾选「护航无限生命」，并完整接入全站防沉迷护眼暂停（`guardian:pause` / `guardian:resume`）与「先益智，后街机」门禁。
 
-- Choose “保存画面” to download the current canvas as a PNG. It only captures the game, including any displayed in-game photo.
-- Select “直接上岛” to start on the first island with the travel and weather controls available immediately. “登机出发” keeps the full flight.
-- The flight lasts ten minutes. K skips to the attack. When the door opens, press L to jump, then O to deploy the parachute. The round starts on landing.
-- Choose an island or press M to cycle destinations. Press G to travel, or F to fly and land. Enter a building to use its elevator. Each floor has separate loot.
-- Use Z for seasons, V for weather, N for day or night and X for disasters. Some opponents sleep at night. Equipping or switching guns wakes nearby sleepers. Shots carry farther.
-- Guardians stop attacking in the sea. They can crush crates, the DJ booth and the island. Reach another island to restore trees and buildings.
-- Move with WASD or the arrow keys, hold Shift to sprint and press C to jump. Aim with the mouse and drag with the right button to turn.
-- Press E to pick up nearby supplies, I to check your inventory and Q to call a drop.
-- Use J to cycle weapons, H to select grenades and B to select the golden basketball. Click or press Space to act. Jump before throwing for a jump shot.
-- Press M to change your destination, T at the beach DJ booth to start music and T anywhere to stop it. Press P to pause or resume.
-- On touchscreens, drag the view and use the on-screen controls. Use the top navigation to return to the arcade or switch games. Leaving the page ends the current round.
+- 点击「直接上岛」立即在日光岛开启飞行、跨岛穿梭与四季气象控制；点击「登机跳伞」体验完整航线（`K` 快进、`L` 跳伞、`O` 开伞，落地开始计时）。
+- 走进房屋可使用电梯面板（输入 1–600 层），结合上方科考任务心算算式直达目标楼层并收集楼层专属补给。
+- `M` 切换目标岛屿（左下角指南针实时显示八方位与距离），`G` 穿梭、`F` 展开飞行翼起降；`Z` 切换四季、`V` 切换天气、`N` 切换昼夜（夜晚守卫进入睡眠，附近换枪或开火会惊醒它们）、`X` 体验自然灾害与避险知识。
+- `WASD` / 方向键移动，`Shift` 冲刺，`C` 跳跃，鼠标瞄准与右键拖动转向（触屏端提供虚拟方向盘与动作键）；`E` 一键拾取空投装备，`J` 换枪、`H` 手雷、`B` 黄金篮球、`Q` 呼叫空投、`I` 查看背包、`T` 海滩打碟、`P` 暂停；顶部支持一键静音（`🔊 音效 / 🔇 静音`）与「保存画面」导出当前画布 PNG。
 
 ## 2048
 
