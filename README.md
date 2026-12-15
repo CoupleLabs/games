@@ -310,19 +310,19 @@ Spell the hidden 3-, 4-, or 5-letter Grade 2–3 English word (72 words across t
 
 ### Goal
 
-Destroy the descending packet wave before it reaches the terminal base.
+Solve 10 mental-math questions per stage across 7 arithmetic levels (`20 以内加法`, `20 以内减法`, `100 以内加减`, `乘法口诀 2～5`, `乘法口诀 6～9`, `口诀除法`, `混合挑战`) and shoot down the UFO carrying the right answer before any UFO crosses the red danger line.
 
 ### Controls
 
-- Keyboard: `Arrow Left / Arrow Right` or `A / D`; `Space` / `Arrow Up` / `W` to fire
-- Mobile: on-screen `开始/暂停`、`左移`、`发射`、`右移`、`重来` buttons
+- Keyboard: `Arrow Left / Arrow Right` or `A / D` to steer; `Space` to start or fire (`Arrow Up` / `W` also fires, `P` pauses)
+- Mouse/touch: tap or drag on the canvas to aim and shoot, or hold on-screen `← 左移`, `发射`, `右移 →` buttons
+- Toggle audio (`🔊 声音开` / `🔇 声音关`) and choose unlocked levels from the level grid
 
 ### Rules
 
-- Starts in ready state until you press Start, move, or fire.
-- Shots travel upward one row per tick and collide accurately both after moving and when invaders advance into shot cells.
-- Enemy packets move sideways and drop when they hit an edge.
-- Destroy all packets to win; let them reach the base to lose.
+- Continuous Canvas physics (`1/120 s` fixed step) with 10 waves per stage and streak bonus scoring.
+- Hitting the right UFO clears the wave; hitting a wrong UFO removes it, shows the inequality explanation (`≠`), and drops remaining UFOs faster.
+- Letting a UFO cross the red danger line costs 1 life (3 lives total); finishing all 10 waves awards 1–3 stars saved locally (`mini-games:invaders:stars:v1`) and reported to portal progress.
 
 ## Sokoban
 

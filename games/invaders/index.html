@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>太空防线 · Terminal Games</title>
+  <title>算术防线 · Terminal Games</title>
   <link rel="stylesheet" href="../../src/style.css">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="../../src/library.js" data-game="invaders"></script>
@@ -61,13 +61,18 @@
   <main class="page invaders-page">
     <section class="panel">
       <div class="heading">
-        <h1>太空防线</h1>
-        <p>左右移动小飞船并按空格发射，拦住下降的太空小怪兽！</p>
+        <h1>算术防线</h1>
+        <p>算出题目答案，击落带正确得数的飞碟！答错飞碟会加速下降。</p>
       </div>
+
+      <div id="question" class="question-box" aria-live="polite"></div>
+      <div id="levels" class="level-grid" role="group" aria-label="选择关卡"></div>
 
       <div class="scores">
         <div class="score-card"><span class="label">得分</span><strong id="score">0</strong></div>
-        <div class="score-card"><span class="label">剩余怪兽</span><strong id="enemies">12</strong></div>
+        <div class="score-card"><span class="label">生命</span><strong id="lives">❤️❤️❤️</strong></div>
+        <div class="score-card"><span class="label">第几题</span><strong id="wave">1/10</strong></div>
+        <div class="score-card"><span class="label">连对</span><strong id="streak">0</strong></div>
         <div class="score-card"><span class="label">状态</span><strong id="status">准备</strong></div>
       </div>
 
@@ -77,11 +82,15 @@
         <button id="fire" class="primary-btn" type="button">发射</button>
         <button id="right" class="primary-btn" type="button">右移 →</button>
         <button id="reset" class="primary-btn" type="button">重来</button>
+        <button id="next" class="primary-btn next-btn" type="button" hidden>下一关 →</button>
+        <button id="sound" class="primary-btn" type="button">🔊 声音开</button>
       </div>
+
+      <p id="coach" class="coach" role="status"></p>
     </section>
 
     <section class="board-wrap">
-      <div id="board" class="board" aria-label="太空防线游戏板"></div>
+      <canvas id="canvas" width="720" height="960" aria-label="算术防线画布"></canvas>
     </section>
   </main>
 
