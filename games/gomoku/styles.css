@@ -37,8 +37,42 @@
   border: 1px solid #68430d;
 }
 #board .win::before { box-shadow: 0 0 0 2px #00845d, 0 0 0 3px #8effc8; }
+#board .hint::before { box-shadow: inset 0 0 0 3px #22c55e; }
+#board .danger::after {
+  content: "";
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  border: 3px solid #ef4444;
+  pointer-events: none;
+}
+#board .warn::after {
+  content: "";
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  border: 3px solid #f59e0b;
+  pointer-events: none;
+}
 @media (hover: hover) {
   #board [aria-disabled=false]:hover::before { background: #18261a44; }
 }
-#status { margin-top: 15px; text-align: center; color: var(--mint); }
-#sizes button { font-size: 14px; }
+#status { margin-top: 15px; text-align: center; color: var(--mint); min-height: 1.5em; }
+#sizes button, .mode-choices button { font-size: 14px; }
+.mode-choices { margin-top: 10px; }
+.mode-choices[hidden] { display: none; }
+.toggle-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  color: #cddad4;
+  font-size: 14px;
+  cursor: pointer;
+}
+.trophies {
+  margin: 10px 0 0;
+  color: #ffe28a;
+  font-size: 14px;
+  font-weight: 700;
+}

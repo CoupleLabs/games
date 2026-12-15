@@ -61,6 +61,7 @@ async function check(browser, width) {
   assert.equal(await find(".game-card:visible").count(), 0);
 
   await visit("gomoku");
+  await press("[data-mode='duo']");
   await find("#board button[tabindex='0']").focus();
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Enter");

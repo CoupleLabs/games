@@ -75,7 +75,7 @@ Use the star beside a game to add or remove a favorite. 收藏 shows your favori
 
 ## 五子棋
 
-同机两人，黑先白后。支持 9×9、13×13、15×15 棋盘。点击交叉点落子，或用 Tab 进入棋盘、方向键选点、回车或空格落子。横、竖、斜向连续五子及以上获胜，无禁手。满盘无人获胜则平局。悔棋退回一手，切换尺寸重新开局。
+支持人机对战（轻松、标准、高手三档电脑，默认执黑先行）与同机双人，黑先白后。支持 9×9、13×13、15×15 棋盘，提供可开关的「危险警报」（高亮对手冲四与活三威胁点）与「💡 提示」走法建议。点击交叉点落子，或用 Tab 进入棋盘、方向键选点、回车或空格落子。横、竖、斜向连续五子及以上获胜，无禁手。满盘无人获胜则平局。同机双人每次悔一步，人机模式回到最近一次玩家落子局面；击败各档电脑的星级记录在本地。
 
 ## 黑白棋
 
@@ -337,15 +337,15 @@ Get three of your marks in a row.
 
 ### Controls
 
-- Click a cell to place mark
-- Local 2-player turns (`X` then `O`)
+- Click a cell to place mark; switch between 人机对战 (`轻松`/`标准`/`高手`) and 同机双人, or between 经典 and 消失井字棋
+- Use `💡 提示` for win/block/fork/position hints and `重新开始` for a new round
 
 ### Rules
 
-- Board size is `3 x 3`.
-- `X` and `O` use distinct colors and the winning 3-in-a-row line is highlighted.
-- First player to connect 3 wins.
-- If board fills without winner, game is a draw.
+- Board size is `3 x 3`; human plays `X` first in AI mode.
+- Classic mode: first player to connect 3 wins, full board without winner is a draw.
+- Vanishing mode (`消失井字棋`): each player keeps at most 3 marks; placing a 4th removes their oldest mark (indicated with a dashed faded preview), so rounds never end in a draw.
+- `X` and `O` use distinct colors and the winning 3-in-a-row line is highlighted; beaten AI levels are saved locally.
 
 ## Minesweeper
 
@@ -377,15 +377,15 @@ Drop discs and connect `4` in a row before your opponent.
 
 ### Controls
 
-- Click any column cell to drop a disc; use `悔棋` to undo moves or `重新开始` for a new match
-- Local 2-player turns (`红方` / `黄方`)
+- Click any column cell to drop a disc; switch between 人机对战 (`轻松`/`标准`/`高手`, human plays Red first) and 同机双人
+- Use `悔棋` to undo (rewinds to human turn in AI mode), `💡 提示` for win/block/safe column advice, or `重新开始` for a new match
 
 ### Rules
 
 - Board size is `7 x 6`.
 - Discs fall to the lowest empty slot in a column.
 - Connect 4 horizontally, vertically, or diagonally to win (winning 4 discs are highlighted).
-- Full board with no winner is a draw.
+- Full board with no winner is a draw; beaten AI levels are saved locally.
 
 ## Hangman
 

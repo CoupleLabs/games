@@ -62,7 +62,18 @@
       <section class="panel">
         <div class="heading">
           <h1>四子棋</h1>
-          <p>点击任意一列投放棋子，横、竖、斜先连成 4 颗即获胜！</p>
+          <p>和电脑或家人轮流投子，横、竖、斜先连成 4 颗获胜！</p>
+        </div>
+
+        <div class="mode-row" role="group" aria-label="对局模式">
+          <button type="button" class="chip" data-mode="ai" aria-pressed="true">人机对战</button>
+          <button type="button" class="chip" data-mode="duo" aria-pressed="false">同机双人</button>
+        </div>
+
+        <div id="level-row" class="mode-row" role="group" aria-label="电脑难度">
+          <button type="button" class="chip" data-level="easy" aria-pressed="true">轻松</button>
+          <button type="button" class="chip" data-level="normal" aria-pressed="false">标准</button>
+          <button type="button" class="chip" data-level="hard" aria-pressed="false">高手</button>
         </div>
 
         <div class="stats">
@@ -72,14 +83,18 @@
           </div>
           <div class="stat-card">
             <span class="label">对局状态</span>
-            <strong id="status">对局中</strong>
+            <strong id="status">轮到你（红方）</strong>
           </div>
         </div>
 
         <div class="btn-row">
           <button id="undo" class="secondary-btn" type="button">悔棋</button>
+          <button id="hint" class="secondary-btn" type="button">💡 提示</button>
           <button id="restart" class="primary-btn" type="button">重新开始</button>
         </div>
+
+        <p id="trophies" class="trophies"></p>
+        <p id="coach" class="coach" role="status"></p>
       </section>
 
       <section class="board-wrap">

@@ -1,6 +1,6 @@
 # 面向 8 岁儿童的益智化改造与全站防沉迷计划
 
-- **状态**：Phase 0 与 Phase 1A 已完成；Phase 1B–4 待实施
+- **状态**：Phase 0、Phase 1A 与 Phase 1B 已完成；Phase 1C–4 待实施
 - **日期**：2026-12-14（Phase 0 / 1A 完成于 2026-12-15）
 
 ## 目标与范围
@@ -59,8 +59,12 @@
 - **静态构建与路由校验**：`node scripts/build-site.js && node scripts/check-site.js` 通过（50 个 HTML 页面、31 款当前游戏，零失效链接）。
 - **浏览器巡检**：本地 HTTP 预览下使用桌面 `1280×800` 与手机 `390×844` 视口验证防沉迷全流程与 14 款 Phase 1A 页面，零横向溢出、移动端侧栏已隐藏、零控制台报错（截图留存于会话 `scratch/` 与 `scratch/p1a/`）。
 
+### Phase 1B 已完成交付
+- **`connect4` 四子棋**：新增三档本地 AI（`easy` 加权随机 + 50% 堵杀、`normal` 避垫子 + 3 层 Negamax、`hard` 避垫子 + 6 层 Negamax，空盘 < 10ms）、`hintFor` 战术提示与列高亮、人机/双人切换、难度星级与大厅进度上报。
+- **`tictactoe` 井字棋**：新增三档本地 AI（`hard` 经典模式不败极小极大）、8 岁喜爱的「消失井字棋」变体（每人最多 3 子，第 4 子消除最早落子并提前半透明虚线预告，永不平局）、`hintFor`（含经典双杀 Fork 检测）、难度星级与大厅进度上报。
+- **`gomoku` 五子棋**：新增三档本地启发式 AI（连五/活四/活三估值 + 高手 2 层前瞻）、可开关「危险警报」（红圈冲四 / 黄圈活三）、`hintFor` 提示、人机/双人切换与难度星级，并同步更新 `scripts/check-library-browser.cjs` 显式切换双人模式。
+
 ### 后续待实施事项
-- **Phase 1B**：`connect4`、`tictactoe`、`gomoku` 补齐分级单人 AI 与战术提示。
 - **Phase 1C**：`hangman`、`hackerword` 重做小学二三年级英语词库、中文释义提示、软键盘与语音朗读。
 - **Phase 1D**：`breakout`、`invaders`、`pong` 升级 Canvas 物理与数学/角度益智玩法。
 - **Phase 2–4**：10 款儿童益智馆升阶、`kids-shell` /「先益智后街机」、其余经典游戏益智化与全量回归。

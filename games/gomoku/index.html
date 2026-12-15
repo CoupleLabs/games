@@ -58,8 +58,19 @@
       <section class="play">
         <div class="guide">
           <h1>五子棋</h1>
-          <p>同机双人轮流在交叉点落子。横、竖或斜向连成五子及以上即胜，无禁手。切换棋盘会重新开局。</p>
+          <p>和电脑或家人轮流在交叉点落子。横、竖或斜向连成五子及以上即胜，无禁手。切换棋盘或模式会重新开局。</p>
           <div id="sizes" class="choices" role="group" aria-label="棋盘大小"></div>
+          <div class="choices mode-choices" role="group" aria-label="对局模式">
+            <button type="button" data-mode="ai" aria-pressed="true">人机对战</button>
+            <button type="button" data-mode="duo" aria-pressed="false">同机双人</button>
+          </div>
+          <div id="level-row" class="choices mode-choices" role="group" aria-label="电脑难度">
+            <button type="button" data-level="easy" aria-pressed="true">轻松</button>
+            <button type="button" data-level="normal" aria-pressed="false">标准</button>
+            <button type="button" data-level="hard" aria-pressed="false">高手</button>
+          </div>
+          <label class="toggle-line"><input type="checkbox" id="danger" checked> 危险警报（标出对方快连成的位置）</label>
+          <p id="trophies" class="trophies"></p>
           <dl>
             <div><dt>轮到</dt><dd id="turn">黑方</dd></div>
             <div><dt>已落子</dt><dd id="moves">0</dd></div>
@@ -70,8 +81,9 @@
           <div id="board" role="group" aria-label="五子棋棋盘"></div>
           <p role="status" id="status"></p>
           <div class="choices">
-            <button id="undo">悔棋</button>
-            <button id="restart" class="primary">重新开局</button>
+            <button id="undo" type="button">悔棋</button>
+            <button id="hint" type="button">💡 提示</button>
+            <button id="restart" class="primary" type="button">重新开局</button>
           </div>
         </div>
       </section>

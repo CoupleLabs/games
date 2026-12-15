@@ -88,20 +88,91 @@ body {
   font-size: clamp(1.2rem, 2vw, 1.9rem);
 }
 
-.primary-btn {
-  width: 100%;
+.variant-tip {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+  color: #3b5598;
+  min-height: 1.3em;
+}
+
+.mode-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.mode-row[hidden] {
+  display: none;
+}
+
+.chip {
+  flex: 1;
+  border: 0;
+  border-radius: 10px;
+  padding: 9px 6px;
+  font-weight: 700;
+  background: #dbe6ff;
+  color: #1c2b49;
+  cursor: pointer;
+}
+
+.chip[aria-pressed="true"] {
+  background: #4c6fdf;
+  color: #fff;
+}
+
+.btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
   margin-top: 14px;
+}
+
+.primary-btn,
+.secondary-btn {
+  width: 100%;
   border: 0;
   border-radius: 12px;
   padding: 11px 14px;
-  background: var(--btn-bg);
-  color: #fff;
   font-weight: 700;
   cursor: pointer;
 }
 
+.primary-btn {
+  background: var(--btn-bg);
+  color: #fff;
+}
+
 .primary-btn:hover {
   background: var(--btn-bg-hover);
+}
+
+.secondary-btn {
+  background: #dbe6ff;
+  color: #1c2b49;
+}
+
+.secondary-btn:hover:enabled {
+  background: #c7d8ff;
+}
+
+.secondary-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.trophies {
+  margin: 10px 0 0;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.coach {
+  min-height: 1.4em;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.4;
 }
 
 .board-wrap {
@@ -142,6 +213,16 @@ body {
 .cell.win {
   background: #fef08a;
   box-shadow: inset 0 0 0 3px #eab308;
+}
+
+.cell.hint {
+  box-shadow: inset 0 0 0 4px #22c55e;
+}
+
+.cell.fading {
+  opacity: 0.45;
+  outline: 3px dashed #64748b;
+  outline-offset: -5px;
 }
 
 .cell:disabled {
