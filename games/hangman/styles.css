@@ -27,21 +27,45 @@ body {
   background:var(--panel-bg); border:1px solid rgba(255,255,255,.72); border-radius:22px; padding:clamp(16px,2vw,24px);
   box-shadow:var(--shadow); backdrop-filter:blur(8px);
 }
-.heading h1 { margin:0 0 8px; font-size:clamp(2rem,4.2vw,3.5rem); line-height:.95; }
+.heading h1 { margin:0 0 8px; font-size:clamp(1.8rem,3.6vw,2.8rem); line-height:1.1; }
 .heading p { margin:0; color:var(--muted); }
+.mode-row { display:flex; gap:8px; margin-top:12px; }
+.chip { flex:1; border:0; border-radius:10px; padding:9px 6px; font-weight:700; background:rgba(143,98,56,.16); color:var(--text); cursor:pointer; }
+.chip[aria-pressed="true"] { background:var(--btn-bg); color:#fff; }
 .stats { margin-top:14px; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 .stat-card { background:rgba(248,241,230,.9); border:1px solid rgba(255,255,255,.65); border-radius:12px; padding:10px 12px; text-align:center; }
 .wrong-card { margin-top:10px; text-align:left; }
 .label { display:block; text-transform:uppercase; font-size:.74rem; color:#78644c; letter-spacing:.06em; }
 .stat-card strong { display:block; margin-top:4px; font-size:clamp(1rem,1.6vw,1.4rem); word-break:break-word; }
-.primary-btn { width:100%; margin-top:14px; border:0; border-radius:12px; padding:11px 14px; background:var(--btn-bg); color:#fff; font-weight:700; cursor:pointer; }
+.learned { margin:12px 0 0; font-weight:700; font-size:.94rem; color:#6b4b2a; text-align:center; }
+.action-row { display:flex; gap:10px; margin-top:14px; }
+.primary-btn, .secondary-btn { flex:1; border:0; border-radius:12px; padding:11px 12px; font-weight:700; cursor:pointer; }
+.primary-btn { background:var(--btn-bg); color:#fff; }
 .primary-btn:hover { background:var(--btn-bg-hover); }
+.secondary-btn { background:rgba(143,98,56,.18); color:var(--text); }
+.secondary-btn:hover:enabled { background:rgba(143,98,56,.28); }
+.secondary-btn:disabled { opacity:.45; cursor:not-allowed; }
+.secondary-btn[hidden], .clue[hidden], .clue-btn[hidden] { display:none; }
 .board-wrap { width:min(100%,var(--board-size)); }
 .stage {
   width:100%; min-height:min(70vh,58vw,760px); border-radius:22px; box-shadow:var(--shadow); padding:clamp(14px,2vw,22px);
   background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.45)); border:1px solid rgba(255,255,255,.7);
   display:flex; flex-direction:column; justify-content:center; gap:14px;
 }
+.balloons { display:flex; justify-content:center; flex-wrap:wrap; gap:6px; font-size:clamp(1.35rem,3vw,1.8rem); line-height:1.2; }
+.clue {
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px;
+  padding:10px 14px; border-radius:14px; background:rgba(255,255,255,.78);
+  border:1px solid rgba(143,98,56,.2);
+}
+#clue-emoji { font-size:clamp(1.8rem,4vw,2.4rem); line-height:1; }
+#clue-zh { font-size:clamp(1.15rem,2.4vw,1.5rem); font-weight:800; color:var(--text); }
+#clue-cat { padding:3px 8px; border-radius:999px; background:rgba(143,98,56,.16); color:#6b4b2a; font-size:.82rem; font-weight:700; }
+.clue-btn {
+  align-self:center; border:1px dashed var(--btn-bg); border-radius:12px; padding:9px 16px;
+  background:rgba(255,255,255,.85); color:var(--text); font-weight:700; cursor:pointer;
+}
+.clue-btn:disabled { opacity:.5; cursor:not-allowed; }
 .word-mask {
   font-weight:800; text-align:center; letter-spacing:.18em; line-height:1.2;
   font-size: clamp(1.4rem, 3.2vw, 2.6rem);

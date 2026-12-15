@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>猜单词 · Terminal Games</title>
+  <title>小学英语猜猜乐 · Terminal Games</title>
   <link rel="stylesheet" href="../../src/style.css">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="../../src/library.js" data-game="hangman"></script>
@@ -61,8 +61,14 @@
     <main class="page">
       <section class="panel">
         <div class="heading">
-          <h1>猜单词</h1>
-          <p>在机会用完前，逐个点选英文字母拼出隐藏的单词！</p>
+          <h1>小学英语猜猜乐</h1>
+          <p>看图猜英文单词，每猜错一次就飞走一个气球。</p>
+        </div>
+
+        <div class="mode-row" role="group" aria-label="难度选择">
+          <button type="button" class="chip" data-level="easy" aria-pressed="true">轻松</button>
+          <button type="button" class="chip" data-level="normal" aria-pressed="false">标准</button>
+          <button type="button" class="chip" data-level="hard" aria-pressed="false">挑战</button>
         </div>
 
         <div class="stats">
@@ -71,8 +77,8 @@
             <strong id="status">猜词中</strong>
           </div>
           <div class="stat-card">
-            <span class="label">剩余机会</span>
-            <strong id="remaining">6</strong>
+            <span class="label">剩余气球</span>
+            <strong id="remaining">8</strong>
           </div>
         </div>
 
@@ -81,11 +87,23 @@
           <strong id="wrong">-</strong>
         </div>
 
-        <button id="restart" class="primary-btn" type="button">换一个单词</button>
+        <p id="learned" class="learned">已学会 0 / 91 个单词</p>
+
+        <div class="action-row">
+          <button id="speak" class="secondary-btn" type="button">🔊 读一读</button>
+          <button id="restart" class="primary-btn" type="button">换一个单词</button>
+        </div>
       </section>
 
       <section class="board-wrap">
         <div class="stage">
+          <div id="balloons" class="balloons" aria-label="剩余 8 次机会"></div>
+          <div id="clue" class="clue">
+            <span id="clue-emoji"></span>
+            <span id="clue-zh"></span>
+            <small id="clue-cat"></small>
+          </div>
+          <button id="show-clue" class="clue-btn" type="button" hidden>💡 看提示（用掉 1 个气球）</button>
           <div class="word-mask" id="mask" aria-label="隐藏单词">_ _ _ _</div>
           <div class="hint" id="result-hint">按键盘字母或点击下方字母键开始猜词。</div>
           <div class="keyboard" id="keyboard" aria-label="字母键盘"></div>

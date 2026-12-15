@@ -293,19 +293,19 @@ Beat the CPU paddle daemon to `7` points.
 
 ### Goal
 
-Guess the hidden five-letter command in six attempts.
+Spell the hidden 3-, 4-, or 5-letter Grade 2–3 English word (72 words across three lengths) in six attempts.
 
 ### Controls
 
-- Keyboard: type a 5-letter English word and press `Enter`
-- Mouse/touch: input field plus `提交` button (invalid lengths show an inline hint without clearing input)
+- On-screen QWERTY soft keyboard (`提交` / `删除`) with live color state tracking, or physical keyboard (`A-Z`, `Backspace`, `Enter`)
+- Switch word length (`3 字母` / `4 字母` / `5 字母`), toggle Chinese + Emoji clues, and use `🔊 读一读` after a round finishes (speech depends on browser `speechSynthesis` support)
 
 ### Rules
 
 - Green tiles (`绿`) are exact letter positions.
 - Amber tiles (`黄`) are letters present elsewhere in the word.
 - Gray tiles (`灰`) are letters not in the word.
-- The secret is revealed after win or loss.
+- The answer with its Chinese meaning and Emoji is revealed after win or loss; learned words are counted locally and reported to portal progress.
 
 ## Invaders
 
@@ -391,19 +391,19 @@ Drop discs and connect `4` in a row before your opponent.
 
 ### Goal
 
-Guess the hidden word before attempts run out.
+Guess the hidden elementary English word (91 Grade 2–3 words across 8 topics) before all balloons pop.
 
 ### Controls
 
-- Keyboard: `A-Z`
-- Mouse/touch: on-screen letter keyboard
+- Keyboard: `A-Z` or on-screen letter keyboard
+- Choose difficulty: `轻松` (3–4 letters, 8 balloons, first letter revealed, clue shown), `标准` (all lengths, 6 balloons, clue shown), or `挑战` (5+ letters, 6 balloons, optional `💡 看提示` spending 1 balloon)
+- Use `🔊 读一读` to hear pronunciation (always enabled in `轻松`, enabled after round end otherwise; depends on browser `speechSynthesis` support)
 
 ### Rules
 
-- Repeated guesses are ignored.
-- Correct guesses reveal all matching letters.
-- Wrong guesses reduce remaining attempts.
-- Reach `0` attempts and the round is lost.
+- Repeated guesses are ignored; correct guesses reveal all matching letters.
+- Wrong guesses pop one balloon (`🎈` → `💥`); reach `0` balloons and the answer with Chinese meaning is revealed.
+- Learned words are tracked locally (`已学会 N / 91 个单词`) and reported to portal progress.
 
 ## Simon
 

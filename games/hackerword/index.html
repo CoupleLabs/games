@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>五字母猜词 · Terminal Games</title>
+  <title>英语拼词小侦探 · Terminal Games</title>
   <link rel="stylesheet" href="../../src/style.css">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="../../src/library.js" data-game="hackerword"></script>
@@ -61,14 +61,25 @@
   <main class="page hackerword-page">
     <section class="panel">
       <div class="heading">
-        <h1>五字母猜词</h1>
-        <p>用 6 次机会猜出隐藏的 5 字母英语单词。</p>
+        <h1>英语拼词小侦探</h1>
+        <p>用 6 次机会拼出隐藏的英文单词。</p>
       </div>
+
+      <div class="mode-row" role="group" aria-label="单词长度">
+        <button type="button" class="chip" data-level="3" aria-pressed="true">3 字母</button>
+        <button type="button" class="chip" data-level="4" aria-pressed="false">4 字母</button>
+        <button type="button" class="chip" data-level="5" aria-pressed="false">5 字母</button>
+      </div>
+
+      <label class="clue-toggle">
+        <input id="show-clue" type="checkbox" checked> 显示中文和图画提示
+      </label>
+      <div id="clue" class="clue"></div>
 
       <div class="scores">
         <div class="score-card"><span class="label">状态</span><strong id="status">猜词中</strong></div>
         <div class="score-card"><span class="label">次数</span><strong id="attempts">0/6</strong></div>
-        <div class="score-card"><span class="label">答案</span><strong id="secret">*****</strong></div>
+        <div class="score-card"><span class="label">答案</span><strong id="secret">***</strong></div>
       </div>
 
       <div class="legend" aria-label="颜色规则说明">
@@ -77,9 +88,10 @@
         <span><i class="swatch miss"></i>灰色：不含此字母</span>
       </div>
 
-      <div class="entry">
-        <input id="guess" type="text" maxlength="5" autocomplete="off" spellcheck="false" placeholder="输入5个英文字母" aria-label="输入猜测单词">
-        <button id="submit" class="primary-btn" type="button">提交</button>
+      <p id="learned" class="learned">已学会 0 / 72 个单词</p>
+
+      <div class="actions">
+        <button id="speak" class="primary-btn" type="button" hidden>🔊 读一读</button>
         <button id="reset" class="primary-btn" type="button">换一题</button>
       </div>
       <p id="message" class="input-message" role="status"></p>
@@ -87,6 +99,7 @@
 
     <section class="board-wrap">
       <div id="grid" class="grid" aria-label="猜词网格"></div>
+      <div id="keyboard" class="keyboard" aria-label="软键盘"></div>
     </section>
   </main>
 
