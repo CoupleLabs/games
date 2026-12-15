@@ -40,3 +40,24 @@ test("game ends when player reaches win score", () => {
   assert.equal(next.playerScore, WIN_SCORE);
   assert.equal(next.status, "won");
 });
+
+test("easy difficulty is beatable using a simple player tracking strategy", () => {
+  let game = createGame({ difficulty: "easy" });
+  let scored = false;
+  for (let i = 0; i < 100000; i += 1) {
+    // Aim with top/bottom edge alternation to angle returns past slower CPU
+    const edgeOffset = Math.floor(i / 40) % 2 === 0 ? 0 : game.paddleHeight - 1;
+    const target = game.ball.y - edgeOffset;
+    const delta = target > game.playerY ? 1 : target < game.playerY ? -1 : 0;
+    if (delta) game = movePlayer(game, delta);
+    game = stepGame(game);
+    if (game.playerScore > 0) {
+      scored = true;
+      break;
+    }
+    if (game.status !== "playing") {
+      game = createGame({ difficulty: "easy", tick: i });
+    }
+  }
+  assert.equal(scored, true);
+});

@@ -47,3 +47,21 @@ test("game is won when all safe cells are revealed", () => {
 
   assert.equal(game.status, "won");
 });
+
+test("safeFirstClick guarantees first revealed cell and its 8 neighbors have no mines", () => {
+  for (let seed = 0; seed < 10; seed += 1) {
+    let s = seed + 1;
+    const rand = () => {
+      s = (s * 16807) % 2147483647;
+      return (s - 1) / 2147483646;
+    };
+    const game = createGame({ rows: 9, cols: 9, mines: 10, randomFn: rand, safeFirstClick: true });
+    assert.equal(game.pendingMines, true);
+    const next = revealCell(game, 4, 4);
+    assert.equal(next.pendingMines, false);
+    assert.notEqual(next.status, "lost");
+    assert.equal(read(next, 4, 4).mine, false);
+    assert.equal(read(next, 4, 4).adjacent, 0);
+    assert.equal(next.cells.flat().filter((cell) => cell.mine).length, 10);
+  }
+});

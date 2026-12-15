@@ -30,3 +30,10 @@ test("toggleCell increments moves and wins when board clears", () => {
   assert.equal(next.moves, 1);
   assert.equal(next.status, "won");
 });
+
+test("createGame never produces an already-solved board when scrambled", () => {
+  // Constant randomFn()=0 toggles (0,0) an even number of times (12), which used to yield an all-off board!
+  const game = createGame({ size: 5, randomFn: () => 0, moves: 12 });
+  assert.equal(isSolved(game.board), false);
+  assert.equal(game.status, "playing");
+});

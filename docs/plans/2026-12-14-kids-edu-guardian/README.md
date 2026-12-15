@@ -1,7 +1,7 @@
 # 面向 8 岁儿童的益智化改造与全站防沉迷计划
 
-- **状态**：实施中（Phase 0 与 Phase 1A）
-- **日期**：2026-12-14
+- **状态**：Phase 0 与 Phase 1A 已完成；Phase 1B–4 待实施
+- **日期**：2026-12-14（Phase 0 / 1A 完成于 2026-12-15）
 
 ## 目标与范围
 
@@ -41,4 +41,26 @@
 
 ## 结果与未决事项
 
-- （实施完成后补充实际改动、测试统计、截图证据与后续 1B/1C/1D 事项）
+### Phase 0 与 Phase 1A 已完成交付
+- **Phase 0（提交 `5e25788`）**：新增 `src/guardian-core.js`、`src/guardian.js` 并静态接入大厅及全部 31 款游戏页；为 `circus`/`snake`/`breakout`/`invaders`/`pong` 接入 `guardian:pause`/`guardian:resume`；在大厅新增「家长设置」入口；在 `src/library.js` 扩展 `mini-games:progress-summary:v1` 进度汇总协议并接入 `circus` 通关上报；补齐 `scripts/tests/guardian.test.js` 与 `scripts/tests/library.test.js` 测试。
+- **Phase 1A-1（提交 `6026647`）**：清理 11 个遗留 v1 页面（`2048`/`breakout`/`invaders`/`pong`/`lightsout`/`codebreaker`/`xiangqi`/`connect4`/`tictactoe`/`hangman`/`hackerword`）内联 `!important` 覆写与 `overflow: hidden`，统一为 `lang="zh-CN"` 与 `.page-topbar` 返回大厅栏；更新 `src/style.css` 在移动端隐藏 `.sidebar` 并将 `.game-area` 顶部对齐避免桌面端留白下移。
+- **Phase 1A-2（P0 修复与单测）**：
+  - `2048`：棋盘加 `touch-action: none`，胜利弹窗拦截移动输入并增加「继续挑战」按钮。
+  - `breakout`：修复球拍边缘越界（夹紧 `nextX`）与砖块碰撞只翻转 `dy`，补齐准备/暂停态与左边界单测。
+  - `invaders`：补齐外星人移动后二次子弹碰撞检测，补齐准备/暂停态与回归单测。
+  - `pong`：新增 `轻松`/`标准`/`高手` 三档 AI 节流与球拍上中下三段反弹角，补齐准备/暂停态与可战胜单测。
+  - `snake`：将单向缓冲改为 2 步 `pendingDirections` 队列（保留 `pendingDirection` 兼容），补齐满盘胜利 `won: true` 与 2 个单测。
+  - `minesweeper`：新增 `safeFirstClick` 延迟布雷（首次点击及 8 邻格必无雷）与 1–8 数字经典配色，补齐 10 种子回归单测。
+  - `sokoban`：**方案 A 决策记录**——初始 review 将经典第 3 关（2 箱 3 目标）误判为 P0 不可通关 Bug；核实 `games/sokoban/tests/kids.test.js` 与 `README.md` 均明确保留经典第 3 关多余目标语义，因此仅将新用户默认模式改为 `kids`，保持经典关卡与 `kids.test.js` 不变。
+  - `codebreaker` / `connect4` / `tictactoe` / `xiangqi` / `lightsout` / `hangman` / `hackerword`：分别补齐 6 色码与删除键、四子棋悔棋与 4 连高亮、井字棋双色与 3 连高亮、中国象棋人机执黑棋盘翻转与窄屏适配、熄灯游戏避免初始已解/撤销/重玩本局、中文化与 5 字母校验提示。
+
+### 验证结果
+- **自动化测试**：`node --test games/*/tests/*.test.js scripts/tests/*.test.js` 共 **194/194** 通过。
+- **静态构建与路由校验**：`node scripts/build-site.js && node scripts/check-site.js` 通过（50 个 HTML 页面、31 款当前游戏，零失效链接）。
+- **浏览器巡检**：本地 HTTP 预览下使用桌面 `1280×800` 与手机 `390×844` 视口验证防沉迷全流程与 14 款 Phase 1A 页面，零横向溢出、移动端侧栏已隐藏、零控制台报错（截图留存于会话 `scratch/` 与 `scratch/p1a/`）。
+
+### 后续待实施事项
+- **Phase 1B**：`connect4`、`tictactoe`、`gomoku` 补齐分级单人 AI 与战术提示。
+- **Phase 1C**：`hangman`、`hackerword` 重做小学二三年级英语词库、中文释义提示、软键盘与语音朗读。
+- **Phase 1D**：`breakout`、`invaders`、`pong` 升级 Canvas 物理与数学/角度益智玩法。
+- **Phase 2–4**：10 款儿童益智馆升阶、`kids-shell` /「先益智后街机」、其余经典游戏益智化与全量回归。

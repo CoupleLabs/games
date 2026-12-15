@@ -7,6 +7,7 @@
   const attemptsEl = document.getElementById("attempts");
   const pickerEl = document.getElementById("picker");
   const currentEl = document.getElementById("current");
+  const backspaceEl = document.getElementById("backspace");
   const submitEl = document.getElementById("submit");
   const resetEl = document.getElementById("reset");
   const revealEl = document.getElementById("reveal");
@@ -24,6 +25,9 @@
       currentEl.appendChild(slot);
     }
     submitEl.disabled = draft.length !== CODE_LENGTH || game.status !== "playing";
+    if (backspaceEl) {
+      backspaceEl.disabled = draft.length === 0 || game.status !== "playing";
+    }
   }
 
   function renderHistory() {
@@ -44,7 +48,7 @@
 
       const feedback = document.createElement("span");
       feedback.className = "feedback";
-      feedback.textContent = `${entry.feedback.exact} exact / ${entry.feedback.present} trace`;
+      feedback.textContent = `● 位置对 ${entry.feedback.exact} / ○ 数字对 ${entry.feedback.present}`;
 
       row.append(code, feedback);
       boardEl.appendChild(row);
@@ -55,11 +59,11 @@
     attemptsEl.textContent = `${game.guesses.length}/${game.maxAttempts}`;
     revealEl.textContent = game.status === "playing" ? "****" : game.secret.join("");
     if (game.status === "won") {
-      statusEl.textContent = "Access granted";
+      statusEl.textContent = "破解成功";
     } else if (game.status === "lost") {
-      statusEl.textContent = "Lockout";
+      statusEl.textContent = "次数用完";
     } else {
-      statusEl.textContent = "Cracking";
+      statusEl.textContent = "推理中";
     }
   }
 
@@ -88,6 +92,13 @@
     draft.pop();
     renderDraft();
   });
+
+  if (backspaceEl) {
+    backspaceEl.addEventListener("click", () => {
+      draft.pop();
+      renderDraft();
+    });
+  }
 
   submitEl.addEventListener("click", () => {
     game = submitGuess(game, draft);

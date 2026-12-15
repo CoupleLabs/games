@@ -4,7 +4,7 @@
     $ = (id) => document.getElementById(id),
     key = "mini-games:sokoban:kids:v1",
     names = { up: "上", down: "下", left: "左", right: "右" };
-  let mode = "classic",
+  let mode = "kids",
     index = 0,
     game,
     epoch = 0,

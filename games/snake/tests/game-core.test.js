@@ -138,3 +138,41 @@ test("placeFood returns null when board is full", () => {
 
   assert.equal(placeFood(2, 2, snake, () => 0), null);
 });
+
+test("queuing up then left in one tick turns up then left without self-collision", () => {
+  let state = createInitialState({ rows: 8, cols: 8, randomFn: () => 0 });
+  state = { ...state, food: { x: 0, y: 0 } };
+  state = queueDirection(state, "up");
+  state = queueDirection(state, "left");
+
+  const step1 = stepGame(state, () => 0);
+  assert.equal(step1.gameOver, false);
+  assert.equal(step1.direction, "up");
+
+  const step2 = stepGame(step1, () => 0);
+  assert.equal(step2.gameOver, false);
+  assert.equal(step2.direction, "left");
+});
+
+test("filling the entire board sets won and gameOver", () => {
+  const state = {
+    rows: 2,
+    cols: 2,
+    snake: [
+      { x: 0, y: 0 },
+      { x: 0, y: 1 },
+      { x: 1, y: 1 },
+    ],
+    direction: "right",
+    pendingDirection: null,
+    pendingDirections: [],
+    food: { x: 1, y: 0 },
+    score: 0,
+    gameOver: false,
+    won: false,
+    paused: false,
+  };
+  const next = stepGame(state, () => 0);
+  assert.equal(next.gameOver, true);
+  assert.equal(next.won, true);
+});

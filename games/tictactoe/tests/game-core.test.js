@@ -38,6 +38,7 @@ test("makeMove detects winner", () => {
 
   assert.equal(game.status, "won");
   assert.equal(game.winner, "X");
+  assert.deepEqual(game.winningLine, [0, 1, 2]);
 });
 
 test("makeMove detects draw", () => {

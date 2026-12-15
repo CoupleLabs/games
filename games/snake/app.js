@@ -71,10 +71,12 @@
     document.getElementById("best").textContent = String(best[speed]);
     pauseBtn.disabled = state.gameOver;
     pauseBtn.textContent = ready ? "开始" : state.paused ? "继续" : "暂停";
-    const status = state.gameOver ? "结束" : ready ? "准备" : state.paused ? "暂停" : "进行中";
+    const status = state.won ? "满分通关" : state.gameOver ? "结束" : ready ? "准备" : state.paused ? "暂停" : "进行中";
     if (statusEl.textContent !== status) statusEl.textContent = status;
     overlayEl.hidden = !state.gameOver;
-    if (state.gameOver) overlayTitleEl.textContent = "本局结束 · " + state.score + " 分";
+    if (state.gameOver) {
+      overlayTitleEl.textContent = (state.won ? "满分通关！· " : "本局结束 · ") + state.score + " 分";
+    }
     renderBoard();
   }
 

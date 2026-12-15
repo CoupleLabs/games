@@ -100,7 +100,7 @@
       }
     });
 
-    const shots = movedShots.filter((shot) => !hitKeys.has(key(shot.row, shot.col)));
+    let shots = movedShots.filter((shot) => !hitKeys.has(key(shot.row, shot.col)));
     let invaders = game.invaders.filter((invader) => !hitKeys.has(key(invader.row, invader.col)));
     let invaderDir = game.invaderDir;
 
@@ -108,6 +108,17 @@
       const moved = moveInvaders({ ...game, invaders });
       invaders = moved.invaders;
       invaderDir = moved.invaderDir;
+      const postHitKeys = new Set();
+      invaders.forEach((invader) => {
+        if (shots.some((shot) => shot.row === invader.row && shot.col === invader.col)) {
+          postHitKeys.add(key(invader.row, invader.col));
+          score += 10;
+        }
+      });
+      if (postHitKeys.size > 0) {
+        shots = shots.filter((shot) => !postHitKeys.has(key(shot.row, shot.col)));
+        invaders = invaders.filter((invader) => !postHitKeys.has(key(invader.row, invader.col)));
+      }
     }
 
     let status = "playing";

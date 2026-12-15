@@ -11,6 +11,14 @@
   opacity: 1;
 }
 #board .cell.revealed { color: #8ce9ce; background: #0b1713; border-color: transparent; box-shadow: none; }
+#board .cell.revealed[data-n="1"] { color: #60a5fa; }
+#board .cell.revealed[data-n="2"] { color: #4ade80; }
+#board .cell.revealed[data-n="3"] { color: #f87171; }
+#board .cell.revealed[data-n="4"] { color: #c084fc; }
+#board .cell.revealed[data-n="5"] { color: #fb923c; }
+#board .cell.revealed[data-n="6"] { color: #2dd4bf; }
+#board .cell.revealed[data-n="7"] { color: #f472b6; }
+#board .cell.revealed[data-n="8"] { color: #e2e8f0; }
 #board .cell.flagged { color: #ffcc75; }
 #board .cell.mine { color: white; background: #ac454a; }
 #board[data-mode=flag] { box-shadow: 0 0 0 2px #ffcc75; }

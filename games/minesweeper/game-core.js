@@ -24,7 +24,7 @@
     return cells.map((row) => row.map((cell) => ({ ...cell })));
   }
 
-  function makeMineSet(rows, cols, mines, randomFn, minePositions) {
+  function makeMineSet(rows, cols, mines, randomFn, minePositions, excludedSet) {
     const total = rows * cols;
     const picks = new Set();
 
@@ -40,7 +40,12 @@
       return picks;
     }
 
-    const pool = Array.from({ length: total }, (_, i) => i);
+    const pool = [];
+    for (let i = 0; i < total; i += 1) {
+      if (!excludedSet || !excludedSet.has(i)) {
+        pool.push(i);
+      }
+    }
     while (picks.size < mines && pool.length > 0) {
       const raw = Math.floor(randomFn() * pool.length);
       const idx = Math.max(0, Math.min(pool.length - 1, raw));
@@ -113,9 +118,17 @@
   }
 
   function createGame(options) {
-    const { rows = 9, cols = 9, mines = 10, randomFn = Math.random, minePositions = null } = options || {};
+    const {
+      rows = 9,
+      cols = 9,
+      mines = 10,
+      randomFn = Math.random,
+      minePositions = null,
+      safeFirstClick = false,
+    } = options || {};
     const mineCount = Math.max(1, Math.min(mines, rows * cols - 1));
-    const mineSet = makeMineSet(rows, cols, mineCount, randomFn, minePositions);
+    const deferMines = Boolean(safeFirstClick) && !Array.isArray(minePositions);
+    const mineSet = deferMines ? new Set() : makeMineSet(rows, cols, mineCount, randomFn, minePositions);
     const cells = createCells(rows, cols, mineSet);
 
     return {
@@ -126,6 +139,8 @@
       status: "playing",
       revealedSafe: 0,
       flagsUsed: 0,
+      pendingMines: deferMines,
+      randomFn,
     };
   }
 
@@ -181,6 +196,21 @@
     }
   }
 
+  function buildSafeExclusions(rows, cols, row, col, mines) {
+    const zone = new Set([row * cols + col]);
+    for (const [dr, dc] of NEIGHBORS) {
+      const nr = row + dr;
+      const nc = col + dc;
+      if (inBounds(rows, cols, nr, nc)) {
+        zone.add(nr * cols + nc);
+      }
+    }
+    if (rows * cols - zone.size >= mines) {
+      return zone;
+    }
+    return new Set([row * cols + col]);
+  }
+
   function revealCell(game, row, col) {
     if (game.status !== "playing" || !inBounds(game.rows, game.cols, row, col)) {
       return game;
@@ -191,7 +221,22 @@
       return game;
     }
 
-    const cells = cloneCells(game.cells);
+    let cells;
+    let pendingMines = Boolean(game.pendingMines);
+    if (pendingMines) {
+      const excluded = buildSafeExclusions(game.rows, game.cols, row, col, game.mines);
+      const rand = typeof game.randomFn === "function" ? game.randomFn : Math.random;
+      const mineSet = makeMineSet(game.rows, game.cols, game.mines, rand, null, excluded);
+      cells = createCells(game.rows, game.cols, mineSet);
+      for (let r = 0; r < game.rows; r += 1) {
+        for (let c = 0; c < game.cols; c += 1) {
+          cells[r][c].flagged = game.cells[r][c].flagged;
+        }
+      }
+      pendingMines = false;
+    } else {
+      cells = cloneCells(game.cells);
+    }
     const cell = cells[row][col];
 
     if (cell.mine) {
@@ -207,6 +252,7 @@
       return {
         ...game,
         cells,
+        pendingMines,
         status: "lost",
         revealedSafe: countRevealedSafe(cells),
         flagsUsed: countFlags(cells),
@@ -220,6 +266,7 @@
     return {
       ...game,
       cells,
+      pendingMines,
       revealedSafe,
       flagsUsed: countFlags(cells),
       status: revealedSafe >= target ? "won" : "playing",

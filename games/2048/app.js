@@ -8,6 +8,7 @@
   const overlayEl = document.getElementById("overlay");
   const overlayTitleEl = document.getElementById("overlay-title");
   const overlayActionEl = document.getElementById("overlay-action");
+  const overlayContinueEl = document.getElementById("overlay-continue");
   const bestKey = "mini-2048-best-score";
 
   let game = createGame();
@@ -18,7 +19,8 @@
   } catch {
     // Keep a session best when browser storage is blocked.
   }
-  let locked = false;
+  let wonShown = false;
+  let overlayOpen = false;
 
   function tileClass(value) {
     if (value === 0) {
@@ -58,28 +60,41 @@
 
   function renderOverlay() {
     if (game.over) {
-      overlayTitleEl.textContent = "Game Over";
+      overlayOpen = true;
+      overlayTitleEl.textContent = "游戏结束";
+      overlayContinueEl.classList.add("hidden");
       overlayEl.classList.remove("hidden");
       return;
     }
-    if (game.won && !locked) {
-      locked = true;
-      overlayTitleEl.textContent = "You Win!";
+    if (game.won && !wonShown) {
+      wonShown = true;
+      overlayOpen = true;
+      overlayTitleEl.textContent = "恭喜拼出 2048！";
+      overlayContinueEl.classList.remove("hidden");
       overlayEl.classList.remove("hidden");
       return;
     }
+    if (!overlayOpen) {
+      overlayEl.classList.add("hidden");
+    }
+  }
+
+  function continueGame() {
+    overlayOpen = false;
     overlayEl.classList.add("hidden");
   }
 
   function restartGame() {
     game = createGame();
-    locked = false;
+    wonShown = false;
+    overlayOpen = false;
+    overlayContinueEl.classList.add("hidden");
     overlayEl.classList.add("hidden");
     render();
   }
 
   function tryMove(direction) {
-    if (game.over) {
+    if (game.over || overlayOpen) {
       return;
     }
     game = move(game, direction);
@@ -156,6 +171,7 @@
 
   newGameBtn.addEventListener("click", restartGame);
   overlayActionEl.addEventListener("click", restartGame);
+  overlayContinueEl.addEventListener("click", continueGame);
 
   render();
 })();

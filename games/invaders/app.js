@@ -6,6 +6,7 @@
   const scoreEl = document.getElementById("score");
   const statusEl = document.getElementById("status");
   const enemiesEl = document.getElementById("enemies");
+  const startEl = document.getElementById("start");
   const resetEl = document.getElementById("reset");
   const leftEl = document.getElementById("left");
   const rightEl = document.getElementById("right");
@@ -13,6 +14,8 @@
 
   let game = createGame();
   let intervalId = null;
+  let ready = true;
+  let paused = false;
   let guardianPaused = false;
 
   function hasInvader(row, col) {
@@ -45,32 +48,74 @@
   function render() {
     scoreEl.textContent = String(game.score);
     enemiesEl.textContent = String(game.invaders.length);
-    statusEl.textContent = game.status === "playing" ? "Defending" : game.status === "won" ? "Sector clear" : "Overrun";
+    if (game.status === "won") {
+      statusEl.textContent = "守卫成功！";
+    } else if (game.status === "lost") {
+      statusEl.textContent = "防线失守";
+    } else if (ready) {
+      statusEl.textContent = "准备";
+    } else if (paused) {
+      statusEl.textContent = "暂停";
+    } else {
+      statusEl.textContent = "防守中";
+    }
+    startEl.textContent = ready ? "开始" : paused ? "继续" : "暂停";
+    startEl.disabled = game.status !== "playing";
     renderBoard();
   }
 
-  function tick() {
-    game = stepGame(game);
-    render();
-    if (game.status !== "playing" && intervalId) {
+  function stopLoop() {
+    if (intervalId) {
       clearInterval(intervalId);
       intervalId = null;
     }
   }
 
-  function startLoop() {
-    if (intervalId) {
-      clearInterval(intervalId);
+  function tick() {
+    game = stepGame(game);
+    render();
+    if (game.status !== "playing") {
+      stopLoop();
     }
-    intervalId = setInterval(tick, 120);
+  }
+
+  function startLoop() {
+    stopLoop();
+    if (!ready && !paused && game.status === "playing") {
+      intervalId = setInterval(tick, 120);
+    }
+  }
+
+  function ensureStarted() {
+    if (ready && game.status === "playing") {
+      ready = false;
+      paused = false;
+      startLoop();
+    }
+  }
+
+  function toggleStartPause() {
+    if (game.status !== "playing") return;
+    if (ready) {
+      ready = false;
+      paused = false;
+    } else {
+      paused = !paused;
+    }
+    startLoop();
+    render();
   }
 
   function move(delta) {
+    ensureStarted();
+    if (paused) return;
     game = movePlayer(game, delta);
     render();
   }
 
   function shoot() {
+    ensureStarted();
+    if (paused) return;
     game = fire(game);
     render();
   }
@@ -85,33 +130,37 @@
     } else if (event.key === " " || event.key === "ArrowUp" || event.key === "w" || event.key === "W") {
       event.preventDefault();
       shoot();
+    } else if (event.key === "p" || event.key === "P") {
+      event.preventDefault();
+      toggleStartPause();
     }
   });
 
+  startEl.addEventListener("click", toggleStartPause);
   leftEl.addEventListener("click", () => move(-1));
   rightEl.addEventListener("click", () => move(1));
   fireEl.addEventListener("click", shoot);
   resetEl.addEventListener("click", () => {
     game = createGame();
+    ready = false;
+    paused = false;
     guardianPaused = false;
-    render();
     startLoop();
+    render();
   });
 
   window.addEventListener("guardian:pause", () => {
     if (intervalId) {
-      clearInterval(intervalId);
-      intervalId = null;
+      stopLoop();
       guardianPaused = true;
     }
   });
   window.addEventListener("guardian:resume", () => {
-    if (guardianPaused && game.status === "playing") {
+    if (guardianPaused && !ready && !paused && game.status === "playing") {
       guardianPaused = false;
       startLoop();
     }
   });
 
   render();
-  startLoop();
 })();

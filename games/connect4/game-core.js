@@ -26,6 +26,7 @@
       current: "R",
       status: "playing",
       winner: null,
+      winningCells: null,
     };
   }
 
@@ -33,29 +34,28 @@
     return r >= 0 && c >= 0 && r < ROWS && c < COLS;
   }
 
-  function countDirection(board, row, col, dr, dc, mark) {
-    let count = 0;
+  function collectDirection(board, row, col, dr, dc, mark) {
+    const cells = [];
     let r = row + dr;
     let c = col + dc;
     while (inBounds(r, c) && board[r][c] === mark) {
-      count += 1;
+      cells.push([r, c]);
       r += dr;
       c += dc;
     }
-    return count;
+    return cells;
   }
 
-  function isWinningMove(board, row, col, mark) {
+  function findWinningCells(board, row, col, mark) {
     for (const [dr, dc] of DIRECTIONS) {
-      const total =
-        1 +
-        countDirection(board, row, col, dr, dc, mark) +
-        countDirection(board, row, col, -dr, -dc, mark);
-      if (total >= 4) {
-        return true;
+      const backward = collectDirection(board, row, col, -dr, -dc, mark).reverse();
+      const forward = collectDirection(board, row, col, dr, dc, mark);
+      const line = [...backward, [row, col], ...forward];
+      if (line.length >= 4) {
+        return line.slice(0, 4);
       }
     }
-    return false;
+    return null;
   }
 
   function boardFull(board) {
@@ -82,12 +82,14 @@
     const board = game.board.map((row) => row.slice());
     board[targetRow][col] = game.current;
 
-    if (isWinningMove(board, targetRow, col, game.current)) {
+    const winningCells = findWinningCells(board, targetRow, col, game.current);
+    if (winningCells) {
       return {
         ...game,
         board,
         status: "won",
         winner: game.current,
+        winningCells,
       };
     }
 
@@ -97,6 +99,7 @@
         board,
         status: "draw",
         winner: null,
+        winningCells: null,
       };
     }
 
@@ -104,6 +107,7 @@
       ...game,
       board,
       current: game.current === "R" ? "Y" : "R",
+      winningCells: null,
     };
   }
 

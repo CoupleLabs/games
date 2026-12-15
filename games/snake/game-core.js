@@ -87,11 +87,20 @@
       snake,
       direction: "right",
       pendingDirection: null,
+      pendingDirections: [],
       food: placeFood(rows, cols, snake, randomFn),
       score: 0,
       gameOver: false,
+      won: false,
       paused: false,
     };
+  }
+
+  function getQueue(state) {
+    if (Array.isArray(state.pendingDirections)) {
+      return state.pendingDirections.slice();
+    }
+    return state.pendingDirection ? [state.pendingDirection] : [];
   }
 
   function queueDirection(state, direction) {
@@ -99,14 +108,21 @@
       return state;
     }
 
-    const baseDirection = state.pendingDirection || state.direction;
-    if (isOpposite(baseDirection, direction)) {
+    const queue = getQueue(state);
+    if (queue.length >= 2) {
       return state;
     }
 
+    const baseDirection = queue.length > 0 ? queue[queue.length - 1] : state.direction;
+    if (baseDirection === direction || isOpposite(baseDirection, direction)) {
+      return state;
+    }
+
+    queue.push(direction);
     return {
       ...state,
-      pendingDirection: direction,
+      pendingDirection: queue[0] || null,
+      pendingDirections: queue,
     };
   }
 
@@ -134,7 +150,9 @@
       return state;
     }
 
-    const direction = state.pendingDirection || state.direction;
+    const queue = getQueue(state);
+    const direction = queue.length > 0 ? queue.shift() : state.direction;
+    const nextPending = queue[0] || null;
     const movement = DIRECTIONS[direction] || DIRECTIONS.right;
     const head = state.snake[0];
     const nextHead = {
@@ -147,7 +165,9 @@
         ...state,
         direction,
         pendingDirection: null,
+        pendingDirections: [],
         gameOver: true,
+        won: false,
       };
     }
 
@@ -159,7 +179,9 @@
         ...state,
         direction,
         pendingDirection: null,
+        pendingDirections: [],
         gameOver: true,
+        won: false,
       };
     }
 
@@ -171,12 +193,14 @@
     let food = state.food;
     let score = state.score;
     let gameOver = state.gameOver;
+    let won = Boolean(state.won);
 
     if (eating) {
       score += 1;
       food = placeFood(state.rows, state.cols, nextSnake, randomFn);
       if (food === null) {
         gameOver = true;
+        won = true;
       }
     }
 
@@ -184,10 +208,12 @@
       ...state,
       snake: nextSnake,
       direction,
-      pendingDirection: null,
+      pendingDirection: nextPending,
+      pendingDirections: queue,
       food,
       score,
       gameOver,
+      won,
     };
   }
 

@@ -97,10 +97,18 @@
 
 @media (max-width: 840px) {
   .invaders-page {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .panel,
+  .board-wrap {
+    padding: 14px;
+    min-width: 0;
   }
 
   .board {
-    width: min(88vw, 520px);
+    width: 100%;
+    padding: 8px;
   }
 }

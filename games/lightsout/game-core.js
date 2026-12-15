@@ -47,13 +47,18 @@
   }
 
   function scrambleBoard(size = SIZE, randomFn = Math.random, moves = 10) {
-    let board = createEmptyBoard(size);
-    for (let i = 0; i < moves; i += 1) {
-      const row = Math.floor(randomFn() * size);
-      const col = Math.floor(randomFn() * size);
-      board = toggleBoard(board, row, col);
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      let board = createEmptyBoard(size);
+      for (let i = 0; i < moves; i += 1) {
+        const row = Math.min(size - 1, Math.floor(randomFn() * size));
+        const col = Math.min(size - 1, Math.floor(randomFn() * size));
+        board = toggleBoard(board, row, col);
+      }
+      if (!isSolved(board)) {
+        return board;
+      }
     }
-    return board;
+    return toggleBoard(createEmptyBoard(size), Math.floor(size / 2), Math.floor(size / 2));
   }
 
   function createGame(options = {}) {

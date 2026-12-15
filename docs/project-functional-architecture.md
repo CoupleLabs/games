@@ -1,6 +1,6 @@
 # 项目功能架构
 
-本文描述当前实现与维护边界，大厅与游戏目录更新于 2026-12-12。开发命令和按变更选择验证的方法见 [README](../README.md)，代理工作约束见 [AGENTS.md](../AGENTS.md)。
+本文描述当前实现与维护边界，大厅与游戏目录更新于 2026-12-15。开发命令和按变更选择验证的方法见 [README](../README.md)，代理工作约束见 [AGENTS.md](../AGENTS.md)。
 
 ## 目录与职责
 
@@ -8,7 +8,7 @@
 | --- | --- |
 | `index.html` | 当前门户，链接到 `games/<name>/index.html` |
 | `games/<name>/` | 当前维护的游戏源码 |
-| `src/style.css` | 门户和当前游戏共用的终端风格样式 |
+| `src/style.css` | 门户和当前游戏共用的基础样式、统一顶部返回栏（`.page-topbar`）及窄屏隐藏侧栏规则 |
 | `src/portal.js`、`src/portal.css`、`src/arcade.svg` | 首页静态卡片的搜索、筛选、随机启动、设置及样式 |
 | `src/library.js` | 管理大厅偏好、进度汇总（`mini-games:progress-summary:v1`）与页面访问记录 |
 | `src/guardian-core.js`、`src/guardian.js` | 全站防沉迷纯逻辑与 DOM 护眼遮罩/家长控制面板（全站 32 页静态引入，存储键 `mini-games:guardian:v1`、`mini-games:guardian:lease`） |
@@ -40,14 +40,14 @@ games/<name>/
 规则模块通常兼容浏览器全局变量与 Node CommonJS。修改时保持已有的模块导出与脚本加载契约，不将 DOM 操作引入纯规则模块。
 
 - 国际象棋还包含 `content.js`、`mode-core.js`、`progress-core.js`、`ai.js` 和本地 `vendor/chess.min.js`。页面使用经典脚本加载本地棋库；旧计划中的 CDN 方案属于历史记录。进度持久化使用 `localStorage`，变更时保留已有存档兼容性或提供迁移。
-- 中国象棋包含独立 `ai.js`。重复局面判罚是常见长将/长捉的近似处理，复杂模糊局面保守判和，不应描述为完整竞赛裁判系统。
+- 中国象棋包含独立 `ai.js`。人机模式执黑时前端自动翻转棋盘与上下方标注。重复局面判罚是常见长将/长捉的近似处理，复杂模糊局面保守判和，不应描述为完整竞赛裁判系统。
 - 国际象棋实战复盘在独立棋局上重放当前对局的着法。复盘中棋盘只读，复制 FEN、将军标记和最后一步高亮都对应所选局面，讲解和闯关沿用各自的记录。
 - 五子棋在 `games/gomoku/game-core.js` 沿四个轴向判定连续五子及以上，历史记录供同机双人悔棋使用。
 - 黑白棋在 `game-core.js` 处理八方向翻子、自动跳过和局面评分，页面在悔棋、重开和切换模式时取消待执行的电脑落子。
 - 马戏跳火圈在 `games/circus/levels.js` 定义 5 个主题关卡及无尽加演配置，在 `games/circus/game-core.js` 以固定步长模拟抛物线水平惯性、可变跳高、落地缓冲、关卡倒计时、双连/升降火圈与单/宽火盆；`app.js` 采用 2x 画布与帧间插值渲染，提供选关、多点触控手机手柄与可选 WebAudio 8-bit 音效/音乐。最高分与通关关卡存入 `mini-games:circus:best:v1` 和 `mini-games:circus:cleared:v1`，禁用存储时回退到页面内存。
 - 棋类 AI 在浏览器内进行本地搜索。当前项目没有服务端或 OpenAI API 运行依赖。
 
-儿童游戏保持独立页面与局部样式：固定题库使用 `levels.js`（凑十由核心生成可配完的牌局），七巧板使用 `geometry.js`，小车解堵使用分片运行的 `solver.js`。翻牌和 Simon 在原页面增加儿童模式；推箱子另有 `kids-levels.js` 和 `solver.js`，保留经典 `LEVELS` 及旧核心调用。完成记录与模式偏好使用各游戏独立的版本化 localStorage 键；禁用存储仍可正常游戏。
+儿童游戏保持独立页面与局部样式：固定题库使用 `levels.js`（凑十由核心生成可配完的牌局），七巧板使用 `geometry.js`，小车解堵使用分片运行的 `solver.js`。翻牌和 Simon 在原页面增加儿童模式；推箱子另有 `kids-levels.js` 和 `solver.js`，新用户默认进入儿童模式，保留经典 `LEVELS` 及旧核心调用。11 个原 v1 壳页面（`2048`、`breakout`、`invaders`、`pong`、`lightsout`、`codebreaker`、`xiangqi`、`connect4`、`tictactoe`、`hangman`、`hackerword`）已移除内联 `!important` 样式覆写并统一为中文界面与 `.page-topbar` 返回栏。完成记录与模式偏好使用各游戏独立的版本化 localStorage 键；禁用存储仍可正常游戏。
 
 数织每日题使用 UTC 日期对应的天数对题库长度取余，`?daily=1` 可直接进入。仅将最近完成日期写入 `mini-games:nonogram:daily:v1`，不覆盖原有普通关卡存档。
 

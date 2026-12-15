@@ -27,11 +27,17 @@
     };
   }
 
+  function normalizeDifficulty(value) {
+    return value === "easy" || value === "hard" ? value : "normal";
+  }
+
   function createGame(options = {}) {
     return {
       width: WIDTH,
       height: HEIGHT,
       paddleHeight: PADDLE_HEIGHT,
+      difficulty: normalizeDifficulty(options.difficulty),
+      tick: Number.isInteger(options.tick) ? options.tick : 0,
       playerY: Number.isInteger(options.playerY) ? options.playerY : centerPaddle(),
       cpuY: Number.isInteger(options.cpuY) ? options.cpuY : centerPaddle(),
       ball: options.ball ? { ...options.ball } : createBall(),
@@ -52,7 +58,21 @@
     };
   }
 
+  function shouldCpuMove(game) {
+    const tick = game.tick || 0;
+    if (game.difficulty === "easy") {
+      return tick % 2 === 0;
+    }
+    if (game.difficulty === "normal") {
+      return tick % 3 !== 2;
+    }
+    return true;
+  }
+
   function moveCpu(game) {
+    if (!shouldCpuMove(game)) {
+      return game.cpuY;
+    }
     const target = game.ball.y - Math.floor(game.paddleHeight / 2);
     const delta = target > game.cpuY ? 1 : target < game.cpuY ? -1 : 0;
     return clamp(game.cpuY + delta, 0, game.height - game.paddleHeight);
@@ -60,6 +80,13 @@
 
   function withinPaddle(y, paddleY, paddleHeight) {
     return y >= paddleY && y < paddleY + paddleHeight;
+  }
+
+  function bounceDy(hitY, paddleY, paddleHeight) {
+    const offset = hitY - paddleY;
+    if (offset <= 0) return -1;
+    if (offset >= paddleHeight - 1) return 1;
+    return 0;
   }
 
   function afterScore(game, scorer) {
@@ -72,6 +99,7 @@
       playerScore,
       cpuScore,
       status,
+      tick: (game.tick || 0) + 1,
       ball: createBall(scorer === "player" ? -1 : 1),
     };
   }
@@ -82,22 +110,24 @@
     }
 
     let { x, y, dx, dy } = game.ball;
-    let cpuY = moveCpu(game);
+    const cpuY = moveCpu(game);
     let nextX = x + dx;
     let nextY = y + dy;
 
     if (nextY < 0 || nextY >= game.height) {
-      dy *= -1;
-      nextY = y + dy;
+      dy = dy === 0 ? 0 : -dy;
+      nextY = clamp(y + dy, 0, game.height - 1);
     }
 
     if (nextX === 1 && withinPaddle(nextY, game.playerY, game.paddleHeight)) {
       dx = 1;
+      dy = bounceDy(nextY, game.playerY, game.paddleHeight);
       nextX = x + dx;
     }
 
     if (nextX === game.width - 2 && withinPaddle(nextY, cpuY, game.paddleHeight)) {
       dx = -1;
+      dy = bounceDy(nextY, cpuY, game.paddleHeight);
       nextX = x + dx;
     }
 
@@ -112,6 +142,7 @@
     return {
       ...game,
       cpuY,
+      tick: (game.tick || 0) + 1,
       ball: { x: nextX, y: nextY, dx, dy },
     };
   }

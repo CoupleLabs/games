@@ -11,6 +11,8 @@
   const statusTextEl = document.getElementById('status-text');
   const reasonTextEl = document.getElementById('reason-text');
   const aiTextEl = document.getElementById('ai-text');
+  const topSideLabelEl = document.getElementById('top-side-label');
+  const bottomSideLabelEl = document.getElementById('bottom-side-label');
   const topSideStatusEl = document.getElementById('top-side-status');
   const bottomSideStatusEl = document.getElementById('bottom-side-status');
   const undoBtn = document.getElementById('undo-btn');
@@ -240,12 +242,19 @@
     return map;
   }
 
+  function isFlipped() {
+    return settings.mode === 'pve' && settings.humanSide === 'black';
+  }
+
   function renderBoard() {
     const targets = targetMap();
+    const flipped = isFlipped();
     boardEl.innerHTML = '';
 
-    for (let row = 0; row < game.rows; row += 1) {
-      for (let col = 0; col < game.cols; col += 1) {
+    for (let viewRow = 0; viewRow < game.rows; viewRow += 1) {
+      for (let viewCol = 0; viewCol < game.cols; viewCol += 1) {
+        const row = flipped ? game.rows - 1 - viewRow : viewRow;
+        const col = flipped ? game.cols - 1 - viewCol : viewCol;
         const piece = game.board[row][col];
         const cell = document.createElement('button');
         cell.type = 'button';
@@ -299,13 +308,19 @@
       aiTextEl.textContent = game.sideToMove === aiSide() && isGameActive() ? '等待落子' : '待机';
     }
 
-    topSideStatusEl.textContent = game.sideToMove === 'black' && isGameActive() ? '行棋中' : '等待';
-    bottomSideStatusEl.textContent = game.sideToMove === 'red' && isGameActive() ? '行棋中' : '等待';
+    const flipped = isFlipped();
+    const topSide = flipped ? 'red' : 'black';
+    const bottomSide = flipped ? 'black' : 'red';
+    if (topSideLabelEl) topSideLabelEl.textContent = sideLabel(topSide);
+    if (bottomSideLabelEl) bottomSideLabelEl.textContent = sideLabel(bottomSide);
 
-    if (game.winner === 'red') {
+    topSideStatusEl.textContent = game.sideToMove === topSide && isGameActive() ? '行棋中' : '等待';
+    bottomSideStatusEl.textContent = game.sideToMove === bottomSide && isGameActive() ? '行棋中' : '等待';
+
+    if (game.winner === bottomSide) {
       bottomSideStatusEl.textContent = '获胜';
       topSideStatusEl.textContent = '落败';
-    } else if (game.winner === 'black') {
+    } else if (game.winner === topSide) {
       topSideStatusEl.textContent = '获胜';
       bottomSideStatusEl.textContent = '落败';
     } else if (game.status === 'draw') {

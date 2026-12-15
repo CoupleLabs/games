@@ -22,13 +22,15 @@
       current: "X",
       status: "playing",
       winner: null,
+      winningLine: null,
     };
   }
 
-  function findWinner(board) {
-    for (const [a, b, c] of WIN_LINES) {
+  function findWin(board) {
+    for (const line of WIN_LINES) {
+      const [a, b, c] = line;
       if (board[a] && board[a] === board[b] && board[a] === board[c]) {
-        return board[a];
+        return { winner: board[a], winningLine: line.slice() };
       }
     }
     return null;
@@ -48,13 +50,14 @@
     const board = game.board.slice();
     board[index] = game.current;
 
-    const winner = findWinner(board);
-    if (winner) {
+    const win = findWin(board);
+    if (win) {
       return {
         board,
         current: game.current,
         status: "won",
-        winner,
+        winner: win.winner,
+        winningLine: win.winningLine,
       };
     }
 
@@ -64,6 +67,7 @@
         current: game.current,
         status: "draw",
         winner: null,
+        winningLine: null,
       };
     }
 
@@ -72,6 +76,7 @@
       current: game.current === "X" ? "O" : "X",
       status: "playing",
       winner: null,
+      winningLine: null,
     };
   }
 

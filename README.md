@@ -192,7 +192,7 @@ Your score increases by the value of merged tiles.
 
 ### Win / Lose
 
-- Win when a `2048` tile appears.
+- Win when a `2048` tile appears (you can choose 继续挑战 to keep playing or 再来一局 to restart; input is locked while the overlay is open).
 - Lose when no valid moves remain.
 
 ## Snake
@@ -210,8 +210,8 @@ Eat food to grow while avoiding walls and your own body.
 ### Rules
 
 - The board is `16 x 16`.
-- The snake moves one cell every tick.
-- Eating food grows the snake by `1` and adds `1` score.
+- The snake moves one cell every tick, with a 2-step turn buffer so rapid turns do not trigger accidental 180-degree self-collisions.
+- Eating food grows the snake by `1` and adds `1` score; filling the entire board wins the game (`满分通关`).
 - The game ends when the snake hits a wall or itself.
 - Slow, standard and fast use 200, 130 and 90 ms per step. Each has a separate local best score.
 - Switching speeds resets to a ready board. Use 重新开局 or 再玩一次 to restart immediately.
@@ -224,12 +224,13 @@ Clear every firewall brick by keeping the packet ball in play.
 
 ### Controls
 
-- Keyboard: `Arrow Left / Arrow Right` or `A / D`
-- Mobile: on-screen `Left` and `Right` buttons
+- Keyboard: `Arrow Left / Arrow Right` or `A / D`; `Space` to start or pause
+- Mobile: on-screen `开始/暂停`、`左移`、`右移`、`重来` buttons
 
 ### Rules
 
-- The paddle sits near the bottom of the terminal grid.
+- Starts in ready state until you press Start or move.
+- The paddle sits near the bottom of the grid; edge bounces stay within board bounds and bricks reverse vertical direction.
 - Each brick hit adds `10` score.
 - Missing the ball costs one life.
 - Clear all bricks to win; lose all lives to end the run.
@@ -243,12 +244,12 @@ Crack the hidden four-digit code before lockout.
 ### Controls
 
 - Keyboard: digits `0-5`, `Backspace`, and `Enter`
-- Mouse/touch: digit buttons, current code strip, and submit button
+- Mouse/touch: 6 color-coded digit buttons, `删除` (backspace), `提交猜测`, and `换一题`
 
 ### Rules
 
 - Digits can repeat.
-- Each guess returns exact matches and present-but-wrong-position traces.
+- Each guess returns `●` exact matches (right digit and position) and `○` present-but-wrong-position traces.
 - You have `10` attempts.
 - The secret is revealed after win or loss.
 
@@ -261,11 +262,12 @@ Turn off every glowing node on the grid.
 ### Controls
 
 - Click/tap any cell to toggle it
+- Use `撤销` to step back, `重玩本局` to restore the initial puzzle, or `换一题` for a new board
 
 ### Rules
 
 - Toggling a cell flips that cell plus its orthogonal neighbors.
-- The puzzle is generated from reversible moves, so every grid is solvable.
+- The puzzle is generated from reversible moves and guarantees an unsolved starting board, so every grid is solvable.
 - Win when the whole grid is dark.
 
 ## Pong
@@ -276,14 +278,16 @@ Beat the CPU paddle daemon to `7` points.
 
 ### Controls
 
-- Keyboard: `Arrow Up / Arrow Down` or `W / S`
-- Mobile: on-screen `Up` and `Down` buttons
+- Keyboard: `Arrow Up / Arrow Down` or `W / S`; `Space` to start or pause
+- Mobile: on-screen `开始/暂停`、`上移`、`下移`、`重来` buttons
+- Difficulty selector: `轻松` / `标准` / `高手`
 
 ### Rules
 
-- The CPU paddle tracks the ball one row per tick.
-- Score when the ball passes the CPU side.
-- First side to `7` points wins.
+- Starts in ready state until you press Start or move.
+- Hitting the top, middle, or bottom of the paddle changes the vertical rebound angle.
+- CPU tracking speed scales with difficulty (`轻松` moves every 2nd tick, `标准` 2 of 3 ticks, `高手` every tick).
+- Score when the ball passes the CPU side; first side to `7` points wins.
 
 ## Hackerword
 
@@ -293,13 +297,14 @@ Guess the hidden five-letter command in six attempts.
 
 ### Controls
 
-- Keyboard: type a word and press `Enter`
-- Mouse/touch: input field plus `Probe` button
+- Keyboard: type a 5-letter English word and press `Enter`
+- Mouse/touch: input field plus `提交` button (invalid lengths show an inline hint without clearing input)
 
 ### Rules
 
-- Green tiles are exact letter positions.
-- Amber tiles are letters present elsewhere in the word.
+- Green tiles (`绿`) are exact letter positions.
+- Amber tiles (`黄`) are letters present elsewhere in the word.
+- Gray tiles (`灰`) are letters not in the word.
 - The secret is revealed after win or loss.
 
 ## Invaders
@@ -310,19 +315,19 @@ Destroy the descending packet wave before it reaches the terminal base.
 
 ### Controls
 
-- Keyboard: `Arrow Left / Arrow Right` or `A / D`
-- Fire: `Space`, `Arrow Up`, or `W`
-- Mobile: on-screen buttons
+- Keyboard: `Arrow Left / Arrow Right` or `A / D`; `Space` / `Arrow Up` / `W` to fire
+- Mobile: on-screen `开始/暂停`、`左移`、`发射`、`右移`、`重来` buttons
 
 ### Rules
 
-- Shots travel upward one row per tick.
+- Starts in ready state until you press Start, move, or fire.
+- Shots travel upward one row per tick and collide accurately both after moving and when invaders advance into shot cells.
 - Enemy packets move sideways and drop when they hit an edge.
 - Destroy all packets to win; let them reach the base to lose.
 
 ## Sokoban
 
-Push every box onto a target using arrow keys, WASD, or direction buttons. Classic mode retains the three original levels and its every-box-on-a-target completion rule. Children's mode adds 12 verified levels with one or two boxes, undo, corner warnings, and hints calculated from the current position. Hints use bounded, cancellable local search; if no hint is available, undo or restart. Mode and completed children's levels are saved locally.
+Push every box onto a target using arrow keys, WASD, or direction buttons. New players default to Children's mode (12 verified levels with one or two boxes, undo, corner warnings, and hints calculated from the current position). Classic mode retains the three original levels and its every-box-on-a-target completion rule. Hints use bounded, cancellable local search; if no hint is available, undo or restart. Mode and completed children's levels are saved locally.
 
 ## Tic Tac Toe
 
@@ -338,6 +343,7 @@ Get three of your marks in a row.
 ### Rules
 
 - Board size is `3 x 3`.
+- `X` and `O` use distinct colors and the winning 3-in-a-row line is highlighted.
 - First player to connect 3 wins.
 - If board fills without winner, game is a draw.
 
@@ -354,8 +360,8 @@ Reveal all safe cells without clicking a mine.
 
 ### Rules
 
-- Board size is `9 x 9`.
-- Mine count is `10`.
+- Board size is `9 x 9` with `10` mines.
+- The first revealed cell and its 8 surrounding neighbors are guaranteed safe (`safeFirstClick`), and revealed numbers `1–8` use classic color coding.
 - Revealing a mine loses immediately.
 - Revealing all safe cells wins.
 
@@ -371,14 +377,14 @@ Drop discs and connect `4` in a row before your opponent.
 
 ### Controls
 
-- Click any column cell to drop a disc
-- Local 2-player turns (`Red` / `Yellow`)
+- Click any column cell to drop a disc; use `悔棋` to undo moves or `重新开始` for a new match
+- Local 2-player turns (`红方` / `黄方`)
 
 ### Rules
 
 - Board size is `7 x 6`.
 - Discs fall to the lowest empty slot in a column.
-- Connect 4 horizontally, vertically, or diagonally to win.
+- Connect 4 horizontally, vertically, or diagonally to win (winning 4 discs are highlighted).
 - Full board with no winner is a draw.
 
 ## Hangman
@@ -434,7 +440,7 @@ Repeat the growing sequence using the four shape/color pads or G/R/Y/B keys. Cla
 
 - Local two-player games or human vs AI with three difficulty levels
 - Click a piece and a legal destination to move
-- Choose your side, undo moves, or restart from the control panel
+- Choose your side, undo moves, or restart from the control panel; choosing Black in human-vs-AI mode flips the board so your pieces stay at the bottom
 
 The rules engine handles legal moves and endgame detection. Repeated-position
 adjudication approximates common perpetual-check/chase cases; ambiguous repetitions

@@ -13,15 +13,15 @@
   let game = createGame();
 
   function statusText() {
-    if (game.status === "won") return "Won";
-    if (game.status === "lost") return "Lost";
-    return "Playing";
+    if (game.status === "won") return "猜对啦！";
+    if (game.status === "lost") return "机会用完";
+    return "猜词中";
   }
 
   function hintText() {
-    if (game.status === "won") return "You solved it.";
-    if (game.status === "lost") return `Word: ${game.word}`;
-    return "Type a letter or click the keyboard.";
+    if (game.status === "won") return "太棒了，猜出单词了！";
+    if (game.status === "lost") return `正确答案是：${game.word}`;
+    return "按键盘字母或点击下方字母键开始猜词。";
   }
 
   function renderKeyboard() {

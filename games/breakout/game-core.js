@@ -88,8 +88,8 @@
       bricks = cloneBricks(bricks);
       bricks[nextY][nextX] = false;
       score += 10;
-      dy = Math.abs(dy);
-      nextY = y + dy;
+      dy = -dy;
+      nextY = clamp(y + dy, 0, game.rows - 1);
     }
 
     const paddleY = game.rows - 2;
@@ -99,6 +99,10 @@
       dy = -1;
       nextY = y + dy;
       nextX = x + dx;
+      if (nextX < 0 || nextX >= game.cols) {
+        dx = -dx;
+        nextX = clamp(x + dx, 0, game.cols - 1);
+      }
     }
 
     if (nextY >= game.rows) {

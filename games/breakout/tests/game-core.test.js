@@ -45,3 +45,14 @@ test("stepGame marks win after final brick", () => {
 
   assert.equal(next.status, "won");
 });
+
+test("stepGame keeps ball inside board when hitting left edge of paddle at x=0", () => {
+  const game = createGame({
+    paddleX: 0,
+    ball: { x: 0, y: 11, dx: 0, dy: 1 },
+  });
+  const next = stepGame(game);
+
+  assert.ok(next.ball.x >= 0 && next.ball.x < game.cols);
+  assert.equal(next.ball.dy, -1);
+});

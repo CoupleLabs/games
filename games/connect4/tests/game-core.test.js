@@ -41,6 +41,12 @@ test("dropDisc detects horizontal win", () => {
 
   assert.equal(game.status, "won");
   assert.equal(game.winner, "R");
+  assert.deepEqual(game.winningCells, [
+    [5, 0],
+    [5, 1],
+    [5, 2],
+    [5, 3],
+  ]);
 });
 
 test("dropDisc ignores full column", () => {

@@ -46,3 +46,20 @@ test("stepGame loses when invaders reach bottom", () => {
 
   assert.equal(next.status, "lost");
 });
+
+test("stepGame registers hit when invader steps into an active shot cell", () => {
+  const game = {
+    ...createGame({
+      invaders: [{ row: 4, col: 3 }],
+      shots: [{ row: 5, col: 4 }],
+      invaderDir: 1,
+    }),
+    tick: 3, // Next tick (4) moves invader from (4,3) -> (4,4) while shot moves (5,4) -> (4,4)
+  };
+  const next = stepGame(game);
+
+  assert.equal(next.invaders.length, 0);
+  assert.equal(next.shots.length, 0);
+  assert.equal(next.score, 10);
+  assert.equal(next.status, "won");
+});

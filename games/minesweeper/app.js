@@ -23,7 +23,7 @@
   flagBtn.onclick = () => setMode(true);
   revealBtn.onclick = () => setMode(false);
 
-  let game = createGame({ rows, cols, mines });
+  let game = createGame({ rows, cols, mines, safeFirstClick: true });
 
   function cellText(cell) {
     if (cell.flagged && !cell.revealed) {
@@ -65,6 +65,9 @@
 
         if (cell.revealed) {
           button.classList.add("revealed");
+          if (!cell.mine && cell.adjacent > 0) {
+            button.dataset.n = String(cell.adjacent);
+          }
         }
         if (cell.flagged) {
           button.classList.add("flagged");
@@ -99,7 +102,7 @@
 
   restartBtn.addEventListener("click", () => {
     setMode(false);
-    game = createGame({ rows, cols, mines });
+    game = createGame({ rows, cols, mines, safeFirstClick: true });
     render();
   });
 
