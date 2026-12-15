@@ -40,18 +40,85 @@
     $("daily-link").textContent = done ? "数织今日已完成 ✓" : "数织每日一题 ↗";
   }
 
+  function localTodayKey() {
+    const d = new Date();
+    return (
+      d.getFullYear() +
+      "-" +
+      String(d.getMonth() + 1).padStart(2, "0") +
+      "-" +
+      String(d.getDate()).padStart(2, "0")
+    );
+  }
+
+  function refreshQuests() {
+    const wrap = $("daily-quests");
+    const list = $("dq-list");
+    if (!wrap || !list || typeof GameLibrary.dailyQuests !== "function") return;
+    const quests = GameLibrary.dailyQuests(localTodayKey());
+    const todayInfo =
+      window.Guardian && typeof window.Guardian.today === "function"
+        ? window.Guardian.today()
+        : { solvedGames: [] };
+    const solvedSet = new Set(Array.isArray(todayInfo.solvedGames) ? todayInfo.solvedGames : []);
+    list.replaceChildren();
+    let doneCount = 0;
+    for (const q of quests) {
+      const hasProgress = Boolean(GameLibrary.progress(q.id));
+      const done = solvedSet.has(q.id) || (q.id === "nonogram" && localStorageSafe(dailyKey) === new Date().toISOString().slice(0, 10));
+      if (done) doneCount += 1;
+      const a = document.createElement("a");
+      a.className = "quest-card" + (done ? " done" : "");
+      a.href = `./games/${q.id}/index.html`;
+      const tag = document.createElement("span");
+      tag.className = "quest-tag";
+      const dim = document.createElement("span");
+      dim.textContent = q.dimension;
+      const badge = document.createElement("b");
+      badge.textContent = done ? "✓ 今日已完成" : hasProgress ? "继续挑战 ↗" : "去挑战 ↗";
+      tag.append(dim, badge);
+      const title = document.createElement("strong");
+      title.textContent = q.title;
+      const goal = document.createElement("small");
+      goal.textContent = q.goal;
+      a.append(tag, title, goal);
+      list.appendChild(a);
+    }
+    if ($("dq-progress")) {
+      $("dq-progress").textContent = `今日已完成 ${doneCount}/3 项推荐脑力训练`;
+    }
+    wrap.hidden = false;
+  }
+
+  function localStorageSafe(k) {
+    try {
+      return localStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  }
+
   function refreshProgress() {
     for (const { id, card } of games) {
       const progress = GameLibrary.progress(id);
+      const extra = typeof GameLibrary.summary === "function" ? GameLibrary.summary(id) : null;
       card.querySelector(".progress")?.remove();
       if (!progress) continue;
       const note = document.createElement("span");
       note.className = "progress";
       const { completed, total, level } = progress;
-      note.textContent = (id === "sokoban" ? "儿童 " : "") + "已过 " + completed + "/" + total +
+      const starPart = extra && extra.stars > 0 ? ` · ★${extra.stars}` : "";
+      note.textContent =
+        (id === "sokoban" ? "儿童 " : "") +
+        "已过 " +
+        completed +
+        "/" +
+        total +
+        starPart +
         (level ? " · 回到第 " + level + " 关" : "");
       card.append(note);
     }
+    refreshQuests();
   }
 
   for (const button of filters) {
@@ -146,7 +213,11 @@
   document.addEventListener("visibilitychange", refreshDaily);
   window.addEventListener("storage", (event) => {
     if (event.key === dailyKey) refreshDaily();
-    if (Object.values(GameLibrary.progressKeys).includes(event.key) || event.key === GameLibrary.summaryKey) {
+    if (
+      Object.values(GameLibrary.progressKeys).includes(event.key) ||
+      event.key === GameLibrary.summaryKey ||
+      event.key === "mini-games:guardian:v1"
+    ) {
       refreshProgress();
     }
     if (event.key === GameLibrary.key || event.key === null) {

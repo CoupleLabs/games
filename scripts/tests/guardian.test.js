@@ -160,3 +160,31 @@ test('normalize clamps out-of-range settings, prunes days older than 14 days, an
   assert.equal(todayRow.minutes, 15);
   assert.equal(todayRow.topGames[0].id, 'circus');
 });
+
+test('puzzleFirstEnabled gates arcade games until puzzleGoal is reached', () => {
+  const now = localMs(2026, 12, 14, 15, 0);
+  let data = G.normalize({
+    settings: { puzzleFirstEnabled: true, puzzleGoal: 2 },
+  }, now);
+
+  // Arcade game is gated before solving 2 puzzles, while puzzle games and portal stay unlocked
+  assert.equal(G.evaluate(data, now, 'circus').status, 'puzzle_gate');
+  assert.equal(G.evaluate(data, now, 'snake').status, 'puzzle_gate');
+  assert.equal(G.evaluate(data, now, 'sudoku').status, 'ok');
+  assert.equal(G.evaluate(data, now).status, 'ok');
+
+  // Pure arcade runs do not increment puzzlesSolved
+  data = G.recordPuzzleSolve(data, 'circus', now);
+  assert.equal(G.evaluate(data, now, 'circus').puzzlesSolved, 0);
+
+  // Solving 2 puzzles unlocks arcade games
+  data = G.recordPuzzleSolve(data, 'sudoku', now);
+  assert.equal(G.evaluate(data, now, 'circus').status, 'puzzle_gate');
+  assert.equal(G.evaluate(data, now, 'circus').puzzlesSolved, 1);
+
+  data = G.recordPuzzleSolve(data, 'tangram', now);
+  const unlocked = G.evaluate(data, now, 'circus');
+  assert.equal(unlocked.status, 'ok');
+  assert.equal(unlocked.arcadeUnlocked, true);
+  assert.equal(unlocked.puzzlesSolved, 2);
+});

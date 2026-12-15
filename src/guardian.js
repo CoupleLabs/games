@@ -88,11 +88,11 @@
   }
 
   function effectiveEval(data, now) {
-    const ev = Core.evaluate(data, now);
+    const ev = Core.evaluate(data, now, gameId);
     if (ev.status === 'curfew' && now < curfewBypassUntil) {
       // Parent temporarily allowed play during curfew for this page session.
       const copy = { ...data, settings: { ...data.settings, curfewStart: '00:00', curfewEnd: '00:00' } };
-      return Core.evaluate(copy, now);
+      return Core.evaluate(copy, now, gameId);
     }
     return ev;
   }
@@ -389,6 +389,18 @@
             <button type="button" class="g-btn" id="g-parent-open">家长解锁</button>
           </div>
         </div>`;
+    } else if (ev.status === 'puzzle_gate') {
+      const need = Math.max(1, ev.puzzleGoal - ev.puzzlesSolved);
+      overlayEl.innerHTML = `
+        <div class="g-card">
+          <span class="g-badge">先益智 · 后街机</span>
+          <h2>先做 ${need} 道脑力小挑战吧！</h2>
+          <p>家长开启了「先益智，后街机」模式（今日已完成 ${ev.puzzlesSolved}/${ev.puzzleGoal} 关）。先去通关数独、数织、图形规律、拼词或迷宫，街机游乐场就会自动解锁哦！</p>
+          <div class="g-actions">
+            <a class="g-btn g-primary" href="../../index.html">去挑选益智游戏</a>
+            <button type="button" class="g-btn" id="g-parent-open">家长设置</button>
+          </div>
+        </div>`;
     }
 
     const graceEl = overlayEl.querySelector('#g-grace');
@@ -545,7 +557,7 @@
       const games = r.topGames.length
         ? r.topGames.map((g) => `${g.id} ${g.minutes}分`).join(' / ')
         : '—';
-      return `<tr><td>${r.date}</td><td>${r.minutes} 分钟</td><td>${games}</td></tr>`;
+      return `<tr><td>${r.date}</td><td>${r.minutes} 分钟</td><td>${r.puzzlesSolved || 0} 关</td><td>${games}</td></tr>`;
     }).join('');
 
     dialogEl.innerHTML = `
@@ -588,6 +600,14 @@
           <input type="time" id="gd-cend" value="${s.curfewEnd}">
         </div>
         <div class="gd-row">
+          <label for="gd-puzzle-first">先益智后街机（先过益智关再解锁街机）</label>
+          <input type="checkbox" id="gd-puzzle-first" ${s.puzzleFirstEnabled ? 'checked' : ''}>
+        </div>
+        <div class="gd-row">
+          <label for="gd-puzzle-goal">每日解锁街机需过益智关数（1–5）</label>
+          <input type="number" id="gd-puzzle-goal" min="1" max="5" value="${s.puzzleGoal || 2}">
+        </div>
+        <div class="gd-row">
           <label for="gd-pin">${s.pinHash ? '修改 4 位 PIN（留空不变）' : '设置 4 位家长 PIN（可选）'}</label>
           <input type="password" id="gd-pin" inputmode="numeric" maxlength="4" placeholder="4 位数字">
         </div>
@@ -602,7 +622,7 @@
 
         <h3 style="font-size:14px;margin:12px 0 4px;color:#3d2c1e;">最近 7 天游玩统计</h3>
         <table class="gd-table">
-          <thead><tr><th>日期</th><th>总时长</th><th>常玩游戏</th></tr></thead>
+          <thead><tr><th>日期</th><th>总时长</th><th>益智</th><th>常玩游戏</th></tr></thead>
           <tbody>${rowsHtml}</tbody>
         </table>
 
@@ -629,6 +649,8 @@
           graceMinutes: Number(dialogEl.querySelector('#gd-grace').value),
           curfewStart: dialogEl.querySelector('#gd-cstart').value,
           curfewEnd: dialogEl.querySelector('#gd-cend').value,
+          puzzleFirstEnabled: dialogEl.querySelector('#gd-puzzle-first').checked,
+          puzzleGoal: Number(dialogEl.querySelector('#gd-puzzle-goal').value),
         },
       }, nowSave);
 
@@ -699,7 +721,11 @@
     const now = Date.now();
     const data = readData(now);
     const ev = effectiveEval(data, now);
-    const locked = ev.status === 'break' || ev.status === 'daily' || ev.status === 'curfew';
+    const locked =
+      ev.status === 'break' ||
+      ev.status === 'daily' ||
+      ev.status === 'curfew' ||
+      ev.status === 'puzzle_gate';
 
     if (locked) {
       pillEl.hidden = true;
@@ -731,7 +757,11 @@
 
     const data = readData(now);
     const preEval = effectiveEval(data, now);
-    const preLocked = preEval.status === 'break' || preEval.status === 'daily' || preEval.status === 'curfew';
+    const preLocked =
+      preEval.status === 'break' ||
+      preEval.status === 'daily' ||
+      preEval.status === 'curfew' ||
+      preEval.status === 'puzzle_gate';
 
     if (isGamePage && !preLocked && document.visibilityState === 'visible') {
       const hasLease = acquireOrRenewLease(now);
@@ -777,8 +807,27 @@
     portalParentBtn.addEventListener('click', openParent);
   }
 
+  function recordSolve(solvedId = gameId) {
+    const now = Date.now();
+    const updated = Core.recordPuzzleSolve(readData(now), solvedId, now);
+    writeData(updated);
+    refreshUi();
+    return updated;
+  }
+
+  window.addEventListener('library:solve', (event) => {
+    const id = event && event.detail && event.detail.id ? event.detail.id : gameId;
+    recordSolve(id);
+  });
+
   root.Guardian = {
     status: () => effectiveEval(readData(Date.now()), Date.now()),
+    today: () => {
+      const now = Date.now();
+      const d = readData(now);
+      return d.days[Core.localDateKey(now)] || { usedMs: 0, puzzlesSolved: 0, solvedGames: [] };
+    },
+    recordSolve,
     openParent,
   };
 

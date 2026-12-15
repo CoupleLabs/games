@@ -15,6 +15,7 @@
   const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
   const ID_RE = /^[a-z0-9-]+$/;
   const PIN_RE = /^\d{4}$/;
+  const ARCADE_GAMES = Object.freeze(['circus', 'snake', 'breakout', 'invaders', 'pong']);
 
   const DEFAULTS = Object.freeze({
     enabled: true,
@@ -25,6 +26,8 @@
     curfewStart: '21:00',
     curfewEnd: '07:30',
     graceMinutes: 2,
+    puzzleFirstEnabled: false,
+    puzzleGoal: 2,
     pinHash: null,
     pinSalt: null,
   });
@@ -97,6 +100,8 @@
       games: {},
       graceUsed: false,
       extraMs: 0,
+      puzzlesSolved: 0,
+      solvedGames: [],
     };
   }
 
@@ -119,6 +124,8 @@
       curfewStart,
       curfewEnd,
       graceMinutes: clamp(s.graceMinutes, 0, 5, DEFAULTS.graceMinutes),
+      puzzleFirstEnabled: Boolean(s.puzzleFirstEnabled),
+      puzzleGoal: clamp(s.puzzleGoal, 1, 5, DEFAULTS.puzzleGoal),
       pinHash: hasPin ? s.pinHash : null,
       pinSalt: hasPin ? s.pinSalt : null,
     };
@@ -145,11 +152,16 @@
             }
           }
         }
+        const solvedGames = Array.isArray(entry && entry.solvedGames)
+          ? [...new Set(entry.solvedGames.filter((id) => typeof id === 'string' && ID_RE.test(id)))]
+          : [];
         days[key] = {
           usedMs: nonNegative(entry && entry.usedMs),
           games,
           graceUsed: Boolean(entry && entry.graceUsed),
           extraMs: nonNegative(entry && entry.extraMs),
+          puzzlesSolved: Math.floor(nonNegative(entry && entry.puzzlesSolved)),
+          solvedGames,
         };
       }
     }
@@ -175,6 +187,8 @@
         games: { ...(d.games || {}) },
         graceUsed: d.graceUsed,
         extraMs: d.extraMs,
+        puzzlesSolved: Math.floor(nonNegative(d.puzzlesSolved)),
+        solvedGames: Array.isArray(d.solvedGames) ? d.solvedGames.slice() : [],
       };
     }
     return {
@@ -191,7 +205,11 @@
     return baseMinutes * 60000 + nonNegative(day && day.extraMs);
   }
 
-  function evaluate(data, now = Date.now()) {
+  function isArcadeGame(gameId) {
+    return typeof gameId === 'string' && ARCADE_GAMES.includes(gameId);
+  }
+
+  function evaluate(data, now = Date.now(), gameId = null) {
     const state = data && data.settings ? data : normalize(data, now);
     const d = toDate(now);
     const key = localDateKey(d);
@@ -202,6 +220,9 @@
     const sessionLimitMs = settings.sessionMinutes * 60000;
     const remainingSessionMs = Math.max(0, sessionLimitMs - state.session.activeMs);
     const breakRemainingMs = Math.max(0, state.session.breakUntil - now);
+    const puzzlesSolved = Math.floor(nonNegative(day.puzzlesSolved));
+    const puzzleGoal = settings.puzzleGoal || DEFAULTS.puzzleGoal;
+    const arcadeUnlocked = !settings.puzzleFirstEnabled || puzzlesSolved >= puzzleGoal;
 
     let status = 'ok';
     if (!settings.enabled) {
@@ -212,6 +233,8 @@
       status = 'daily';
     } else if (now < state.session.breakUntil) {
       status = 'break';
+    } else if (!arcadeUnlocked && isArcadeGame(gameId)) {
+      status = 'puzzle_gate';
     } else if (remainingDailyMs <= 3 * 60000 || remainingSessionMs <= 60000) {
       status = 'warn';
     }
@@ -223,6 +246,9 @@
       remainingSessionMs,
       breakRemainingMs,
       canGrace,
+      puzzlesSolved,
+      puzzleGoal,
+      arcadeUnlocked,
     };
   }
 
@@ -245,8 +271,14 @@
       return next;
     }
 
-    const pre = evaluate(next, now);
-    if (pre.status === 'curfew' || pre.status === 'daily' || pre.status === 'break' || pre.status === 'disabled') {
+    const pre = evaluate(next, now, gameId);
+    if (
+      pre.status === 'curfew' ||
+      pre.status === 'daily' ||
+      pre.status === 'break' ||
+      pre.status === 'puzzle_gate' ||
+      pre.status === 'disabled'
+    ) {
       return next;
     }
 
@@ -296,6 +328,25 @@
     const next = cloneData(data && data.settings ? data : normalize(data));
     next.session.breakUntil = 0;
     next.session.activeMs = 0;
+    return next;
+  }
+
+  function recordPuzzleSolve(data, gameId, now = Date.now()) {
+    const next = cloneData(data && data.settings ? data : normalize(data, now));
+    if (typeof gameId !== 'string' || !ID_RE.test(gameId) || gameId === 'portal') {
+      return next;
+    }
+    // Pure non-math arcade runs (circus/snake/pong) do not unlock the puzzle-first gate;
+    // all 26 puzzle/board/word/kids games plus math levels do.
+    if (gameId === 'circus' || gameId === 'snake' || gameId === 'pong') {
+      return next;
+    }
+    const key = localDateKey(now);
+    if (!next.days[key]) next.days[key] = createEmptyDay();
+    next.days[key].puzzlesSolved = Math.floor(nonNegative(next.days[key].puzzlesSolved)) + 1;
+    if (!next.days[key].solvedGames.includes(gameId)) {
+      next.days[key].solvedGames.push(gameId);
+    }
     return next;
   }
 
@@ -369,6 +420,7 @@
       out.push({
         date: key,
         minutes: Math.round(usedMs / 60000),
+        puzzlesSolved: day ? Math.floor(nonNegative(day.puzzlesSolved)) : 0,
         topGames,
       });
     }
@@ -378,7 +430,9 @@
   return {
     STORAGE_KEY,
     LEASE_KEY,
+    ARCADE_GAMES,
     DEFAULTS,
+    isArcadeGame,
     localDateKey,
     isWeekend,
     inCurfew,
@@ -389,6 +443,7 @@
     useGrace,
     parentGrant,
     endBreak,
+    recordPuzzleSolve,
     hashPin,
     setPin,
     clearPin,

@@ -78,6 +78,12 @@ test("favorites survive visits and clearing or disabling recent history", (t) =>
   assert.equal(library.progress("circus"), null);
   assert.equal(library.report("circus", { completed: 3, total: 5, best: 1800 }), true);
   assert.deepEqual(library.progress("circus"), { completed: 3, total: 5, level: null });
+  assert.deepEqual(library.summary("circus"), { completed: 3, total: 5, best: 1800 });
+
+  const quests = library.dailyQuests("2026-12-15");
+  assert.equal(quests.length, 3);
+  assert.equal(new Set(quests.map((q) => q.dimension)).size, 3);
+  assert.deepEqual(quests, library.dailyQuests("2026-12-15"));
   assert.equal(library.report("bad/id", { completed: 1, total: 5 }), false);
   Object.defineProperty(globalThis, "localStorage", {
     configurable: true, get() { throw new Error("blocked"); },

@@ -1,0 +1,73 @@
+/* Shared celebratory banner, star badge, Socratic hint pill, and sound toggle for kids games. */
+.ks-sound-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(120, 140, 130, 0.38);
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+  font: 600 13px/1.2 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ks-sound-btn:hover {
+  filter: brightness(1.08);
+}
+
+.ks-stars-inline {
+  display: inline-flex;
+  gap: 2px;
+  color: #f59e0b;
+  font-size: 16px;
+  vertical-align: middle;
+}
+
+.ks-toast {
+  position: fixed;
+  left: 50%;
+  top: 22px;
+  transform: translateX(-50%);
+  z-index: 2147482000;
+  background: #fffdf7;
+  color: #2f2014;
+  border: 2px solid #f5b963;
+  border-radius: 18px;
+  padding: 12px 20px;
+  box-shadow: 0 14px 36px rgba(60, 40, 12, 0.22);
+  text-align: center;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  animation: ksPop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  pointer-events: none;
+}
+.ks-toast strong {
+  display: block;
+  font-size: 17px;
+  color: #b45309;
+}
+.ks-toast span {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  color: #5c4632;
+}
+@keyframes ksPop {
+  from { opacity: 0; transform: translate(-50%, -12px) scale(0.9); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+.ks-confetti {
+  position: fixed;
+  top: -12px;
+  width: 9px;
+  height: 14px;
+  border-radius: 3px;
+  z-index: 2147481999;
+  pointer-events: none;
+  animation: ksFall 1.35s ease-out forwards;
+}
+@keyframes ksFall {
+  0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+  100% { opacity: 0; transform: translateY(72vh) rotate(420deg); }
+}
