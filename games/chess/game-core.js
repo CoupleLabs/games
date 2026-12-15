@@ -294,6 +294,94 @@
     return null;
   }
 
+  function isSquareAttackedOnBoard(board, targetRow, targetCol, attackerColor) {
+    if (!board || targetRow < 0 || targetRow >= 8 || targetCol < 0 || targetCol >= 8) {
+      return false;
+    }
+    const pawnRow = attackerColor === "w" ? targetRow + 1 : targetRow - 1;
+    if (pawnRow >= 0 && pawnRow < 8) {
+      for (const dc of [-1, 1]) {
+        const pc = targetCol + dc;
+        if (pc >= 0 && pc < 8) {
+          const p = board[pawnRow][pc];
+          if (p && p.color === attackerColor && p.type === "p") return true;
+        }
+      }
+    }
+    const knightDeltas = [
+      [-2, -1], [-2, 1], [-1, -2], [-1, 2],
+      [1, -2], [1, 2], [2, -1], [2, 1],
+    ];
+    for (const [dr, dc] of knightDeltas) {
+      const r = targetRow + dr;
+      const c = targetCol + dc;
+      if (r >= 0 && r < 8 && c >= 0 && c < 8) {
+        const p = board[r][c];
+        if (p && p.color === attackerColor && p.type === "n") return true;
+      }
+    }
+    for (let dr = -1; dr <= 1; dr += 1) {
+      for (let dc = -1; dc <= 1; dc += 1) {
+        if (dr === 0 && dc === 0) continue;
+        const r = targetRow + dr;
+        const c = targetCol + dc;
+        if (r >= 0 && r < 8 && c >= 0 && c < 8) {
+          const p = board[r][c];
+          if (p && p.color === attackerColor && p.type === "k") return true;
+        }
+      }
+    }
+    const orthoDirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    for (const [dr, dc] of orthoDirs) {
+      let r = targetRow + dr;
+      let c = targetCol + dc;
+      while (r >= 0 && r < 8 && c >= 0 && c < 8) {
+        const p = board[r][c];
+        if (p) {
+          if (p.color === attackerColor && (p.type === "r" || p.type === "q")) return true;
+          break;
+        }
+        r += dr;
+        c += dc;
+      }
+    }
+    const diagDirs = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+    for (const [dr, dc] of diagDirs) {
+      let r = targetRow + dr;
+      let c = targetCol + dc;
+      while (r >= 0 && r < 8 && c >= 0 && c < 8) {
+        const p = board[r][c];
+        if (p) {
+          if (p.color === attackerColor && (p.type === "b" || p.type === "q")) return true;
+          break;
+        }
+        r += dr;
+        c += dc;
+      }
+    }
+    return false;
+  }
+
+  function getThreatenedSquares(chess, color) {
+    const threatened = new Set();
+    if (!chess || typeof chess.board !== "function") {
+      return threatened;
+    }
+    const side = color || (typeof chess.turn === "function" ? chess.turn() : "w");
+    const attacker = side === "w" ? "b" : "w";
+    const board = chess.board();
+    for (let row = 0; row < 8; row += 1) {
+      for (let col = 0; col < 8; col += 1) {
+        const piece = board[row][col];
+        if (!piece || piece.color !== side) continue;
+        if (isSquareAttackedOnBoard(board, row, col, attacker)) {
+          threatened.add(`${FILES[col]}${8 - row}`);
+        }
+      }
+    }
+    return threatened;
+  }
+
   return {
     FILES,
     UNICODE_PIECES,
@@ -308,6 +396,7 @@
     chooseMoveFromVerboseList,
     getPromotionMoves,
     getPieceAtSquare,
+    getThreatenedSquares,
     normalizeSan,
     sanMatches,
     getPositionStatus,

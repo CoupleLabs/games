@@ -3,12 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>顺序记忆 Simon · 小小益智馆</title>
+    <title>音阶记忆 Simon · 小小益智馆</title>
     <link rel="stylesheet" href="../../src/style.css" />
+    <link rel="stylesheet" href="../../src/kids-shell.css" />
     <link rel="stylesheet" href="./styles.css" />
     <script defer src="../../src/library.js" data-game="simon"></script>
     <script defer src="../../src/guardian-core.js"></script>
     <script defer src="../../src/guardian.js"></script>
+    <script defer src="../../src/kids-audio.js"></script>
+    <script defer src="../../src/kids-shell.js"></script>
   </head>
   <body>
     <aside class="sidebar">
@@ -49,28 +52,44 @@
     </aside>
     <main class="kids-main">
       <a href="../../index.html">← 游戏大厅</a>
-      <p class="footnote">小小益智馆 · 经典与儿童模式</p>
-      <h1>顺序记忆 Simon</h1>
+      <p class="footnote">小小益智馆 · 视听音阶与倒序工作记忆</p>
+      <h1>音阶记忆 Simon</h1>
       <p class="intro">
-        先看亮起的顺序，再按同样顺序点击。儿童模式播放更慢，可以重播或重试，完成
-        6 个信号就通关。
+        四块彩垫对应 Do · Mi · Sol · 高音 Do 四个音符！不仅能「正序跟奏」，还能开启超锻炼大脑的「🔄 倒序反奏」（把刚才听到的旋律倒过来弹回去）！
       </p>
-      <div class="toolbar">
+      <div id="top-toolbar" class="toolbar">
         <label
           >模式
           <select id="mode">
-            <option value="classic">经典模式</option>
-            <option value="kids">儿童模式</option>
+            <option value="kids">儿童闯关</option>
+            <option value="classic">经典无限</option>
           </select></label
-        ><button id="start-next">开始</button
-        ><button id="replay">再看一遍</button
-        ><button id="restart">重新开始</button><span id="progress"></span>
+        >
+        <label id="target-wrap"
+          >闯关目标
+          <select id="target-len">
+            <option value="6">6 个音符 · 入门</option>
+            <option value="8">8 个音符 · 进阶</option>
+            <option value="10">10 个音符 · 大师</option>
+          </select></label
+        >
+        <label
+          >顺序
+          <select id="order">
+            <option value="forward">▶ 正序跟奏</option>
+            <option value="reverse">🔄 倒序反奏（脑力挑战）</option>
+          </select></label
+        >
+        <button id="start-next" type="button">开始</button>
+        <button id="replay" type="button">再听一遍</button>
+        <button id="restart" type="button">重新开始</button>
+        <span id="progress"></span>
       </div>
-      <div id="board" class="board"></div>
+      <div id="board" class="board simon-board"></div>
       <div id="controls" class="toolbar"></div>
       <p id="status" class="status" role="status" aria-live="polite"></p>
       <p class="footnote">
-        没有倒计时。儿童模式可以慢慢试；模式偏好只保存在当前设备。
+        记忆小妙招：跟着旋律一起哼唱「Do - Mi - Sol - Do'」，耳朵和眼睛一起记，记忆力立刻翻倍！
       </p>
     </main>
     <script src="./game-core.js"></script>

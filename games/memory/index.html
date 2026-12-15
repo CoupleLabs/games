@@ -3,12 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>记忆翻牌 · 小小益智馆</title>
+    <title>跨学科记忆翻牌 · 小小益智馆</title>
     <link rel="stylesheet" href="../../src/style.css" />
+    <link rel="stylesheet" href="../../src/kids-shell.css" />
     <link rel="stylesheet" href="./styles.css" />
     <script defer src="../../src/library.js" data-game="memory"></script>
     <script defer src="../../src/guardian-core.js"></script>
     <script defer src="../../src/guardian.js"></script>
+    <script defer src="../../src/kids-audio.js"></script>
+    <script defer src="../../src/kids-shell.js"></script>
   </head>
   <body>
     <aside class="sidebar">
@@ -49,28 +52,46 @@
     </aside>
     <main class="kids-main">
       <a href="../../index.html">← 游戏大厅</a>
-      <p class="footnote">小小益智馆 · 经典与儿童模式</p>
-      <h1>记忆翻牌</h1>
+      <p class="footnote">小小益智馆 · 工作记忆与跨学科联结</p>
+      <h1>跨学科记忆翻牌</h1>
       <p class="intro">
-        翻开两张卡片，找到相同的一对。儿童模式从 2
-        对开始，错配后有更多时间观察。
+        不仅能找相同动物，还能挑战「英语单词 ↔ 中文」「乘法算式 ↔ 得数」「偏旁部首 ↔ 合体汉字」！支持单人闯关和双人亲子同机 PK（翻对继续翻）！
       </p>
-      <div class="toolbar">
+      <div id="top-toolbar" class="toolbar">
         <label
-          >模式
-          <select id="mode">
-            <option value="8">经典 · 8 对</option>
-            <option value="2">儿童 · 2 对</option>
-            <option value="4">儿童 · 4 对</option>
-            <option value="6">儿童 · 6 对</option>
+          >知识卡组
+          <select id="theme">
+            <option value="english">🔤 英语单词 ↔ 中文</option>
+            <option value="math">✖️ 乘法口诀 ↔ 得数</option>
+            <option value="hanzi">🀄 汉字拆分 ↔ 合体字</option>
+            <option value="animals">🐾 可爱小动物</option>
+            <option value="classic">🅰️ 经典字母</option>
           </select></label
-        ><button id="restart">重新开始</button><span id="progress"></span>
+        >
+        <label
+          >牌数
+          <select id="mode">
+            <option value="4">儿童 · 4 对</option>
+            <option value="6">进阶 · 6 对</option>
+            <option value="8">挑战 · 8 对</option>
+            <option value="2">热身 · 2 对</option>
+          </select></label
+        >
+        <label
+          >人数
+          <select id="players">
+            <option value="1">单人挑战</option>
+            <option value="2">👨‍👩‍👧 双人亲子赛</option>
+          </select></label
+        >
+        <button id="restart" type="button">重新发牌</button>
+        <span id="progress"></span>
       </div>
-      <div id="board" class="board"></div>
+      <div id="board" class="board memory-board"></div>
       <div id="controls" class="toolbar"></div>
       <p id="status" class="status" role="status" aria-live="polite"></p>
       <p class="footnote">
-        没有倒计时。儿童模式可以慢慢试；模式偏好只保存在当前设备。
+        记忆小技巧：每翻开一张牌，先在心里默念一遍它的内容和行列位置（「第 2 行左边是 6×7=42」），记得又快又牢！
       </p>
     </main>
     <script src="./game-core.js"></script>

@@ -15,7 +15,10 @@
     statusDetail: document.getElementById("status-detail"),
     resetCurrent: document.getElementById("reset-current"),
     copyFen: document.getElementById("copy-fen"),
+    undoMove: document.getElementById("undo-move"),
     flipBoard: document.getElementById("flip-board"),
+    threatToggle: document.getElementById("threat-toggle"),
+    soundSlot: document.getElementById("sound-slot"),
     generalMessage: document.getElementById("general-message"),
     aiPanel: document.getElementById("panel-ai"),
     aiSide: document.getElementById("ai-side"),
@@ -114,12 +117,39 @@
     },
     pendingPromotion: null,
     ui: {
-      generalMessage: "提示：支持翻转棋盘与兵升变选择。",
+      generalMessage: "提示：支持悔棋、受攻提醒、翻转棋盘与兵升变选择。",
       errorMessage: "",
       boardOrientation: "w",
+      showThreats: true,
       queuedMoveAnimation: null,
     },
   };
+
+  function reportChessLibraryProgress(creditSolve) {
+    const totalPuzzles =
+      (PUZZLE_TIERS.mate1 ? PUZZLE_TIERS.mate1.length : 0) +
+      (PUZZLE_TIERS.mate2 ? PUZZLE_TIERS.mate2.length : 0) +
+      (PUZZLE_TIERS.mate3 ? PUZZLE_TIERS.mate3.length : 0);
+    let solvedCount = 0;
+    let totalStars = 0;
+    const records = (state.progress && state.progress.puzzles) || {};
+    for (const key of Object.keys(records)) {
+      const rec = records[key];
+      if (rec && rec.solvedCount > 0) {
+        solvedCount += 1;
+        totalStars += Number(rec.bestStars) || 0;
+      }
+    }
+    const summary = {
+      completed: solvedCount,
+      total: totalPuzzles,
+      stars: totalStars,
+      label: `杀棋闯关 ${solvedCount}/${totalPuzzles}`,
+    };
+    if (typeof KidsShell !== "undefined" && KidsShell && typeof KidsShell.reportProgress === "function") {
+      KidsShell.reportProgress("chess", summary, Boolean(creditSolve));
+    }
+  }
 
   function currentMode() {
     return state.modeState.mode;
@@ -649,10 +679,21 @@
     clearPendingPromotion();
     syncLastMoveSquares();
     setError("");
+    if (typeof KidsAudio !== "undefined" && KidsAudio) {
+      if (result.captured) KidsAudio.good();
+      else KidsAudio.tap();
+    }
 
     if (currentMode() === "puzzle") {
       handlePuzzleMove(result);
       return true;
+    }
+
+    if (gameCore.isCheckmate(state.chess)) {
+      const pos = gameCore.getPositionStatus(state.chess);
+      if (typeof KidsShell !== "undefined" && KidsShell) {
+        KidsShell.celebrate("漂亮将杀！", pos.statusText, 3);
+      }
     }
 
     if (currentMode() === "ai") {
@@ -690,6 +731,9 @@
       if (mistakes >= 2 && state.puzzleRuntime.revealedHints < puzzleHints.length) {
         revealNextPuzzleHint();
       }
+      if (typeof KidsAudio !== "undefined" && KidsAudio) {
+        KidsAudio.bad();
+      }
       state.puzzleRuntime.message = `这步不是题解线路（错误 ${mistakes} 次）。请继续尝试。`;
       render();
       return;
@@ -725,6 +769,10 @@
         state.puzzleRuntime.scoreSummaryText = `得分 ${finalRun.score}｜${starText(finalRun.stars)}｜评级 ${finalRun.grade}`;
       }
       state.puzzleRuntime.message = checkmate ? "过关成功：完成将杀！" : "线路完成。";
+      reportChessLibraryProgress(true);
+      if (typeof KidsShell !== "undefined" && KidsShell) {
+        KidsShell.celebrate("杀棋闯关成功！", puzzle.title, (finalRun && finalRun.stars) || 3);
+      }
     }
 
     render();
@@ -912,9 +960,27 @@
     const legalTargets = new Set(state.legalMoves.map((move) => move.to));
     const lastSquares = state.review ? gameCore.getLastMoveSquareSet(chess) : state.lastMoveSquares;
     let checkSquare = null;
+    let threatenedSquares = new Set();
 
     if (chess && gameCore.isInCheck(chess) && typeof chess.turn === "function") {
       checkSquare = gameCore.findKingSquare(chess, chess.turn());
+    }
+    if (
+      chess &&
+      state.ui.showThreats &&
+      !state.review &&
+      currentMode() !== "lesson" &&
+      typeof gameCore.getThreatenedSquares === "function"
+    ) {
+      const watchSide =
+        currentMode() === "ai"
+          ? state.ai.side === "w"
+            ? "b"
+            : "w"
+          : typeof chess.turn === "function"
+            ? chess.turn()
+            : "w";
+      threatenedSquares = gameCore.getThreatenedSquares(chess, watchSide);
     }
 
     const orientation = getBoardOrientation();
@@ -943,6 +1009,9 @@
       }
       if (checkSquare === cell.square) {
         btn.classList.add("is-check");
+      }
+      if (threatenedSquares.has(cell.square) && checkSquare !== cell.square) {
+        btn.classList.add("is-threatened");
       }
 
       if (cell.piece) {
@@ -1194,9 +1263,46 @@
     els.lessonReset.disabled = step <= 0;
   }
 
+  function canUndoLiveMove() {
+    if (state.review || state.ai.thinking || state.pendingPromotion) return false;
+    if (!state.chess || (currentMode() !== "pvp" && currentMode() !== "ai")) return false;
+    return state.chess.history().length > 0;
+  }
+
+  function undoLiveMove() {
+    if (!canUndoLiveMove()) return;
+    let steps = 1;
+    if (
+      currentMode() === "ai" &&
+      typeof state.chess.turn === "function" &&
+      state.chess.turn() !== state.ai.side &&
+      state.chess.history().length >= 2
+    ) {
+      steps = 2;
+    }
+    while (steps > 0 && state.chess.history().length > 0) {
+      state.chess.undo();
+      steps -= 1;
+    }
+    clearSelection();
+    clearPendingPromotion();
+    syncLastMoveSquares();
+    if (typeof KidsAudio !== "undefined" && KidsAudio) {
+      KidsAudio.tap();
+    }
+    setGeneralMessage("已悔棋，再仔细观察棋盘试试更好的走法吧！");
+    render();
+  }
+
   function renderGeneralPanel() {
     els.generalMessage.textContent = state.ui.generalMessage || "";
     els.resetCurrent.disabled = !state.chess && currentMode() !== "puzzle" && currentMode() !== "lesson";
+    if (els.undoMove) {
+      els.undoMove.disabled = !canUndoLiveMove();
+    }
+    if (els.threatToggle) {
+      els.threatToggle.checked = Boolean(state.ui.showThreats);
+    }
     if (els.flipBoard) {
       els.flipBoard.textContent = getBoardOrientation() === "w" ? "翻转棋盘（白方视角）" : "翻转棋盘（黑方视角）";
     }
@@ -1306,6 +1412,19 @@
       }
     });
 
+    if (els.undoMove) {
+      els.undoMove.addEventListener("click", function () {
+        undoLiveMove();
+      });
+    }
+
+    if (els.threatToggle) {
+      els.threatToggle.addEventListener("change", function () {
+        state.ui.showThreats = Boolean(els.threatToggle.checked);
+        renderBoard();
+      });
+    }
+
     els.flipBoard.addEventListener("click", function () {
       toggleBoardOrientation();
       render();
@@ -1324,7 +1443,7 @@
     });
 
     els.aiDepth.addEventListener("change", function () {
-      state.ai.depth = Math.max(2, Math.min(4, Number(els.aiDepth.value) || 3));
+      state.ai.depth = Math.max(1, Math.min(4, Number(els.aiDepth.value) || 3));
       render();
     });
 
@@ -1467,8 +1586,12 @@
   }
 
   function init() {
+    if (typeof KidsShell !== "undefined" && KidsShell && els.soundSlot) {
+      KidsShell.mountSoundToggle(els.soundSlot);
+    }
     bindEvents();
     loadProgressState();
+    reportChessLibraryProgress(false);
     state.lessonFilter = "all";
     syncBoardOrientationForContext();
     try {

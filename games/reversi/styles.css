@@ -9,6 +9,13 @@
   border: 0;
   border-radius: 0;
   background: #277454;
+  color: #07271a;
+  font-size: clamp(10px, 1.5vw, 13px);
+  font-weight: 800;
+  padding: 0;
+}
+#board button.corner-cell {
+  background: #2b805d;
 }
 #board button[aria-disabled=true] { cursor: default; }
 #board button::before {
@@ -22,8 +29,28 @@
   box-shadow: 0 2px 3px #03201688, inset 0 -2px 2px #0004;
 }
 #board .white::before { background: radial-gradient(circle at 35% 28%, white, #e1e8e3 60%, #a7b6b2); }
-#board .hint::before { inset: 40%; background: #bcffda; }
+#board .hint::before { inset: 26%; background: rgba(188, 255, 218, 0.72); }
+#board .coach-pick {
+  outline: 3px dashed #fde047;
+  outline-offset: -3px;
+  z-index: 2;
+}
+#board .flip-num {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
 #board .last::after { content: ""; position: absolute; inset: 41%; background: #ffb442; border: 1px solid #593812; border-radius: 50%; }
 label { display: flex; align-items: center; min-height: 40px; gap: 10px; cursor: pointer; }
 input { accent-color: var(--mint); width: 20px; height: 20px; }
 #status { text-align: center; color: var(--mint); margin-top: 14px; }
+.coach-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #11261e;
+  border-left: 3px solid var(--mint);
+  color: #d7f5e8;
+  font-size: 13px;
+  line-height: 1.55;
+}

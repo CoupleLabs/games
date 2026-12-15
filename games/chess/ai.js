@@ -250,13 +250,25 @@
       return legalMoves[0];
     }
 
+    const scoredMoves = [];
     for (const move of legalMoves) {
       chess.move(move);
       const score = search(chess, depth - 1, -Infinity, Infinity, side);
       chess.undo();
+      scoredMoves.push({ move, score });
       if (score > bestScore) {
         bestScore = score;
         bestMove = move;
+      }
+    }
+
+    if (depth === 1 && !(options && options.deterministic) && bestScore < 90000 && scoredMoves.length > 1) {
+      scoredMoves.sort((a, b) => b.score - a.score);
+      const pool = scoredMoves.slice(0, 3).filter((item) => item.score >= bestScore - 180);
+      if (pool.length > 1) {
+        const picked = pool[Math.floor(Math.random() * pool.length)];
+        bestMove = picked.move;
+        bestScore = picked.score;
       }
     }
 

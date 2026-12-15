@@ -206,3 +206,21 @@ test('invulnerable clown cannot cheese points by phasing through fire rings', ()
   assert.equal(state.score, 0);
   assert.equal(state.ringsCleared, 0);
 });
+
+test('practiceMode freezes countdown timer and prevents life loss on collisions', () => {
+  let state = Circus.createGame({ status: 'playing', practiceMode: true });
+  state.rings = [];
+  state.pots = [];
+  state.timeLeft = 0.03;
+  for (let i = 0; i < 10; i += 1) {
+    state = Circus.stepGame(state, {}, 1 / 60);
+  }
+  assert.equal(state.status, 'playing');
+  assert.equal(state.lives, 3);
+
+  // Hitting a fire pot in practiceMode triggers hurt recovery without decrementing lives
+  state.pots = [{ id: 1, kind: 'single', x: state.clown.x, halfWidth: 10, height: 24, score: 200, cleared: false }];
+  state = Circus.stepGame(state, {}, 1 / 60);
+  assert.equal(state.status, 'hurt');
+  assert.equal(state.lives, 3);
+});

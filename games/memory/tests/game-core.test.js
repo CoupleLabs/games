@@ -57,7 +57,32 @@ for (const count of [2, 4, 6, 8])
     assert.equal(s.status, "won");
     assert.equal(s.matchedPairs, count);
   });
+
 test("invalid indexes cannot expose or change cards", () => {
   const s = createGame({ pairCount: 2 });
   for (const i of [-1, 4, NaN, 0.5]) assert.equal(flipCard(s, i), s);
+});
+
+test("cross-modal themes pair distinct card faces and 2-player mode keeps turn on match and switches on miss", () => {
+  let g = createGame({ pairCount: 4, theme: "math", players: 2, randomFn: () => 0.99 });
+  const aCards = g.cards
+    .map((c, idx) => ({ ...c, idx }))
+    .filter((c) => c.value === "A");
+  assert.equal(aCards.length, 2);
+  assert.notEqual(aCards[0].face, aCards[1].face); // e.g. "3 × 4" vs "12"
+
+  // Player 0 matches A -> scores[0] === 1 and turn stays 0
+  g = flipCard(g, aCards[0].idx);
+  g = flipCard(g, aCards[1].idx);
+  assert.equal(g.scores[0], 1);
+  assert.equal(g.turn, 0);
+
+  // Player 0 mismatches -> turn switches to 1 after resolveTurn
+  const rem = g.cards.map((c, idx) => ({ ...c, idx })).filter((c) => c.state === "down");
+  const diff = rem.find((c) => c.value !== rem[0].value);
+  g = flipCard(g, rem[0].idx);
+  g = flipCard(g, diff.idx);
+  assert.equal(g.locked, true);
+  g = resolveTurn(g);
+  assert.equal(g.turn, 1);
 });

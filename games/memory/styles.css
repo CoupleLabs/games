@@ -147,6 +147,19 @@ body {
 .big-board {
   max-width: 560px;
 }
+.memory-board .card {
+  font-size: clamp(13px, 2.3vw, 19px);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.25;
+  padding: 6px;
+  word-break: keep-all;
+}
+.memory-board .card.up {
+  background: #ffd972;
+  color: #1c1912;
+  border-color: #fef08a;
+}
 .directions {
   display: grid;
   grid-template-columns: repeat(3, 56px);

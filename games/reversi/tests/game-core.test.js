@@ -55,3 +55,17 @@ test("AI completes a legal game without stalling", () => {
   }
   assert.ok(state.over);
 });
+
+test("6x6 board plays to completion and 3-tier AI + explainHint work", () => {
+  let s6 = C.createGame(6);
+  assert.equal(s6.board.length, 36);
+  assert.equal(C.legalMoves(s6.board, BLACK).length, 4);
+  const h = C.explainHint(s6);
+  assert(h && C.legalMoves(s6.board, BLACK).includes(h.index));
+  for (let ply = 0; ply < 40 && !s6.over; ply++) {
+    const m = C.chooseMove(s6, ply % 2 === 0 ? "easy" : "hard");
+    assert(C.legalMoves(s6.board, s6.turn).includes(m));
+    s6 = C.play(s6, m);
+  }
+  assert.equal(s6.over, true);
+});

@@ -72,10 +72,39 @@ test('classic lessons contain move list and notes', () => {
   assert.ok(sections.size >= 3, 'lessons should span multiple sections');
 });
 
-test('each puzzle tier has multiple entries for progression', () => {
-  assert.ok(PUZZLE_TIERS.mate1.length >= 2);
-  assert.ok(PUZZLE_TIERS.mate2.length >= 2);
-  assert.ok(PUZZLE_TIERS.mate3.length >= 2);
+test('each puzzle tier has 5 unique puzzles and every solutionLine reaches checkmate', () => {
+  globalThis.Chess = require('../vendor/chess.min.js').Chess;
+  const core = require('../game-core.js');
+
+  assert.equal(PUZZLE_TIERS.mate1.length, 5);
+  assert.equal(PUZZLE_TIERS.mate2.length, 5);
+  assert.equal(PUZZLE_TIERS.mate3.length, 5);
+
+  const signatures = new Set();
+  for (const tier of ['mate1', 'mate2', 'mate3']) {
+    for (const puzzle of PUZZLE_TIERS[tier]) {
+      const sig = JSON.stringify({ setup: puzzle.setupMoves, line: puzzle.solutionLine });
+      assert.equal(signatures.has(sig), false, `duplicate puzzle line in ${puzzle.id}`);
+      signatures.add(sig);
+
+      const game = core.createGameFromSetup(puzzle.setupMoves);
+      assert.equal(game.turn(), puzzle.sideToMove, `turn mismatch in ${puzzle.id}`);
+      for (const step of puzzle.solutionLine) {
+        const move = game.move(step.san);
+        assert.ok(move, `illegal solution step ${step.san} in ${puzzle.id}`);
+      }
+      assert.equal(core.isCheckmate(game), true, `${puzzle.id} did not end in checkmate`);
+    }
+  }
+});
+
+test('getThreatenedSquares detects pieces under opponent attack', () => {
+  globalThis.Chess = require('../vendor/chess.min.js').Chess;
+  const core = require('../game-core.js');
+  const game = core.createGameFromSetup(['e4', 'd5']);
+  const whiteThreats = core.getThreatenedSquares(game, 'w');
+  assert.equal(whiteThreats.has('e4'), true);
+  assert.equal(whiteThreats.has('d2'), false);
 });
 
 test('lesson catalog includes classic masters and chapter categories', () => {

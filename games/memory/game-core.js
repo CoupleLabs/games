@@ -5,6 +5,51 @@
     root.MemoryCore = factory();
   }
 })(typeof globalThis !== "undefined" ? globalThis : window, function () {
+  "use strict";
+
+  const THEMES = {
+    animals: [
+      ["🐰 小兔", "🐰 小兔"],
+      ["🐱 小猫", "🐱 小猫"],
+      ["🐦 小鸟", "🐦 小鸟"],
+      ["🐟 小鱼", "🐟 小鱼"],
+      ["🐻 小熊", "🐻 小熊"],
+      ["🦌 小鹿", "🦌 小鹿"],
+      ["🐼 熊猫", "🐼 熊猫"],
+      ["🦊 小狐", "🦊 小狐"],
+    ],
+    english: [
+      ["🍎 apple", "苹果"],
+      ["🍌 banana", "香蕉"],
+      ["🐱 cat", "小猫"],
+      ["🐶 dog", "小狗"],
+      ["🌞 sun", "太阳"],
+      ["🌙 moon", "月亮"],
+      ["📚 book", "书本"],
+      ["🌳 tree", "大树"],
+    ],
+    math: [
+      ["3 × 4", "12"],
+      ["5 × 6", "30"],
+      ["7 × 8", "56"],
+      ["9 × 4", "36"],
+      ["6 × 7", "42"],
+      ["8 × 8", "64"],
+      ["9 × 7", "63"],
+      ["6 × 8", "48"],
+    ],
+    hanzi: [
+      ["木 + 木", "林（树林）"],
+      ["日 + 月", "明（明亮）"],
+      ["人 + 木", "休（休息）"],
+      ["女 + 子", "好（友好）"],
+      ["田 + 力", "男（男生）"],
+      ["小 + 大", "尖（笔尖）"],
+      ["禾 + 火", "秋（秋天）"],
+      ["鱼 + 羊", "鲜（新鲜）"],
+    ],
+  };
+
   function shuffle(values, randomFn) {
     const list = values.slice();
     for (let i = list.length - 1; i > 0; i -= 1) {
@@ -21,18 +66,30 @@
     return cards.map((card) => ({ ...card }));
   }
 
-  function createDeck(pairCount, randomFn, deckValues) {
+  function createDeck(pairCount, randomFn, deckValues, theme) {
     if (Array.isArray(deckValues) && deckValues.length > 0) {
-      return deckValues.slice();
+      return deckValues.map((value) =>
+        typeof value === "object" && value !== null
+          ? { value: value.value, face: value.face ?? value.value }
+          : { value, face: value },
+      );
     }
 
-    const values = [];
+    const themePairs = theme && THEMES[theme] ? THEMES[theme] : null;
+    const entries = [];
     for (let i = 0; i < pairCount; i += 1) {
       const value =
         String.fromCharCode(65 + (i % 26)) + String(Math.floor(i / 26) || "");
-      values.push(value, value);
+      if (themePairs && themePairs[i]) {
+        entries.push(
+          { value, face: themePairs[i][0] },
+          { value, face: themePairs[i][1] },
+        );
+      } else {
+        entries.push({ value, face: value }, { value, face: value });
+      }
     }
-    return shuffle(values, randomFn);
+    return shuffle(entries, randomFn);
   }
 
   function createGame(options) {
@@ -40,17 +97,25 @@
       pairCount = 8,
       randomFn = Math.random,
       deckValues = null,
+      theme = null,
+      players = 1,
     } = options || {};
-    const deck = createDeck(pairCount, randomFn, deckValues);
+    const playerCount = players === 2 ? 2 : 1;
+    const deck = createDeck(pairCount, randomFn, deckValues, theme);
 
-    const cards = deck.map((value, index) => ({
+    const cards = deck.map((item, index) => ({
       id: index,
-      value,
+      value: item.value,
+      face: item.face,
       state: "down",
     }));
 
     return {
       cards,
+      theme: theme || "classic",
+      players: playerCount,
+      turn: 0,
+      scores: playerCount === 2 ? [0, 0] : [0],
       status: "playing",
       moves: 0,
       matchedPairs: 0,
@@ -97,12 +162,16 @@
       cards[a].state = "matched";
       cards[b].state = "matched";
       const matchedPairs = game.matchedPairs + 1;
+      const scores = Array.isArray(game.scores) ? game.scores.slice() : [0];
+      const turn = game.turn || 0;
+      scores[turn] = (scores[turn] || 0) + 1;
 
       return {
         ...game,
         cards,
         moves,
         matchedPairs,
+        scores,
         openIndexes: [],
         status: matchedPairs >= game.pairCount ? "won" : "playing",
       };
@@ -129,17 +198,29 @@
       }
     }
 
+    const nextTurn =
+      game.players === 2 ? ((game.turn || 0) === 0 ? 1 : 0) : 0;
+
     return {
       ...game,
       cards,
+      turn: nextTurn,
       openIndexes: [],
       locked: false,
     };
   }
 
+  function calcStars(moves, pairCount) {
+    if (moves <= Math.ceil(pairCount * 1.6)) return 3;
+    if (moves <= Math.ceil(pairCount * 2.3)) return 2;
+    return 1;
+  }
+
   return {
+    THEMES,
     createGame,
     flipCard,
     resolveTurn,
+    calcStars,
   };
 });

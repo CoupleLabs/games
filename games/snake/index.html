@@ -63,15 +63,15 @@
           <h1>算术贪吃蛇</h1>
           <p>支持方向键、WASD、棋盘滑动手势或下方按钮。切到「口算觅食」或「倍数顺数」模式，动脑算出目标果实再吃下去！</p>
           <div class="choices" role="group" aria-label="玩法模式">
-            <button data-mode="math" aria-pressed="true">🔢 口算觅食</button>
+            <button data-mode="classic" aria-pressed="true">🍎 经典模式</button>
+            <button data-mode="math" aria-pressed="false">🔢 口算觅食</button>
             <button data-mode="sequence" aria-pressed="false">📈 倍数顺数</button>
-            <button data-mode="classic" aria-pressed="false">🍎 经典贪吃蛇</button>
           </div>
           <div class="choices" role="group" aria-label="游戏速度与护航">
-            <button data-speed="slow" aria-pressed="true">慢速思考</button>
-            <button data-speed="normal" aria-pressed="false">标准</button>
+            <button data-speed="slow" aria-pressed="false">慢速思考</button>
+            <button data-speed="normal" aria-pressed="true">标准</button>
             <button data-speed="fast" aria-pressed="false">快速</button>
-            <button id="wrap-toggle" type="button" aria-pressed="true">🛡 穿墙保护</button>
+            <button id="wrap-toggle" type="button" aria-pressed="false">🛡 穿墙保护</button>
           </div>
           <dl>
             <div><dt>得分</dt><dd id="score">0</dd></div>

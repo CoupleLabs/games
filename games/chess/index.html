@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Terminal Games - chess</title>
   <link rel="stylesheet" href="../../src/style.css">
+  <link rel="stylesheet" href="../../src/kids-shell.css">
   <link rel="stylesheet" href="./styles.css">
 
   <script defer src="../../src/library.js" data-game="chess"></script>
   <script defer src="../../src/guardian-core.js"></script>
   <script defer src="../../src/guardian.js"></script>
+  <script defer src="../../src/kids-audio.js"></script>
+  <script defer src="../../src/kids-shell.js"></script>
 </head>
 <body>
   <div class="sidebar">
@@ -56,10 +59,13 @@
     <main class="layout">
       <section class="side-panel glass">
         <div class="hero">
-          <p class="eyebrow">Chess Arena</p>
+          <div class="hero-top">
+            <p class="eyebrow">Chess Arena</p>
+            <div id="sound-slot"></div>
+          </div>
           <h1>国际象棋</h1>
           <p class="hero-desc">
-            支持双人对弈、人机对弈（进阶 AI）、一步杀/两步杀/三步杀闯关，以及经典棋局讲解模式。
+            支持双人对弈、四档人机陪练（含小朋友启蒙档）、15 关杀棋闯关、受攻提醒与大师名局讲解。
           </p>
         </div>
 
@@ -94,10 +100,15 @@
             <button id="reset-current" class="btn btn-primary" type="button">重置当前模式</button>
             <button id="copy-fen" class="btn" type="button">复制 FEN</button>
           </div>
-          <div class="actions-row single-row">
+          <div class="actions-row" style="margin-top:8px">
+            <button id="undo-move" class="btn" type="button">悔棋</button>
             <button id="flip-board" class="btn" type="button">翻转棋盘</button>
           </div>
-          <p id="general-message" class="hint-line">提示：支持翻转棋盘与兵升变选择。</p>
+          <label class="threat-check">
+            <input type="checkbox" id="threat-toggle" checked>
+            <span>🛡 受攻提醒（标出正被对手盯上的己方棋子）</span>
+          </label>
+          <p id="general-message" class="hint-line">提示：支持悔棋、受攻提醒、翻转棋盘与兵升变选择。</p>
         </div>
 
         <section id="panel-ai" class="control-group glass-sub hidden" data-panel="ai">
@@ -114,6 +125,7 @@
           <label class="field">
             <span>搜索深度</span>
             <select id="ai-depth">
+              <option value="1">1（启蒙新手 · 适合小朋友）</option>
               <option value="2">2（快）</option>
               <option value="3" selected>3（平衡）</option>
               <option value="4">4（更强/更慢）</option>

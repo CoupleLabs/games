@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createGame, startRound, inputColor } = require("../game-core.js");
+const { createGame, startRound, inputColor, replayRound } = require("../game-core.js");
 
 test("startRound adds one color to sequence and resets input index", () => {
   const game = createGame();
@@ -44,7 +44,6 @@ test("startRound after completion increments round", () => {
   assert.equal(game.sequence.length, 2);
 });
 
-const { replayRound } = require("../game-core.js");
 test("junior retry preserves sequence and score, replay resets partial input", () => {
   let s = createGame({
     mode: "kids",
@@ -62,6 +61,7 @@ test("junior retry preserves sequence and score, replay resets partial input", (
   assert.equal(inputColor(n, "invalid"), n);
   assert.equal(startRound(n), n);
 });
+
 test("junior completes exactly six successful signals, classic keeps growing", () => {
   let s = createGame({ mode: "kids" });
   for (let i = 1; i <= 6; i++) {
@@ -75,4 +75,21 @@ test("junior completes exactly six successful signals, classic keeps growing", (
   for (let i = 0; i < 6; i++) c = inputColor(c, "green");
   assert.equal(c.status, "round-complete");
   assert.equal(startRound(c, () => 0).sequence.length, 7);
+});
+
+test("reverse working-memory mode expects sequence in reverse order and supports 8-step targetLength", () => {
+  let g = createGame({
+    mode: "kids",
+    reverse: true,
+    targetLength: 8,
+    sequence: ["green", "red", "blue"],
+    status: "input",
+    round: 3,
+  });
+  assert.equal(inputColor(g, "green").status, "retry");
+  g = inputColor(g, "blue");
+  g = inputColor(g, "red");
+  g = inputColor(g, "green");
+  assert.equal(g.status, "round-complete");
+  assert.equal(g.score, 3);
 });

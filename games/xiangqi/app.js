@@ -1,12 +1,29 @@
 /* global XiangqiCore, XiangqiAI */
 (function () {
-  const { createGame, getLegalMovesForPiece, makeMove, getPieceText } = XiangqiCore;
+  const {
+    ENDGAME_PUZZLES,
+    createGame,
+    createEndgame,
+    findKing,
+    explainPieceRule,
+    getLegalMovesForPiece,
+    makeMove,
+    getPieceText,
+  } = XiangqiCore;
   const { chooseMove } = XiangqiAI;
+
+  const ENDGAME_STORAGE_KEY = 'mini-games:xiangqi-endgames:v1';
 
   const boardEl = document.getElementById('board');
   const modeSelect = document.getElementById('mode-select');
+  const endgameField = document.getElementById('endgame-field');
+  const endgameSelect = document.getElementById('endgame-select');
+  const levelField = document.getElementById('level-field');
+  const sideField = document.getElementById('side-field');
   const levelSelect = document.getElementById('level-select');
   const humanSideSelect = document.getElementById('human-side-select');
+  const ruleCoachEl = document.getElementById('rule-coach');
+  const soundSlotEl = document.getElementById('sound-slot');
   const turnTextEl = document.getElementById('turn-text');
   const statusTextEl = document.getElementById('status-text');
   const reasonTextEl = document.getElementById('reason-text');
@@ -15,6 +32,7 @@
   const bottomSideLabelEl = document.getElementById('bottom-side-label');
   const topSideStatusEl = document.getElementById('top-side-status');
   const bottomSideStatusEl = document.getElementById('bottom-side-status');
+  const hintBtn = document.getElementById('hint-btn');
   const undoBtn = document.getElementById('undo-btn');
   const restartBtn = document.getElementById('restart-btn');
 
@@ -22,14 +40,66 @@
     mode: 'pvp',
     level: 'medium',
     humanSide: 'red',
+    endgameIndex: 0,
   };
 
+  let solvedEndgames = loadSolvedEndgames();
   let game = createGame();
   let snapshots = [game];
   let selected = null;
   let legalTargets = [];
+  let hintMove = null;
+  let coachText = '';
   let thinking = false;
   let aiTimer = null;
+
+  function loadSolvedEndgames() {
+    try {
+      const raw = window.localStorage.getItem(ENDGAME_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(parsed) ? parsed : []);
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function saveSolvedEndgames() {
+    try {
+      window.localStorage.setItem(ENDGAME_STORAGE_KEY, JSON.stringify(Array.from(solvedEndgames)));
+    } catch (_) {
+      // ignore storage errors
+    }
+  }
+
+  function reportXiangqiProgress(creditSolve) {
+    const total = ENDGAME_PUZZLES.length;
+    const completed = solvedEndgames.size;
+    if (typeof KidsShell !== 'undefined' && KidsShell && typeof KidsShell.reportProgress === 'function') {
+      KidsShell.reportProgress(
+        'xiangqi',
+        {
+          completed: completed,
+          total: total,
+          stars: completed * 3,
+          label: '残局闯关 ' + completed + '/' + total,
+        },
+        Boolean(creditSolve),
+      );
+    }
+  }
+
+  function currentEndgame() {
+    return ENDGAME_PUZZLES[settings.endgameIndex] || ENDGAME_PUZZLES[0];
+  }
+
+  function populateEndgameOptions() {
+    if (!endgameSelect) return;
+    endgameSelect.innerHTML = ENDGAME_PUZZLES.map(function (p, idx) {
+      const mark = solvedEndgames.has(p.id) ? ' ★' : '';
+      return '<option value="' + idx + '">' + p.title + mark + '</option>';
+    }).join('');
+    endgameSelect.value = String(settings.endgameIndex);
+  }
 
   function sideLabel(side) {
     if (side === 'red') return '红方';
@@ -83,12 +153,14 @@
   }
 
   function aiSide() {
+    if (settings.mode === 'endgame') return 'black';
     return settings.humanSide === 'red' ? 'black' : 'red';
   }
 
   function isHumanTurn() {
     if (!isGameActive() || thinking) return false;
     if (settings.mode === 'pvp') return true;
+    if (settings.mode === 'endgame') return game.sideToMove === 'red';
     return game.sideToMove === settings.humanSide;
   }
 
@@ -117,15 +189,25 @@
     game = nextGame;
   }
 
+  function defaultCoachText() {
+    if (settings.mode === 'endgame') {
+      const eg = currentEndgame();
+      return '🏯 ' + eg.title + '：' + eg.intro;
+    }
+    return '💡 点击任意己方棋子，即可查看走法口诀与「蹩马腿 / 塞象眼 / 炮架」实时提醒！';
+  }
+
   function startNewGame() {
     if (aiTimer) {
       clearTimeout(aiTimer);
       aiTimer = null;
     }
     thinking = false;
+    hintMove = null;
     clearSelection();
-    game = createGame();
+    game = settings.mode === 'endgame' ? createEndgame(settings.endgameIndex) : createGame();
     snapshots = [game];
+    coachText = defaultCoachText();
     render();
     maybeTriggerAiTurn();
   }
@@ -136,7 +218,33 @@
       return false;
     }
     pushState(nextGame);
+    hintMove = null;
     clearSelection();
+
+    const last = nextGame.history[nextGame.history.length - 1];
+    if (typeof KidsAudio !== 'undefined' && KidsAudio) {
+      if (last && last.capturedPieceType) KidsAudio.good();
+      else KidsAudio.tap();
+    }
+
+    if (nextGame.status === 'checkmate' || nextGame.status === 'stalemate') {
+      if (settings.mode === 'endgame' && nextGame.winner === 'red') {
+        const eg = currentEndgame();
+        solvedEndgames.add(eg.id);
+        saveSolvedEndgames();
+        populateEndgameOptions();
+        reportXiangqiProgress(true);
+        coachText = '🎉 破解成功！' + eg.title + '已拿下，点击关卡下拉框试试下一关吧！';
+        if (typeof KidsShell !== 'undefined' && KidsShell) {
+          KidsShell.celebrate('残局闯关成功！', eg.title, 3);
+        }
+      } else if (nextGame.winner && typeof KidsShell !== 'undefined' && KidsShell) {
+        KidsShell.celebrate(sideLabel(nextGame.winner) + '获胜！', statusLabel(nextGame), 3);
+      }
+    } else if (nextGame.status === 'check') {
+      coachText = '🔥 将军！注意保护好被将军的主帅！';
+    }
+
     render();
     maybeTriggerAiTurn();
     return true;
@@ -151,16 +259,20 @@
     if (!selected) {
       if (piece && piece.side === game.sideToMove) {
         selected = { row: row, col: col };
+        coachText = explainPieceRule(game.board, row, col) || defaultCoachText();
         recomputeSelectionMoves();
-        renderBoard();
+        if (typeof KidsAudio !== 'undefined' && KidsAudio) KidsAudio.tap();
+        render();
       }
       return;
     }
 
     if (piece && piece.side === game.sideToMove) {
       selected = { row: row, col: col };
+      coachText = explainPieceRule(game.board, row, col) || defaultCoachText();
       recomputeSelectionMoves();
-      renderBoard();
+      if (typeof KidsAudio !== 'undefined' && KidsAudio) KidsAudio.tap();
+      render();
       return;
     }
 
@@ -173,7 +285,8 @@
     }
 
     clearSelection();
-    renderBoard();
+    coachText = defaultCoachText();
+    render();
   }
 
   function levelBudget(level) {
@@ -183,7 +296,7 @@
   }
 
   function maybeTriggerAiTurn() {
-    if (settings.mode !== 'pve') return;
+    if (settings.mode !== 'pve' && settings.mode !== 'endgame') return;
     if (!isGameActive()) return;
     if (game.sideToMove !== aiSide()) return;
     if (thinking) return;
@@ -192,13 +305,14 @@
     renderStatus();
     renderControls();
 
+    const aiLevel = settings.mode === 'endgame' ? 'hard' : settings.level;
     aiTimer = setTimeout(function () {
       aiTimer = null;
       let move = null;
       try {
         move = chooseMove(game, {
-          level: settings.level,
-          timeBudgetMs: levelBudget(settings.level),
+          level: aiLevel,
+          timeBudgetMs: levelBudget(aiLevel),
         });
       } catch (error) {
         console.error(error);
@@ -210,7 +324,7 @@
       } else {
         render();
       }
-    }, 30);
+    }, 60);
   }
 
   function undoMoves() {
@@ -219,7 +333,8 @@
     }
 
     let steps = 1;
-    if (settings.mode === 'pve' && game.sideToMove === settings.humanSide && snapshots.length >= 3) {
+    const humanColor = settings.mode === 'endgame' ? 'red' : settings.humanSide;
+    if ((settings.mode === 'pve' || settings.mode === 'endgame') && game.sideToMove === humanColor && snapshots.length >= 3) {
       steps = 2;
     }
 
@@ -229,7 +344,38 @@
     }
 
     game = snapshots[snapshots.length - 1];
+    hintMove = null;
     clearSelection();
+    coachText = defaultCoachText();
+    if (typeof KidsAudio !== 'undefined' && KidsAudio) KidsAudio.tap();
+    render();
+  }
+
+  function showHint() {
+    if (!isHumanTurn()) return;
+    if (settings.mode === 'endgame' && game.history.length === 0) {
+      const eg = currentEndgame();
+      hintMove = eg.keyMove || chooseMove(game, { level: 'hard', timeBudgetMs: 260 });
+      coachText = '💡 残局锦囊：' + eg.hint;
+    } else {
+      hintMove = chooseMove(game, { level: 'medium', timeBudgetMs: 220 });
+      if (hintMove) {
+        const p = game.board[hintMove.from.row][hintMove.from.col];
+        coachText =
+          '💡 招法建议：试试移动第 ' +
+          (hintMove.from.row + 1) +
+          ' 行第 ' +
+          (hintMove.from.col + 1) +
+          ' 列的「' +
+          getPieceText(p) +
+          '」到高亮格！';
+      }
+    }
+    if (hintMove) {
+      selected = { row: hintMove.from.row, col: hintMove.from.col };
+      recomputeSelectionMoves();
+    }
+    if (typeof KidsAudio !== 'undefined' && KidsAudio) KidsAudio.hint();
     render();
   }
 
@@ -249,6 +395,8 @@
   function renderBoard() {
     const targets = targetMap();
     const flipped = isFlipped();
+    const lastEntry = game.history.length > 0 ? game.history[game.history.length - 1] : null;
+    const checkedKing = game.inCheck ? findKing(game.board, game.sideToMove) : null;
     boardEl.innerHTML = '';
 
     for (let viewRow = 0; viewRow < game.rows; viewRow += 1) {
@@ -267,6 +415,22 @@
           cell.classList.add('is-disabled');
         }
 
+        if (
+          lastEntry &&
+          ((lastEntry.from.row === row && lastEntry.from.col === col) ||
+            (lastEntry.to.row === row && lastEntry.to.col === col))
+        ) {
+          cell.classList.add('is-last');
+        }
+
+        if (
+          hintMove &&
+          ((hintMove.from.row === row && hintMove.from.col === col) ||
+            (hintMove.to.row === row && hintMove.to.col === col))
+        ) {
+          cell.classList.add('is-hint');
+        }
+
         if (selected && selected.row === row && selected.col === col) {
           cell.classList.add('is-selected');
         }
@@ -282,6 +446,9 @@
         if (piece) {
           const pieceEl = document.createElement('span');
           pieceEl.className = 'piece ' + piece.side;
+          if (checkedKing && checkedKing.row === row && checkedKing.col === col) {
+            pieceEl.classList.add('is-check');
+          }
           pieceEl.textContent = getPieceText(piece);
           cell.appendChild(pieceEl);
         }
@@ -331,9 +498,17 @@
 
   function renderControls() {
     const pve = settings.mode === 'pve';
+    const endgame = settings.mode === 'endgame';
+    if (endgameField) endgameField.hidden = !endgame;
+    if (levelField) levelField.hidden = endgame;
+    if (sideField) sideField.hidden = endgame;
     levelSelect.disabled = !pve;
     humanSideSelect.disabled = !pve;
+    if (hintBtn) hintBtn.disabled = !isHumanTurn();
     undoBtn.disabled = thinking || snapshots.length <= 1;
+    if (ruleCoachEl) {
+      ruleCoachEl.textContent = coachText || defaultCoachText();
+    }
   }
 
   function render() {
@@ -347,6 +522,7 @@
       mode: modeSelect.value,
       level: levelSelect.value,
       humanSide: humanSideSelect.value,
+      endgameIndex: endgameSelect ? Number(endgameSelect.value) || 0 : 0,
     };
   }
 
@@ -354,6 +530,13 @@
     updateSettingsFromControls();
     startNewGame();
   });
+
+  if (endgameSelect) {
+    endgameSelect.addEventListener('change', function () {
+      updateSettingsFromControls();
+      startNewGame();
+    });
+  }
 
   levelSelect.addEventListener('change', function () {
     updateSettingsFromControls();
@@ -365,6 +548,12 @@
     startNewGame();
   });
 
+  if (hintBtn) {
+    hintBtn.addEventListener('click', function () {
+      showHint();
+    });
+  }
+
   undoBtn.addEventListener('click', function () {
     undoMoves();
   });
@@ -373,7 +562,13 @@
     startNewGame();
   });
 
+  if (typeof KidsShell !== 'undefined' && KidsShell && soundSlotEl) {
+    KidsShell.mountSoundToggle(soundSlotEl);
+  }
+  populateEndgameOptions();
   updateSettingsFromControls();
+  coachText = defaultCoachText();
+  reportXiangqiProgress(false);
   render();
   maybeTriggerAiTurn();
 })();

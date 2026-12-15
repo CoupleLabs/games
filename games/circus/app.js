@@ -36,6 +36,7 @@
   const livesEl = document.getElementById('lives');
   const pauseBtn = document.getElementById('pause-btn');
   const restartBtn = document.getElementById('restart-btn');
+  const practiceBtn = document.getElementById('practice-btn');
   const sfxBtn = document.getElementById('sfx-btn');
   const bgmBtn = document.getElementById('bgm-btn');
   const overlayEl = document.getElementById('overlay');
@@ -55,7 +56,8 @@
   let bestScore = loadBest();
   let clearedStages = loadClearedStages();
   let selectedStage = 1;
-  let state = createGame({ stage: selectedStage });
+  let practiceMode = false;
+  let state = createGame({ stage: selectedStage, practiceMode });
   let prevState = state;
   let stageBannerTimer = 0;
 
@@ -126,7 +128,12 @@
   function reportCircusProgress() {
     if (window.GameLibrary && typeof window.GameLibrary.report === 'function') {
       const completed = [...clearedStages].filter((n) => n >= 1 && n <= STAGES.length).length;
-      window.GameLibrary.report('circus', { completed, total: STAGES.length, best: bestScore });
+      window.GameLibrary.report('circus', {
+        completed,
+        total: STAGES.length,
+        best: bestScore,
+        stars: completed * 3,
+      });
     }
   }
 
@@ -239,7 +246,7 @@
       btn.addEventListener('click', () => {
         ensureAudio();
         selectedStage = stageCfg.stage;
-        state = selectStage(selectedStage, false);
+        state = selectStage(selectedStage, false, practiceMode);
         prevState = state;
         renderStagePicker();
         updateHud();
@@ -281,7 +288,7 @@
     } else if (state.status === 'paused') {
       state = togglePause(state);
     } else if (state.status === 'gameOver') {
-      state = restartGame(selectedStage);
+      state = restartGame(selectedStage, practiceMode);
       stageBannerTimer = 1.7;
     }
     prevState = state;
@@ -296,7 +303,7 @@
       stageBannerTimer = 1.5;
       updateHud();
     } else if (state.status === 'gameOver') {
-      state = restartGame(selectedStage);
+      state = restartGame(selectedStage, practiceMode);
       prevState = state;
       stageBannerTimer = 1.5;
       updateHud();
@@ -319,7 +326,7 @@
 
   function handleRestart() {
     ensureAudio();
-    state = restartGame(state.stage);
+    state = restartGame(state.stage, practiceMode);
     selectedStage = Math.min(STAGES.length, state.stage);
     prevState = state;
     queuedJump = false;
@@ -440,6 +447,18 @@
     overlayActionEl.blur();
   });
 
+    if (practiceBtn) {
+      practiceBtn.addEventListener('click', () => {
+        practiceMode = !practiceMode;
+        practiceBtn.setAttribute('aria-pressed', String(practiceMode));
+        practiceBtn.textContent = practiceMode ? '🎓 练习: 开' : '🎓 练习: 关';
+        state = { ...state, practiceMode };
+        prevState = state;
+        updateHud();
+        practiceBtn.blur();
+      });
+    }
+
   sfxBtn.addEventListener('click', () => {
     sfxEnabled = !sfxEnabled;
     sfxBtn.setAttribute('aria-pressed', String(sfxEnabled));
@@ -466,10 +485,10 @@
     bestEl.textContent = String(bestScore);
     stageEl.textContent = `第 ${state.stage} 关`;
     stageSubtitleEl.textContent = `第 ${state.stage} 关 · ${cfg.name}（${'★'.repeat(cfg.stars)}）— ${cfg.subtitle}`;
-    timerEl.textContent = `${secLeft}s`;
-    timerEl.classList.toggle('urgent', secLeft <= 15 && state.status === 'playing');
+    timerEl.textContent = state.practiceMode ? '∞' : `${secLeft}s`;
+    timerEl.classList.toggle('urgent', !state.practiceMode && secLeft <= 15 && state.status === 'playing');
     distanceEl.textContent = `${getRemainingMeters(state)}m`;
-    livesEl.textContent = state.lives > 0 ? '♥'.repeat(state.lives) : '—';
+    livesEl.textContent = state.practiceMode ? '♥ ∞' : state.lives > 0 ? '♥'.repeat(state.lives) : '—';
 
     if (state.status === 'ready') {
       pauseBtn.textContent = '开始';

@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>中国象棋 · Terminal Games</title>
   <link rel="stylesheet" href="../../src/style.css">
+  <link rel="stylesheet" href="../../src/kids-shell.css">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="../../src/library.js" data-game="xiangqi"></script>
   <script defer src="../../src/guardian-core.js"></script>
   <script defer src="../../src/guardian.js"></script>
+  <script defer src="../../src/kids-audio.js"></script>
+  <script defer src="../../src/kids-shell.js"></script>
 </head>
 <body>
   <div class="sidebar">
@@ -62,10 +65,17 @@
       <section class="panel panel-main">
         <div class="heading">
           <div>
-            <p class="eyebrow">益智棋类</p>
+            <p class="eyebrow">益智棋类 · 残局闯关</p>
             <h1>中国象棋</h1>
           </div>
-          <a class="back-link" href="../../index.html">返回游戏大厅</a>
+          <div class="heading-actions">
+            <div id="sound-slot"></div>
+            <a class="back-link" href="../../index.html">返回游戏大厅</a>
+          </div>
+        </div>
+
+        <div id="rule-coach" class="rule-coach" role="status">
+          💡 点击任意己方棋子，即可查看走法口诀与「蹩马腿 / 塞象眼 / 炮架」实时提醒！
         </div>
 
         <div class="board-wrap">
@@ -73,10 +83,18 @@
             <span id="top-side-label">黑方</span>
             <span id="top-side-status">等待</span>
           </div>
-          <div id="board" class="board" role="grid" aria-label="中国象棋棋盘"></div>
-          <div class="river-label" aria-hidden="true">
-            <span>楚 河</span>
-            <span>汉 界</span>
+          <div class="board-stage-inner">
+            <svg class="palace-svg" viewBox="0 0 90 100" preserveAspectRatio="none" aria-hidden="true">
+              <line x1="35" y1="5" x2="55" y2="25"></line>
+              <line x1="55" y1="5" x2="35" y2="25"></line>
+              <line x1="35" y1="75" x2="55" y2="95"></line>
+              <line x1="55" y1="75" x2="35" y2="95"></line>
+            </svg>
+            <div id="board" class="board" role="grid" aria-label="中国象棋棋盘"></div>
+            <div class="river-label" aria-hidden="true">
+              <span>楚 河</span>
+              <span>汉 界</span>
+            </div>
           </div>
           <div class="board-meta bottom-meta">
             <span id="bottom-side-label">红方</span>
@@ -93,17 +111,22 @@
             <select id="mode-select">
               <option value="pvp">双人对弈</option>
               <option value="pve">人机对弈</option>
+              <option value="endgame">经典残局闯关 (6关)</option>
             </select>
           </label>
-          <label>
+          <label id="endgame-field" hidden>
+            残局关卡
+            <select id="endgame-select"></select>
+          </label>
+          <label id="level-field">
             AI 难度
             <select id="level-select">
-              <option value="easy">简单</option>
-              <option value="medium" selected>中等</option>
-              <option value="hard">困难</option>
+              <option value="easy">简单（新手陪练）</option>
+              <option value="medium" selected>中等（稳健思考）</option>
+              <option value="hard">困难（高手挑战）</option>
             </select>
           </label>
-          <label>
+          <label id="side-field">
             我方执子
             <select id="human-side-select">
               <option value="red">我方执红</option>
@@ -122,14 +145,15 @@
         </section>
 
         <section class="card actions">
+          <button id="hint-btn" type="button">💡 招法提示</button>
           <button id="undo-btn" type="button">悔棋</button>
           <button id="restart-btn" type="button">重新开始</button>
         </section>
 
         <section class="card tips">
-          <h2>操作说明</h2>
-          <p>点击己方棋子进行选中，再点击高亮位置落子。</p>
-          <p>人机模式下轮到 AI 时会锁定棋盘输入。</p>
+          <h2>象棋口诀小课堂</h2>
+          <p>马走日（小心蹩马腿）、相飞田（不过楚河）、车走直路炮翻山。</p>
+          <p>点击「经典残局闯关」可练习重炮、马后炮、白脸将、铁门栓等 6 大名局杀法！</p>
         </section>
       </aside>
     </main>

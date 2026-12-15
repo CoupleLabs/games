@@ -2,9 +2,13 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const {
+  ENDGAME_PUZZLES,
   createGame,
+  createEndgame,
   createEmptyBoard,
   createPiece,
+  explainPieceRule,
+  isInCheck,
   getLegalMoves,
   getLegalMovesForPiece,
   makeMove,
@@ -152,4 +156,49 @@ test('analyzeRepetition falls back to draw on ambiguous mutual repetition', () =
   });
 
   assert.equal(analysis.type, 'draw');
+});
+
+function canRedForceMate(game, redMovesLeft) {
+  if (game.status === 'checkmate' && game.winner === 'red') return true;
+  if (redMovesLeft <= 0 || (game.status !== 'playing' && game.status !== 'check')) return false;
+  for (const rm of getLegalMoves(game, 'red')) {
+    const afterRed = makeMove(game, rm);
+    if (afterRed.status === 'checkmate' && afterRed.winner === 'red') return true;
+    if (redMovesLeft === 1) continue;
+    const blackMoves = getLegalMoves(afterRed, 'black');
+    if (blackMoves.length === 0) continue;
+    if (blackMoves.every((bm) => canRedForceMate(makeMove(afterRed, bm), redMovesLeft - 1))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+test('all 6 classic ENDGAME_PUZZLES start legally and have a forced Red checkmate', () => {
+  assert.equal(ENDGAME_PUZZLES.length, 6);
+  for (const puzzle of ENDGAME_PUZZLES) {
+    const game = createEndgame(puzzle);
+    assert.equal(game.status, 'playing', `${puzzle.id} should start in playing status`);
+    assert.equal(isInCheck(game.board, 'black'), false, `${puzzle.id} must not start with black already in check`);
+    const afterKey = makeMove(game, puzzle.keyMove);
+    assert.notEqual(afterKey, game, `${puzzle.id} keyMove must be legal`);
+    assert.equal(canRedForceMate(game, puzzle.maxRedMoves), true, `${puzzle.id} should have forced mate in ${puzzle.maxRedMoves}`);
+  }
+});
+
+test('explainPieceRule points out blocked horse-leg and crossed-river pawn rules', () => {
+  const game = makeCustomGame({
+    placements: [
+      { row: 9, col: 4, side: 'red', type: 'king' },
+      { row: 0, col: 4, side: 'black', type: 'king' },
+      { row: 4, col: 4, side: 'red', type: 'horse' },
+      { row: 3, col: 4, side: 'black', type: 'pawn' },
+      { row: 3, col: 2, side: 'red', type: 'pawn' },
+    ],
+  });
+  const horseTip = explainPieceRule(game.board, 4, 4);
+  assert.match(horseTip, /蹩马腿/);
+  assert.match(horseTip, /上方/);
+  const pawnTip = explainPieceRule(game.board, 3, 2);
+  assert.match(pawnTip, /过河/);
 });

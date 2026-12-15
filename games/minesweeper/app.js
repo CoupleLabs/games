@@ -23,7 +23,7 @@
   const restartBtn = document.getElementById("restart");
   const hintBtn = document.getElementById("hint-btn");
 
-  let tier = "kids";
+  let tier = "classic";
   let flagMode = false;
   let hintState = null;
   let celebrated = false;

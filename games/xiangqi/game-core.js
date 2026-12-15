@@ -928,12 +928,203 @@
     return PIECE_CHARS[piece.side][piece.type];
   }
 
+  const ENDGAME_PUZZLES = [
+    {
+      id: 'double-cannon',
+      title: '1. 重炮轰门（一步杀）',
+      maxRedMoves: 1,
+      intro: '前炮当炮架、后炮发威！把后方红炮平移到中路完成重炮绝杀。',
+      hint: '把第 8 行第 3 列的红炮向右平到中路（第 5 列），借前炮隔山打将！',
+      keyMove: { from: { row: 7, col: 2 }, to: { row: 7, col: 4 } },
+      placements: [
+        { row: 0, col: 4, side: 'black', type: 'king' },
+        { row: 0, col: 3, side: 'black', type: 'advisor' },
+        { row: 0, col: 5, side: 'black', type: 'advisor' },
+        { row: 8, col: 0, side: 'black', type: 'rook' },
+        { row: 9, col: 3, side: 'red', type: 'king' },
+        { row: 4, col: 4, side: 'red', type: 'cannon' },
+        { row: 7, col: 2, side: 'red', type: 'cannon' },
+      ],
+    },
+    {
+      id: 'horse-back-cannon',
+      title: '2. 马后神炮（一步杀）',
+      maxRedMoves: 1,
+      intro: '红马已经锁住黑将左右退路，快用红炮站到马身后完成「马后炮」！',
+      hint: '把红炮平移到红马正后方的中路（第 7 行第 5 列），马控左右、炮打中宫！',
+      keyMove: { from: { row: 6, col: 1 }, to: { row: 6, col: 4 } },
+      placements: [
+        { row: 0, col: 4, side: 'black', type: 'king' },
+        { row: 2, col: 0, side: 'black', type: 'elephant' },
+        { row: 8, col: 8, side: 'black', type: 'rook' },
+        { row: 9, col: 3, side: 'red', type: 'king' },
+        { row: 2, col: 4, side: 'red', type: 'horse' },
+        { row: 6, col: 1, side: 'red', type: 'cannon' },
+      ],
+    },
+    {
+      id: 'bare-king-face',
+      title: '3. 白脸将杀（明帅助车 · 一步杀）',
+      maxRedMoves: 1,
+      intro: '利用「将帅不能照面」规则：红帅坐镇中路封锁第 5 列，红车一击制胜！',
+      hint: '把红车向右平到第 4 列（第 6 行第 4 列）将军，黑将因不能与红帅照面而无路可逃！',
+      keyMove: { from: { row: 5, col: 1 }, to: { row: 5, col: 3 } },
+      placements: [
+        { row: 0, col: 3, side: 'black', type: 'king' },
+        { row: 2, col: 6, side: 'black', type: 'elephant' },
+        { row: 6, col: 0, side: 'black', type: 'pawn' },
+        { row: 9, col: 4, side: 'red', type: 'king' },
+        { row: 5, col: 1, side: 'red', type: 'rook' },
+      ],
+    },
+    {
+      id: 'iron-bolt',
+      title: '4. 铁门栓杀（马车锁宫 · 一步杀）',
+      maxRedMoves: 1,
+      intro: '红马既保护底线又封住黑将下移的宫心，红车直插底线锁死宫门！',
+      hint: '把第 5 行第 4 列的红车直冲到底线（第 1 行第 4 列），红马护车完成铁门栓！',
+      keyMove: { from: { row: 4, col: 3 }, to: { row: 0, col: 3 } },
+      placements: [
+        { row: 0, col: 4, side: 'black', type: 'king' },
+        { row: 0, col: 5, side: 'black', type: 'advisor' },
+        { row: 1, col: 5, side: 'black', type: 'advisor' },
+        { row: 7, col: 8, side: 'black', type: 'rook' },
+        { row: 9, col: 3, side: 'red', type: 'king' },
+        { row: 5, col: 4, side: 'red', type: 'cannon' },
+        { row: 2, col: 2, side: 'red', type: 'horse' },
+        { row: 4, col: 3, side: 'red', type: 'rook' },
+      ],
+    },
+    {
+      id: 'double-rooks',
+      title: '5. 双车错杀（两步连将）',
+      maxRedMoves: 2,
+      intro: '两辆红车交替冲锋，一步逼黑将回顶线，第二步底线绝杀！',
+      hint: '第一步先把左车推到第 2 行将军（第 2 行第 2 列），逼黑将退回顶线后再推右车到底线！',
+      keyMove: { from: { row: 3, col: 1 }, to: { row: 1, col: 1 } },
+      placements: [
+        { row: 1, col: 4, side: 'black', type: 'king' },
+        { row: 2, col: 3, side: 'black', type: 'advisor' },
+        { row: 2, col: 5, side: 'black', type: 'advisor' },
+        { row: 7, col: 0, side: 'black', type: 'pawn' },
+        { row: 9, col: 3, side: 'red', type: 'king' },
+        { row: 3, col: 1, side: 'red', type: 'rook' },
+        { row: 4, col: 2, side: 'red', type: 'rook' },
+      ],
+    },
+    {
+      id: 'slot-horse-rook',
+      title: '6. 卧槽立马（马车配合 · 两步杀）',
+      maxRedMoves: 2,
+      intro: '先跳红马踏入「卧槽位」逼出黑将，再用红车侧翼一锤定音！',
+      hint: '第一步跳红马到第 2 行第 3 列（卧槽将军），黑将出宫后红车横移到第 4 列绝杀！',
+      keyMove: { from: { row: 3, col: 1 }, to: { row: 1, col: 2 } },
+      placements: [
+        { row: 0, col: 4, side: 'black', type: 'king' },
+        { row: 0, col: 5, side: 'black', type: 'advisor' },
+        { row: 1, col: 4, side: 'black', type: 'advisor' },
+        { row: 7, col: 8, side: 'black', type: 'pawn' },
+        { row: 9, col: 3, side: 'red', type: 'king' },
+        { row: 3, col: 1, side: 'red', type: 'horse' },
+        { row: 4, col: 2, side: 'red', type: 'rook' },
+      ],
+    },
+  ];
+
+  function createEndgame(puzzleOrIndex) {
+    const puzzle =
+      typeof puzzleOrIndex === 'number'
+        ? ENDGAME_PUZZLES[Math.max(0, Math.min(ENDGAME_PUZZLES.length - 1, puzzleOrIndex))]
+        : puzzleOrIndex || ENDGAME_PUZZLES[0];
+    const board = createEmptyBoard();
+    for (let i = 0; i < puzzle.placements.length; i += 1) {
+      const item = puzzle.placements[i];
+      board[item.row][item.col] = createPiece(item.side, item.type, item.id);
+    }
+    return createGame({ board: board, sideToMove: puzzle.sideToMove || 'red' });
+  }
+
+  function explainPieceRule(board, row, col) {
+    if (!board || !inBounds(row, col)) return '';
+    const piece = board[row][col];
+    if (!piece) return '';
+    const char = getPieceText(piece);
+
+    if (piece.type === 'horse') {
+      const legs = [
+        { dr: -1, dc: 0, label: '上方' },
+        { dr: 1, dc: 0, label: '下方' },
+        { dr: 0, dc: -1, label: '左侧' },
+        { dr: 0, dc: 1, label: '右侧' },
+      ];
+      const blocked = [];
+      for (let i = 0; i < legs.length; i += 1) {
+        const lr = row + legs[i].dr;
+        const lc = col + legs[i].dc;
+        if (inBounds(lr, lc) && board[lr][lc]) {
+          blocked.push(legs[i].label);
+        }
+      }
+      if (blocked.length > 0) {
+        return '💡 ' + char + '走「日」字：注意' + blocked.join('、') + '紧贴着棋子「蹩马腿」，那个方向不能跳哦！';
+      }
+      return '💡 ' + char + '走「日」字：先直走一格再斜走一格，当前四周没有蹩马腿，八面威风！';
+    }
+
+    if (piece.type === 'elephant') {
+      const eyes = [
+        { dr: -1, dc: -1, tr: -2, tc: -2, label: '左上' },
+        { dr: -1, dc: 1, tr: -2, tc: 2, label: '右上' },
+        { dr: 1, dc: -1, tr: 2, tc: -2, label: '左下' },
+        { dr: 1, dc: 1, tr: 2, tc: 2, label: '右下' },
+      ];
+      const blocked = [];
+      for (let i = 0; i < eyes.length; i += 1) {
+        const tr = row + eyes[i].tr;
+        const tc = col + eyes[i].tc;
+        const er = row + eyes[i].dr;
+        const ec = col + eyes[i].dc;
+        if (inBounds(tr, tc) && elephantOwnSide(piece.side, tr) && board[er][ec]) {
+          blocked.push(eyes[i].label);
+        }
+      }
+      if (blocked.length > 0) {
+        return '💡 ' + char + '飞「田」字且不过河：注意' + blocked.join('、') + '象眼被塞住了，不能往那边飞哦！';
+      }
+      return '💡 ' + char + '飞「田」字：斜飞两格守护阵地，不能越过楚河汉界。';
+    }
+
+    if (piece.type === 'cannon') {
+      return '💡 ' + char + '走直线、隔山打牛：平时像车一样走直线；吃子时中间必须正好隔一颗棋子当「炮架」！';
+    }
+    if (piece.type === 'rook') {
+      return '💡 ' + char + '走直线：横竖直冲格数不限，是威力最强的攻坚主力！';
+    }
+    if (piece.type === 'advisor') {
+      return '💡 ' + char + '走斜线：只能在九宫格的米字斜线上每次走一格，贴身保护主帅。';
+    }
+    if (piece.type === 'king') {
+      return '💡 ' + char + '坐九宫：只能在九宫格内横竖走一格，且红帅与黑将不能同列直接照面（白脸将）！';
+    }
+    if (piece.type === 'pawn') {
+      if (hasCrossedRiver(piece.side, row)) {
+        return '💡 过河小' + char + '顶大车：已越过楚河汉界，可以向前或向左右走一格，但永远不后退！';
+      }
+      return '💡 小' + char + '未过河：目前只能勇敢向前走一格，跨过楚河汉界后就能左右横走啦！';
+    }
+    return '';
+  }
+
   return {
     ROWS: ROWS,
     COLS: COLS,
+    ENDGAME_PUZZLES: ENDGAME_PUZZLES,
     createGame: createGame,
+    createEndgame: createEndgame,
     createEmptyBoard: createEmptyBoard,
     createPiece: createPiece,
+    findKing: findKing,
+    explainPieceRule: explainPieceRule,
     getLegalMoves: getLegalMoves,
     getLegalMovesForPiece: getLegalMovesForPiece,
     makeMove: makeMove,

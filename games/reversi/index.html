@@ -6,10 +6,13 @@
     <title>黑白棋 · Terminal Games</title>
     <link rel="stylesheet" href="../../src/style.css">
     <link rel="stylesheet" href="../../src/play.css">
+    <link rel="stylesheet" href="../../src/kids-shell.css">
     <link rel="stylesheet" href="./styles.css">
     <script defer src="../../src/library.js" data-game="reversi"></script>
     <script defer src="../../src/guardian-core.js"></script>
     <script defer src="../../src/guardian.js"></script>
+    <script defer src="../../src/kids-audio.js"></script>
+    <script defer src="../../src/kids-shell.js"></script>
     <script defer src="./game-core.js"></script>
     <script defer src="./app.js"></script>
   </head>
@@ -58,23 +61,36 @@
       <section class="play">
         <div class="guide">
           <h1>黑白棋</h1>
-          <p>黑方先行。落子时横、竖或斜向夹住对方的连续棋子，就能把它们翻成己方颜色。无处落子则自动跳过，双方都无法落子时棋多者胜。</p>
+          <p>黑方先行。落子夹住对方的棋子就能翻转它们！秘诀：前期不要贪吃太多子，抢占「四个角落」才是制胜法宝！</p>
           <div class="choices" role="group" aria-label="对局模式">
             <button data-mode="ai" aria-pressed="true">人机对战</button>
             <button data-mode="duo" aria-pressed="false">同机双人</button>
+          </div>
+          <div class="choices" role="group" aria-label="棋盘大小">
+            <button data-board-size="6" aria-pressed="false">6×6 速战</button>
+            <button data-board-size="8" aria-pressed="true">8×8 标准</button>
+          </div>
+          <div id="ai-row" class="choices" role="group" aria-label="电脑水平">
+            <button data-ai="easy" aria-pressed="true">🐣 贪吃新手</button>
+            <button data-ai="normal" aria-pressed="false">稳健陪练</button>
+            <button data-ai="hard" aria-pressed="false">👑 占角高手</button>
           </div>
           <dl>
             <div><dt>黑方</dt><dd id="black">2</dd></div>
             <div><dt id="white-label">白方 · 电脑</dt><dd id="white">2</dd></div>
           </dl>
-          <label><input id="hints" type="checkbox" checked> 标出可落子位置</label>
+          <label><input id="hints" type="checkbox" checked> 标出可落子位置与翻转数</label>
+          <p id="coach-box" class="coach-box" role="status" aria-live="polite">
+            💡 策略贴士：「贪吃新手」电脑只顾眼前多翻棋子，试着用「少吃子、抢四角」战胜它吧！
+          </p>
         </div>
         <div class="puzzle">
           <div id="board" role="group" aria-label="黑白棋棋盘"></div>
           <p role="status" id="status"></p>
-          <div class="choices">
-            <button id="undo">悔棋</button>
-            <button id="restart" class="primary">重新开局</button>
+          <div id="actions-bar" class="choices">
+            <button id="undo" type="button">悔棋</button>
+            <button id="coach-btn" type="button">💡 占角提示</button>
+            <button id="restart" class="primary" type="button">重新开局</button>
           </div>
         </div>
       </section>

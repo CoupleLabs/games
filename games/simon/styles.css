@@ -147,6 +147,23 @@ body {
 .big-board {
   max-width: 560px;
 }
+.simon-board .pad {
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 800;
+  border-radius: 16px;
+  transition: transform 0.08s ease, filter 0.08s ease, box-shadow 0.08s ease;
+}
+.simon-board .pad small {
+  font-size: 14px;
+  opacity: 0.85;
+}
+.simon-board .pad.active {
+  filter: brightness(1.32);
+  transform: scale(1.03);
+  box-shadow: 0 0 24px rgba(255, 255, 255, 0.55);
+  outline: 4px solid #ffffff;
+}
 .directions {
   display: grid;
   grid-template-columns: repeat(3, 56px);

@@ -156,8 +156,11 @@
     const cameraX = getTargetCameraX(clownX, stageLength);
     const firstRingX = cameraX + VIEW_WIDTH - 92;
 
+    const practiceMode = Boolean(options.practiceMode);
+
     return {
       status, // 'ready' | 'playing' | 'paused' | 'hurt' | 'stageClear' | 'gameOver'
+      practiceMode,
       stage: config.stage,
       stageName: config.name,
       stageSubtitle: config.subtitle,
@@ -229,15 +232,16 @@
       return next;
     }
     if (state.status === 'gameOver') {
-      return createGame({ stage: state.stage, status: 'playing' });
+      return createGame({ stage: state.stage, status: 'playing', practiceMode: state.practiceMode });
     }
     return cloneState(state);
   }
 
-  function selectStage(stageNumber, autoStart = false) {
+  function selectStage(stageNumber, autoStart = false, practiceMode = false) {
     return createGame({
       stage: stageNumber,
       status: autoStart ? 'playing' : 'ready',
+      practiceMode,
     });
   }
 
@@ -255,8 +259,8 @@
     return cloneState(state);
   }
 
-  function restartGame(stageNumber) {
-    return createGame({ stage: stageNumber || 1, status: 'playing' });
+  function restartGame(stageNumber, practiceMode = false) {
+    return createGame({ stage: stageNumber || 1, status: 'playing', practiceMode });
   }
 
   function nextStageState(state) {
@@ -266,6 +270,7 @@
       score: state.score,
       ringsCleared: state.ringsCleared,
       bestStreak: state.bestStreak,
+      practiceMode: Boolean(state.practiceMode),
       status: 'playing',
     });
   }
@@ -366,7 +371,9 @@
   }
 
   function triggerHurt(next, reason, hitRing) {
-    next.lives -= 1;
+    if (!next.practiceMode) {
+      next.lives -= 1;
+    }
     next.streak = 0;
     next.clown.vx = 0;
     next.clown.vy = 0;
@@ -493,10 +500,12 @@
 
     // Active gameplay ('playing')
     next.stageTime += dt;
-    next.timeLeft = Math.max(0, next.timeLeft - dt);
-    if (next.timeLeft <= 0) {
-      triggerHurt(next, 'timeout');
-      return next;
+    if (!next.practiceMode) {
+      next.timeLeft = Math.max(0, next.timeLeft - dt);
+      if (next.timeLeft <= 0) {
+        triggerHurt(next, 'timeout');
+        return next;
+      }
     }
 
     const clown = next.clown;

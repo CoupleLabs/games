@@ -5,12 +5,12 @@
 
   const rows = 16;
   const cols = 16;
-  const speedMs = { slow: 210, normal: 135, fast: 92 };
+  const speedMs = { slow: 200, normal: 130, fast: 90 };
   const best = {};
   const scoreKey = (spd) => "mini-games:snake:best:v1:" + spd;
-  let speed = "slow";
-  let mode = "math";
-  let wrapWalls = true;
+  let speed = "normal";
+  let mode = "classic";
+  let wrapWalls = false;
   let timer;
   let ready = true;
   let feedbackOverride = "";
