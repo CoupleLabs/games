@@ -326,6 +326,10 @@ h2 {
   font-size: 0.92rem;
 }
 
+.card label[hidden] {
+  display: none !important;
+}
+
 .card select,
 .actions button {
   width: 100%;

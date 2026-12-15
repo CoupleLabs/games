@@ -49,7 +49,7 @@ This repository contains small browser games.
 
 ## Game Settings and discovery
 
-The portal has 31 games. Search by Chinese or English name, combine a search with a category, or launch a random game from the current results. The children's filter includes 10 dedicated activities and three games with an optional children's mode. Six games support same-device two-player play. With JavaScript disabled the directory links remain available.
+The portal has 31 games, plus a **今日脑力小任务 (Daily Brain Quests)** banner that recommends three balanced daily challenges across math, logic, and spatial/English/coding skills. Search by Chinese or English name, combine a search with a category, or launch a random game from the current results. The children's filter includes 10 dedicated activities and three games with an optional children's mode. The `同机双人` (`duo`) filter lists six two-player board games (`chess`, `connect4`, `gomoku`, `reversi`, `tictactoe`, `xiangqi`), while `pong` and `memory` also offer optional on-page two-player modes. Cards display completed progress and earned `★N` star badges when available. With JavaScript disabled the directory links remain available.
 
 Open 游戏设置 (Game Settings) to choose the default category or turn recent history on or off. By default, the three most recently opened games are remembered in this browser, including visits via direct links. Turning history off clears this list without deleting individual game progress. Local storage is optional for these portal features.
 
@@ -65,13 +65,14 @@ Use the star beside a game to add or remove a favorite. 收藏 shows your favori
 - **单次连续游玩**：15 分钟后进入 3 分钟护眼休息（20-20-20 远眺引导）。
 - **每日上限**：工作日 30 分钟、周末 45 分钟，到点后提供 1 次 2 分钟收尾缓冲（「打完这一关」）。
 - **晚间宵禁**：21:00 – 次日 07:30 暂停游玩。
-- **家长控制中心**：可通过大厅右上角「家长设置」或锁定界面「家长解锁」进入（未设 PIN 时通过动态两位数乘法题验证，支持设置 4 位家长 PIN），可修改各项时长、临时加时、查看近 7 天统计，或关闭全站防沉迷总开关。
+- **先益智，后街机（可选）**：家长开启后，访问 5 款街机游戏（`circus`、`snake`、`breakout`、`invaders`、`pong`）前需先完成当日设定数量（1–5 关，默认 2 关）的益智通关挑战。
+- **家长控制中心**：可通过大厅右上角「家长设置」或锁定界面「家长解锁」进入（未设 PIN 时通过动态两位数乘法题验证，支持设置 4 位家长 PIN），可修改各项时长与益智目标、临时加时、查看近 7 天时长与益智通关统计，或关闭全站防沉迷总开关。
 
 > 说明：本项目为纯静态站点，所有时长与设置保存在当前浏览器 `localStorage`（`mini-games:guardian:v1`）中；清除缓存或更换无痕模式会重置本地计时，禁用存储时退化为当前页面内存状态。
 
 ## 马戏跳火圈
 
-复古 8-bit 红白机马戏团风格跳火圈。包含 5 大主题关卡（初入游乐场、烈焰火盆道、连环火圈阵、升降滑轮秀、终极马戏王）及后续无尽加演，支持开局选关与关卡倒计时。小丑骑着独轮车遵循物理抛物线惯性：助跑速度决定滞空水平跨度（宽火槽需要助跑起跳），短按小跳、长按高跳，起跳与落地带有缓冲与微尘反馈。障碍涵盖大火圈、高速钱袋小火圈、双连火圈、滑轮升降火圈与单/宽火盆。桌面端支持 `← / →`（或 `A / D`）来回骑行、`空格 / ↑ / W` 控制跳跃高度、`P` 暂停、`R` 重开；手机端提供支持多点触控的底部手柄按钮，并内置可开关的 WebAudio 8-bit 音效与背景音乐。最高分与通关记录保存在本机，禁用存储时仅在当前页面保留。
+复古 8-bit 红白机马戏团风格跳火圈。包含 5 大主题关卡（初入游乐场、烈焰火盆道、连环火圈阵、升降滑轮秀、终极马戏王）及后续无尽加演，支持开局选关、关卡倒计时以及面向初学儿童的**「🎓 练习模式」**（冻结倒计时且碰撞不扣命，方便安心练习助跑起跳）。小丑骑着独轮车遵循物理抛物线惯性：助跑速度决定滞空水平跨度（宽火槽需要助跑起跳），短按小跳、长按高跳，起跳与落地带有缓冲与微尘反馈。障碍涵盖大火圈、高速钱袋小火圈、双连火圈、滑轮升降火圈与单/宽火盆。桌面端支持 `← / →`（或 `A / D`）来回骑行、`空格 / ↑ / W` 控制跳跃高度、`P` 暂停、`R` 重开；手机端提供支持多点触控的底部手柄按钮，并内置可开关的 WebAudio 8-bit 音效与背景音乐。最高分与通关记录保存在本机，禁用存储时仅在当前页面保留。
 
 ## 五子棋
 
@@ -79,11 +80,11 @@ Use the star beside a game to add or remove a favorite. 收藏 shows your favori
 
 ## 黑白棋
 
-黑方先行，横、竖、斜向夹住对方连续棋子才能落子，同时翻转所有被夹住的棋子。一方不能落子时自动跳过，双方均无处可下时按棋子数量判胜负，同数为平局。支持同机双人和人机对战，电脑执白。可关闭落点提示。同机双人每次悔一步，人机模式回到最近一次由玩家决定的局面。切换模式会重新开局。
+黑方先行，横、竖、斜向夹住对方连续棋子才能落子，同时翻转所有被夹住的棋子。支持 **8×8 标准**（默认）与 **6×6 速战** 两种棋盘，以及同机双人和三档人机对战（`贪吃新手` / `稳健陪练` / `占角高手`，电脑执白）。落点提示默认显示可翻转枚数（`+N`），并提供「💡 占角提示」策略解析（解释角位不可被翻与避免踩星位/C 位的原理）。同机双人每次悔一步，人机模式回到最近一次由玩家决定的局面。切换模式或棋盘尺寸会重新开局。
 
 ## 数字滑块
 
-选择 3×3 或 4×4。点击与空格相邻的数字，或用方向键移动空格，按从左到右、从上到下的顺序排列数字，右下角留空即完成。绿色数字表示已在目标位置。撤销会退回一步并扣回该步，重来恢复本局初始布局，换一局重新打乱。两种尺寸分别在本机记录最佳步数，禁用存储时仅在当前页面保留。
+选择 **6 步热身**、**3×3** 或 **4×4**。支持点击同行/同列数字**整排连推**、触屏手势滑动或方向键移动空格，按从左到右、从上到下的顺序排列数字，右下角留空即完成。绿色数字表示已在目标位置，内置分阶段复原教练（「先拼好第一行」）与「💡 提示」下一步推荐。撤销会退回一步并扣回该步，重来恢复本局初始布局，换一局重新打乱。最佳步数与星级保存在本机，禁用存储时仅在当前页面保留。
 
 ## Development
 
@@ -171,50 +172,38 @@ PLAYWRIGHT_MODULE_PATH=/absolute/path/to/playwright GAMES_BASE_URL=http://127.0.
 
 ### Goal
 
-Merge tiles and reach `2048` on the board.
+Merge tiles to experience powers of two (`2¹` through `2¹¹ = 2048`), showing live doubling equations (e.g. `16 + 16 = 32 (2⁵)`) and "大数守角" corner-locking strategy tips.
 
 ### Controls
 
 - Keyboard: `Arrow Keys` or `W / A / S / D`
-- Mobile: swipe up/down/left/right
+- Mobile: swipe up/down/left/right (`touch-action: none`)
+- Up to `3` tactical undos (`思考悔棋`) per game
 
 ### Rules
 
 - The board is `4 x 4`.
-- Every valid move slides tiles in one direction.
-- Tiles with the same number merge into one tile.
-- A merged tile value is doubled (for example `2 + 2 = 4`).
-- After each valid move, a new tile appears.
-
-### Scoring
-
-Your score increases by the value of merged tiles.
-
-### Win / Lose
-
-- Win when a `2048` tile appears (you can choose 继续挑战 to keep playing or 再来一局 to restart; input is locked while the overlay is open).
-- Lose when no valid moves remain.
+- Every valid move slides tiles in one direction; matching tiles merge once per move and double in value.
+- Milestone celebrations trigger at `128`, `256`, `512`, `1024`, and `2048`.
+- Win when `2048` appears (choose 继续挑战 to keep playing or 再来一局 to restart); lose when no valid moves remain.
 
 ## Snake
 
 ### Goal
 
-Eat food to grow while avoiding walls and your own body.
+Grow the snake across three modes: **经典模式** (default), **口算觅食** (solve the mental-math prompt and eat the matching number fruit while avoiding decoys), and **倍数顺数** (count multiples `2→4→6…` or `3→6→9…` in order).
 
 ### Controls
 
-- Keyboard: `Arrow Keys` or `W / A / S / D`
-- Start, pause or resume with `Space`. A direction button or key can also start play.
-- Mobile: on-screen direction buttons
+- Keyboard: `Arrow Keys` or `W / A / S / D`; `Space` starts, pauses, or resumes
+- Mobile: touch swipe on the board or on-screen direction buttons
+- Optional `🛡 穿墙保护` wrap-around toggle for younger players
 
 ### Rules
 
-- The board is `16 x 16`.
-- The snake moves one cell every tick, with a 2-step turn buffer so rapid turns do not trigger accidental 180-degree self-collisions.
-- Eating food grows the snake by `1` and adds `1` score; filling the entire board wins the game (`满分通关`).
-- The game ends when the snake hits a wall or itself.
-- Slow, standard and fast use 200, 130 and 90 ms per step. Each has a separate local best score.
-- Switching speeds resets to a ready board. Use 重新开局 or 再玩一次 to restart immediately.
+- The board is `16 x 16` with a 2-step turn buffer preventing accidental same-tick 180-degree self-collisions.
+- Slow, standard and fast use `200`, `130` and `90` ms per step, each tracking its own local best score.
+- Filling the entire board wins (`满分通关`).
 
 ## Breakout
 
@@ -238,36 +227,34 @@ Break every brick matching the stage's math rule across 8 progressive Canvas sta
 
 ### Goal
 
-Crack the hidden four-digit code before lockout.
+Crack the hidden gem-and-digit secret across three tiers (`3 位不重复`, `4 位不重复`, `4 位可重复`).
 
 ### Controls
 
-- Keyboard: digits `0-5`, `Backspace`, and `Enter`
-- Mouse/touch: 6 color-coded digit buttons, `删除` (backspace), `提交猜测`, and `换一题`
+- Keyboard: digits `0-5`, `Arrow Left / Right` or click any slot to edit in place, `Backspace`, and `Enter`
+- Elimination scratchpad (`排除草稿板`): tap candidate gems to cross out ruled-out digits
+- `💡 推理提示` uses candidate-set elimination to explain a guaranteed deduction
 
 ### Rules
 
-- Digits can repeat.
-- Each guess returns `●` exact matches (right digit and position) and `○` present-but-wrong-position traces.
-- You have `10` attempts.
-- The secret is revealed after win or loss.
+- Each guess returns `●` exact matches (right gem and position) and `○` misplaced matches.
+- Win by matching all positions before attempts run out; remaining candidates and secret are shown at round end.
 
 ## Lights Out
 
 ### Goal
 
-Turn off every glowing node on the grid.
+Turn off every glowing node across `3×3`, `4×4`, or `5×5` grids while learning parity and order-independence ("pressing twice cancels out").
 
 ### Controls
 
-- Click/tap any cell to toggle it
-- Use `撤销` to step back, `重玩本局` to restore the initial puzzle, or `换一题` for a new board
+- Click/tap any cell to toggle its cross neighborhood (hover/focus previews the affected 5-cell cross)
+- `💡 最优提示` computes an exact minimum-step solution over GF(2), plus `撤销`, `重玩本局`, and `换一题`
 
 ### Rules
 
-- Toggling a cell flips that cell plus its orthogonal neighbors.
-- The puzzle is generated from reversible moves and guarantees an unsolved starting board, so every grid is solvable.
-- Win when the whole grid is dark.
+- Toggling a cell flips that cell plus its orthogonal neighbors; puzzles are guaranteed solvable and non-trivial.
+- Win when the whole grid is dark, earning 1–3 stars against the exact optimal step count.
 
 ## Pong
 
@@ -325,7 +312,7 @@ Solve 10 mental-math questions per stage across 7 arithmetic levels (`20 以内�
 
 ## Sokoban
 
-Push every box onto a target using arrow keys, WASD, or direction buttons. New players default to Children's mode (12 verified levels with one or two boxes, undo, corner warnings, and hints calculated from the current position). Classic mode retains the three original levels and its every-box-on-a-target completion rule. Hints use bounded, cancellable local search; if no hint is available, undo or restart. Mode and completed children's levels are saved locally.
+Push every box onto a target using arrow keys, WASD, touch swipes, clicking adjacent cells, or direction buttons. New players default to Children's mode (12 verified levels with one or two boxes, undo, corner and `2×2` deadlock explanations, 1–3 star step ratings, and hints calculated from the current position). Classic mode retains the three original levels and its every-box-on-a-target completion rule. Hints use bounded, cancellable local search; if no hint is available, undo or restart. Mode and completed children's levels are saved locally.
 
 ## Tic Tac Toe
 
@@ -349,23 +336,23 @@ Get three of your marks in a row.
 
 ### Goal
 
-Reveal all safe cells without clicking a mine.
+Reveal all safe cells without detonating mines across `经典 9×9` (10 mines, default), `儿童 6×6` (4 mines + 2 shields), or `进阶 12×12` (20 mines).
 
 ### Controls
 
-- Select 揭开 to reveal with a click or tap, or 插旗 to place and remove flags. A new game starts in reveal mode.
-- Right click toggles a flag in either mode.
+- Select `揭开` or `插旗` (new games start in reveal mode); right click toggles a flag in either mode
+- Tap an already-revealed number whose surrounding flags match its count (`chordCell`) to quick-open remaining neighbors
+- Click `💡 逻辑提示` to highlight and explain a guaranteed safe cell or mine using single-clue or subset deduction
 
 ### Rules
 
-- Board size is `9 x 9` with `10` mines.
-- The first revealed cell and its 8 surrounding neighbors are guaranteed safe (`safeFirstClick`), and revealed numbers `1–8` use classic color coding.
-- Revealing a mine loses immediately.
-- Revealing all safe cells wins.
+- The first revealed cell and its 8 neighbors are guaranteed safe (`safeFirstClick`), and numbers `1–8` use classic color coding.
+- `🛡 防爆护盾` (2 in `儿童 6×6`, 1 in `经典 9×9`) absorbs an accidental mine click by auto-flagging it instead of ending the game immediately.
+- Revealing all safe cells wins and awards stars.
 
 ## Memory Match
 
-Choose classic 8-pair play or children's 2-, 4-, and 6-pair modes. Flip two cards to match all pairs. Children's cards use animal labels and stay visible for 1.2 seconds after a mismatch; classic play retains a 0.5-second delay. Restart or switch modes at any time. Preferences are saved locally; covered cards do not expose their answers to screen readers.
+Choose cross-modal educational decks (**英语单词 ↔ 中文**, **乘法算式 ↔ 得数**, **偏旁部首 ↔ 合体汉字**, **可爱动物**) or classic 8-pair letter play across 2-, 4-, 6-, and 8-pair sizes, plus **单人挑战** or **双人亲子同机 PK** ("翻对继续翻"). Children's decks stay visible for 1.2 seconds after a mismatch; classic play retains a 0.5-second delay. Covered cards never expose their answers to screen readers.
 
 ## Connect Four
 
@@ -405,30 +392,30 @@ Guess the hidden elementary English word (91 Grade 2–3 words across 8 topics) 
 
 ## Simon
 
-Repeat the growing sequence using the four shape/color pads or G/R/Y/B keys. Classic mode retains the original speed and ends on a mismatch. Children's mode uses a one-second beat, allows replay and retry of the same sequence, and finishes after six signals. Restarting or switching modes cancels all previous playback timers. Mode preference is saved locally.
+Repeat the growing musical sequence (`Do-Mi-Sol-Do'` WebAudio notes) using the four shape/color pads or `G/R/Y/B` keys. Supports **正序跟奏** and **🔄 倒序反奏** (reverse working-memory challenge: play the melody back from last note to first!), with `6 / 8 / 10` note goals in children's mode (one-second beat, replay and retry allowed) alongside classic endless mode. Restarting, switching modes, or triggering `guardian:pause` cancels active playback timers cleanly.
 
 ## Chess Arena
 
 ### Modes
 
 - Local PvP (same-device two-player)
-- Human vs AI (alpha-beta search with selectable depth)
-- Puzzle Challenge (`mate in 1`, `mate in 2`, `mate in 3`)
+- Human vs AI (4 depth tiers: `1 启蒙新手` with friendly variety for children, `2 快`, `3 平衡`, `4 更强`)
+- Puzzle Challenge (15 unique tactical checkmate puzzles: 5 each in `一步杀`, `两步杀`, `三步杀`)
 - Classic Game Lessons (annotated move playback, categorized by chapter)
 
 ### Controls
 
 - Click a piece, then click a highlighted target square to move
-- Use the controls to the left of the board on desktop or below the board on narrow screens to switch modes and manage puzzle/lesson progress
+- `悔棋` rewinds the last move in PvP (or the last human+AI pair in AI mode); `🛡 受攻提醒` highlights friendly pieces currently under opponent attack
 - `重置当前模式` restarts the current mode outside review
-- Select a move in 着法记录 or use 复盘本局 to inspect the current PvP or AI game. Step through the moves, jump to the start or end, and select 返回实战 to resume the untouched live game. Review is unavailable while the computer is thinking or promotion is pending. Review history is limited to this page session.
+- Select a move in 着法记录 or use 复盘本局 to inspect the current PvP or AI game. Step through the moves, jump to the start or end, and select 返回实战 to resume the untouched live game.
 - `复制 FEN` copies the displayed position, including the selected review step
 
 ### Notes
 
 - Bundles a local `chess.js` browser build for legal moves, check/checkmate and notation
 - Pawn promotion supports piece selection (`Q / R / B / N`)
-- Puzzle mode includes progressive hints, scoring, stars/grades, and local progress persistence (`localStorage`)
+- Puzzle mode includes progressive hints, scoring, stars/grades, local persistence, and portal progress reporting
 - Lesson mode tracks local study progress and supports chapter filtering (including Capablanca / Fischer / Kasparov teaching fragments)
 
 
@@ -436,8 +423,8 @@ Repeat the growing sequence using the four shape/color pads or G/R/Y/B keys. Cla
 
 ### Modes and controls
 
-- Local two-player games or human vs AI with three difficulty levels
-- Click a piece and a legal destination to move
+- Local two-player games, human vs AI (`简单` / `中等` / `困难`), and **经典残局闯关** (6 classic endgames: 重炮轰门、马后神炮、白脸将杀、铁门栓杀、双车错杀、卧槽立马)
+- Standard SVG palace diagonal lines (`九宫米字斜线`), last-move and king-in-check highlights, **`💡 招法提示`**, and a live coaching banner that explains piece rules and active obstructions (`蹩马腿` / `塞象眼` / `过河兵` / `炮架`)
 - Choose your side, undo moves, or restart from the control panel; choosing Black in human-vs-AI mode flips the board so your pieces stay at the bottom
 
 The rules engine handles legal moves and endgame detection. Repeated-position
@@ -446,40 +433,40 @@ fall back to a draw.
 
 ## 迷宫寻路
 
-18 关方向与路线挑战，支持撤销和当前位置提示。过关后可自选进入机器人送快递第 1 关，练习先编排再移动。中文说明，支持鼠标、触摸和键盘，关卡进度保存在本地；无需账号。具体规则见游戏页面。
+共 26 关（基础 18 关 + 探险 8 关含钥匙大门 `🔑/🚪`、必收胡萝卜 `*` 与冰川滑道 `🧊`）及每日种子迷宫，支持点击通道直行、拖拽行走、最短路星级、撤销与提示。过关后可一键进入机器人送快递练习编程。
 
 ## 图形规律
 
-24 道重复、缺项和双属性规律题。中文说明，支持鼠标、触摸和键盘，关卡进度保存在本地；无需账号。具体规则见游戏页面。
+共 40 道规律推理题（基础 24 关已移除周期剧透换行 + 进阶 16 关涵盖递增数列、乘法序列、方向旋转与 3×3 九宫格矩阵推理），配备两步苏格拉底式提示。
 
 ## 四宫格数独
 
-24 道动物或数字数独，可解释提示与撤销。中文说明，支持鼠标、触摸和键盘，关卡进度保存在本地；无需账号。具体规则见游戏页面。
+从 24 道 4×4 动物/数字四宫格启蒙，进阶到 12 道 6×6 六宫格与 8 道 9×9 标准数独（共 44 关），支持「✏️ 笔记」候选数标记、同行同列同宫高亮与两步苏格拉底推理提示。
 
 ## 七巧板
 
-12 个七块拼搭目标，拖动或按钮操作、旋转与翻面。中文说明，支持鼠标、触摸和键盘，关卡进度保存在本地；无需账号。具体规则见游戏页面。
+共 18 个几何剪影目标（经典 12 关 + 进阶剪影 6 关）与自由创意画板，支持 `pointermove` 实时跟手拖动、磁吸对齐、边缘旋转自动防越界与三档轮廓辅助难度。
 
 ## 小车解堵
 
-18 关车辆规划，支持拖动、撤销与当前局面提示。中文说明，支持鼠标、触摸和键盘，关卡进度保存在本地；无需账号。具体规则见游戏页面。
+共 24 关华容道车库挑战（基础 18 关 + 进阶 6 关），采用一体化卡通车身图层与跟手防穿模滑动，实时对比最优步数评定 1–3 星。
 
 ## 对称画画
 
-18 个水平与竖直镜像图案，涂格、擦除和撤销。中文说明，支持鼠标、触摸和键盘，关卡进度保存在本地；无需账号。具体规则见游戏页面。
+共 26 幅命名像素画（基础镜面对称 18 关 + 四象限双轴对称与 180° 中心旋转对称 8 关），支持按住连续涂色与一键检查。
 
 ## 凑十配对
 
-凑 5 或凑 10，数量图与数字配对，没有倒计时。中文说明，支持鼠标、触摸和键盘，关卡进度保存在本地；无需账号。具体规则见游戏页面。
+升级为五档数感配对（凑 5、凑 10、凑 20、凑 100 如 `37+63`、以及表内乘法口诀配对如 `6×7 ↔ 42`），支持取消已选卡片与真实算式正误反馈。
 
 ## 接通水管
 
-18 关旋转管道与水流检查，支持漏口提示和撤销。中文说明，支持鼠标、触摸和键盘，关卡进度保存在本地；无需账号。具体规则见游戏页面。
+共 24 关（单线 18 关 + 5×5 三通/十字分流多花朵管网 6 关），支持实时蓝色通水预览、红色漏口标记与精准旋转提示。
 
 ## 机器人送快递
 
-18 关图形指令，运行、单步和单层重复编程。中文说明，支持鼠标、触摸和键盘，关卡进度保存在本地；无需账号。具体规则见游戏页面。
+共 26 关图形化编程（基础与循环 18 关 + 循环与**子程序「函数 F1」**收集星星挑战 8 关），支持 `1×/2×` 调速、单步调试与按积木精简度评定 1–3 星。
 
 ## 看数字画图
 
-20 道 5×5 数织，线索推理、涂格与标空。每日一题按 UTC 零点轮换，20 天一轮，可重复练习。当天完成标记与普通关卡进度分开保存。切换模式时保留本页内的棋盘，刷新后从题目初始状态开始。中文说明，支持鼠标、触摸和键盘，关卡进度保存在本地；无需账号。具体规则见游戏页面。
+涵盖 5×5（20 幅）、7×7（8 幅）与 10×10（6 幅）共 34 幅命名逻辑像素画，支持按住连续涂格/标叉与已完成行列线索自动置灰。每日一题按 UTC 零点轮换，当天完成标记与普通关卡进度分开保存。
