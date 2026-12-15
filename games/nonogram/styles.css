@@ -194,37 +194,63 @@ body {
 }
 .nonogram-layout {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  width: min(100%, 520px);
+  grid-template-columns: 62px minmax(0, 1fr);
+  width: min(100%, 540px);
   gap: 5px;
   margin-top: 20px;
 }
 #col-clues {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--nono-cols, 5), minmax(0, 1fr));
   text-align: center;
   gap: 3px;
-  font-size: 14px;
+  font-size: 13px;
   align-items: end;
+}
+#col-clues span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 4px 1px;
+  border-radius: 6px;
+  line-height: 1.25;
 }
 #row-clues {
   display: grid;
-  grid-template-rows: repeat(5, 1fr);
+  grid-template-rows: repeat(var(--nono-cols, 5), 1fr);
   align-items: center;
   text-align: right;
-  font-size: 14px;
+  font-size: 13px;
+  gap: 3px;
+}
+#row-clues span {
+  padding: 2px 6px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+#col-clues span.clue-done,
+#row-clues span.clue-done {
+  color: #69e3ab;
+  opacity: 0.55;
+  background: rgba(105, 227, 171, 0.08);
 }
 .nonogram-layout .board {
   margin: 0;
   width: 100%;
   gap: 3px;
+  touch-action: none;
+  user-select: none;
 }
 .nonogram-layout .cell {
-  min-height: 44px;
+  min-height: 0;
+  aspect-ratio: 1;
+  font-size: clamp(12px, 2.5vw, 22px);
 }
 .nonogram-layout #board-slot {
   min-width: 0;
 }
 
-.kids-main button[aria-pressed=true] { background: #69e3ab; color: #09241c; }
+.kids-main button[aria-pressed=true],
+.kids-main button.selected { background: #69e3ab; color: #09241c; font-weight: 700; }
 #progress { color: #b9eed4; }

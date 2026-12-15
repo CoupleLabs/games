@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>四宫格数独 · 小小益智馆</title>
     <link rel="stylesheet" href="../../src/style.css" />
+    <link rel="stylesheet" href="../../src/kids-shell.css" />
     <link rel="stylesheet" href="./styles.css" />
     <script defer src="../../src/library.js" data-game="sudoku"></script>
     <script defer src="../../src/guardian-core.js"></script>
@@ -50,8 +51,13 @@
     <main class="kids-main">
       <a href="../../index.html">← 游戏大厅</a>
       <p class="footnote">小小益智馆 · 动脑筋，慢慢来</p>
-      <h1>四宫格数独</h1>
-      <p class="intro">每行、每列、每个 2×2 小宫，四种图案各出现一次。</p>
+      <h1>数独成长馆</h1>
+      <p class="intro" id="rule-intro">从 4×4 四宫格启蒙，进阶到 8 岁黄金难度 6×6 六宫格与 9×9 标准数独！支持铅笔候选笔记与两步推理提示。</p>
+      <div class="toolbar" role="group" aria-label="数独规格">
+        <button id="tier-4" type="button" aria-pressed="true">4×4 四宫（24关）</button>
+        <button id="tier-6" type="button" aria-pressed="false">6×6 六宫（12关）</button>
+        <button id="tier-9" type="button" aria-pressed="false">9×9 九宫（8关）</button>
+      </div>
       <div class="toolbar">
         <label
           >选择关卡
@@ -69,6 +75,8 @@
         没有倒计时。可以多试几次，找到自己的办法。进度只保存在这台设备上。
       </p>
     </main>
+    <script src="../../src/kids-audio.js"></script>
+    <script src="../../src/kids-shell.js"></script>
     <script src="./levels.js"></script>
     <script src="./game-core.js"></script>
     <script src="./app.js"></script>

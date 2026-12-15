@@ -51,8 +51,11 @@ body {
   outline: 3px solid #ffd477;
   outline-offset: 2px;
 }
-.kids-main button.selected {
-  outline: 3px solid #ffd477;
+.kids-main button.selected,
+.kids-main button[aria-pressed="true"] {
+  background: #69e3ab;
+  color: #09241c;
+  font-weight: 700;
 }
 .board {
   display: grid;

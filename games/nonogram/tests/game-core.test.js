@@ -47,3 +47,19 @@ test("hints report later line contradictions before offering an earlier deductio
   assert.equal(hint.error, true);
   assert(hint.indices.includes(5));
 });
+
+test("7x7 (8 puzzles) and 10x10 (6 puzzles) have unique line-deducible solutions and line satisfaction check", () => {
+  assert.equal(C.SEVEN_LEVELS.length, 8);
+  assert.equal(C.TEN_LEVELS.length, 6);
+  for (const l of [...C.SEVEN_LEVELS, ...C.TEN_LEVELS]) {
+    assert.equal(C.countSolutions(l), 1, `non-unique ${l.id}`);
+    assert.deepEqual(C.propagate(l), l.solution, `not line-solvable ${l.id}`);
+    let s = C.createGame(l);
+    l.solution.forEach((v, idx) => {
+      if (v === 1) s = C.setCell(s, idx, 1, false);
+    });
+    assert.equal(s.status, "won");
+    assert.equal(C.isLineSatisfied(l, s.cells, true, 0), true);
+    assert.equal(C.isLineSatisfied(l, s.cells, false, 0), true);
+  }
+});

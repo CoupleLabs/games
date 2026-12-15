@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>图形规律 · 小小益智馆</title>
     <link rel="stylesheet" href="../../src/style.css" />
+    <link rel="stylesheet" href="../../src/kids-shell.css" />
     <link rel="stylesheet" href="./styles.css" />
     <script defer src="../../src/library.js" data-game="patterns"></script>
     <script defer src="../../src/guardian-core.js"></script>
@@ -50,8 +51,12 @@
     <main class="kids-main">
       <a href="../../index.html">← 游戏大厅</a>
       <p class="footnote">小小益智馆 · 动脑筋，慢慢来</p>
-      <h1>图形规律</h1>
-      <p class="intro">圆形、三角形……每一组都在重复。问号的位置应该放什么？</p>
+      <h1>图形与数字规律</h1>
+      <p class="intro">先自己观察周期、递增、旋转或九宫格规律（默认不剧透分组线！），遇到困难可点「提示」看两步线索。</p>
+      <div class="toolbar" role="group" aria-label="题库模式">
+        <button id="pack-basic" type="button" aria-pressed="true">图形周期（24关）</button>
+        <button id="pack-adv" type="button" aria-pressed="false">二三年级进阶推理（16关）</button>
+      </div>
       <div class="toolbar">
         <label
           >选择关卡
@@ -69,6 +74,8 @@
         没有倒计时。可以多试几次，找到自己的办法。进度只保存在这台设备上。
       </p>
     </main>
+    <script src="../../src/kids-audio.js"></script>
+    <script src="../../src/kids-shell.js"></script>
     <script src="./levels.js"></script>
     <script src="./game-core.js"></script>
     <script src="./app.js"></script>

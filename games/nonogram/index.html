@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>看数字画图 · 小小益智馆</title>
     <link rel="stylesheet" href="../../src/style.css" />
+    <link rel="stylesheet" href="../../src/kids-shell.css" />
     <link rel="stylesheet" href="./styles.css" />
     <script defer src="../../src/library.js" data-game="nonogram"></script>
     <script defer src="../../src/guardian-core.js"></script>
@@ -52,11 +53,12 @@
       <p class="footnote">小小益智馆 · 动脑筋，慢慢来</p>
       <h1>看数字画图</h1>
       <p class="intro">
-        数字表示一段连续涂色格的长度。两个数字之间至少空一格；0
-        表示整行或整列留空。
+        数字表示连续涂色格的长度，两段之间至少空一格。支持按住滑动连续涂格/标叉，通关揭晓隐藏像素画名称！
       </p>
       <div class="toolbar" role="group" aria-label="游戏模式">
-        <button id="practice" aria-pressed="true">普通关卡</button>
+        <button id="practice" aria-pressed="true">5×5 入门（20幅）</button>
+        <button id="tier-7" type="button" aria-pressed="false">7×7 进阶（8幅）</button>
+        <button id="tier-10" type="button" aria-pressed="false">10×10 大师（6幅）</button>
         <button id="daily" aria-pressed="false">每日一题</button>
       </div>
       <p class="intro" id="daily-info" hidden>每 20 天轮换一遍。跨过 UTC 零点后，点击「每日一题」切换新题。完成记录与普通关卡分开保存。</p>
@@ -82,6 +84,8 @@
         没有倒计时。可以多试几次，找到自己的办法。进度只保存在这台设备上。
       </p>
     </main>
+    <script src="../../src/kids-audio.js"></script>
+    <script src="../../src/kids-shell.js"></script>
     <script src="./levels.js"></script>
     <script src="./game-core.js"></script>
     <script src="./app.js"></script>

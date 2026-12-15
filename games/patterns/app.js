@@ -1,177 +1,238 @@
-/* Browser interaction stays separate from the pure rules. */
+/* global KidsAudio, KidsShell */
 (() => {
   const C = window.PatternCore,
-    levels = window.PatternLevels;
+    basicLevels = window.PatternLevels,
+    advLevels = C.ADVANCED_LEVELS || [];
   const $ = (id) => document.getElementById(id);
   const key = "mini-games:patterns:progress:v1";
+
   let saved = {};
   try {
     saved = JSON.parse(localStorage.getItem(key)) || {};
   } catch (_) {}
   if (!saved || saved.version !== 1) saved = {};
+
+  const allValidIds = new Set([...basicLevels, ...advLevels].map((l) => l.id));
   const completed = new Set(
     Array.isArray(saved.completed)
-      ? saved.completed.filter((id) => levels.some((l) => l.id === id))
-      : [],
+      ? saved.completed.filter((id) => allValidIds.has(id))
+      : []
   );
+  const bestStars =
+    saved.stars && typeof saved.stars === "object" ? { ...saved.stars } : {};
+
+  let pack = saved.pack === "adv" ? "adv" : "basic";
+  const currentList = () => (pack === "adv" ? advLevels : basicLevels);
+
   let levelIndex = Math.max(
     0,
-    levels.findIndex((l) => l.id === saved.last),
+    currentList().findIndex((l) => l.id === saved.last)
   );
+
   let state,
-    hint = null,
-    epoch = 0;
+    hintStage = 0;
+
   function persist() {
+    const list = currentList();
     try {
       localStorage.setItem(
         key,
         JSON.stringify({
           version: 1,
+          pack,
           completed: [...completed],
-          last: levels[levelIndex].id,
-        }),
+          stars: bestStars,
+          last: list[levelIndex]?.id || basicLevels[0].id,
+        })
       );
     } catch (_) {}
   }
+
   function say(text) {
     $("status").textContent = text;
   }
+
   function button(text, fn, label) {
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = text;
     if (label) b.setAttribute("aria-label", label);
-    b.onclick = () => {
-      fn();
-      if (!b.isConnected && document.activeElement === document.body) {
-        const replacement = [...document.querySelectorAll("button")].find(
-          (x) => x.textContent === text && !x.disabled,
-        );
-        replacement?.focus({ preventScroll: true });
-      }
-    };
+    b.onclick = fn;
     return b;
   }
-  function grid(rows, cols, draw) {
-    const focus = document.activeElement?.dataset?.cell;
-    $("board").replaceChildren();
-    $("board").style.setProperty("--cols", cols);
-    for (let i = 0; i < rows * cols; i++) {
-      const b = button(
-        "",
-        () => onCell(i),
-        `第 ${Math.floor(i / cols) + 1} 行，第 ${(i % cols) + 1} 列`,
-      );
-      b.className = "cell";
-      b.dataset.cell = i;
-      draw(b, i);
-      $("board").append(b);
-    }
-    if (focus !== undefined)
-      $("board")
-        .querySelector(`[data-cell="${focus}"]`)
-        ?.focus({ preventScroll: true });
+
+  function glyph(l, v) {
+    if (l.kind) return String(v);
+    return l.dual
+      ? ["小圆 ●", "大圆 ⬤", "小方 ▪", "大方 ■"][v]
+      : ["●", "▲", "■", "★"][v];
   }
-  function finish() {
-    if (state.status === "won") {
-      completed.add(levels[levelIndex].id);
-      persist();
-      say("完成啦！你可以再玩一次，或选择下一关。");
-    }
-    $("progress").textContent =
-      `第 ${levelIndex + 1} / ${levels.length} 关 · 已完成 ${completed.size} 关`;
+
+  function rebuildSelect() {
+    const list = currentList();
+    $("level").replaceChildren();
+    list.forEach((l, i) => {
+      const o = document.createElement("option");
+      o.value = i;
+      const doneMark = completed.has(l.id) ? " ✓" : "";
+      o.textContent = l.title ? `第 ${i + 1} 关 · ${l.title}${doneMark}` : `第 ${i + 1} 关${doneMark}`;
+      $("level").append(o);
+    });
+    if ($("pack-basic")) $("pack-basic").setAttribute("aria-pressed", String(pack === "basic"));
+    if ($("pack-adv")) $("pack-adv").setAttribute("aria-pressed", String(pack === "adv"));
   }
+
+  $("undo").hidden = true;
+  if (typeof KidsShell !== "undefined") {
+    KidsShell.mountSoundToggle($("level").closest(".toolbar"));
+  }
+
   function reset() {
-    epoch++;
-    hint = null;
-    state = C.createGame(levels[levelIndex]);
+    const list = currentList();
+    if (levelIndex >= list.length) levelIndex = 0;
+    hintStage = 0;
+    state = C.createGame(list[levelIndex]);
+    rebuildSelect();
     $("level").value = levelIndex;
     persist();
-    say(levels[levelIndex].instruction || "慢慢观察，可以随时重开或查看提示。");
+    const l = state.level;
+    say(
+      l.title
+        ? `【${l.title}】仔细观察规律，选出问号处的答案。`
+        : l.instruction || "不画分组线啦——先自己找一找重复周期，需要帮忙可点「提示」！"
+    );
     render();
   }
-  levels.forEach((l, i) => {
-    const o = document.createElement("option");
-    o.value = i;
-    o.textContent = `第 ${i + 1} 关`;
-    $("level").append(o);
-  });
+
+  if ($("pack-basic")) {
+    $("pack-basic").onclick = () => {
+      if (pack === "basic") return;
+      pack = "basic";
+      levelIndex = 0;
+      reset();
+    };
+  }
+  if ($("pack-adv")) {
+    $("pack-adv").onclick = () => {
+      if (pack === "adv") return;
+      pack = "adv";
+      levelIndex = 0;
+      reset();
+    };
+  }
+
   $("level").onchange = () => {
     levelIndex = Number($("level").value);
     reset();
   };
   $("restart").onclick = reset;
   $("next").onclick = () => {
-    levelIndex = (levelIndex + 1) % levels.length;
+    levelIndex = (levelIndex + 1) % currentList().length;
     reset();
   };
-  $("undo").onclick = () => {
-    if (C.undo) {
-      epoch++;
-      state = C.undo(state);
-      hint = null;
-      say("已撤销。");
-      render();
-    }
-  };
+
   $("hint").onclick = () => {
-    hint = C.getHint?.(state);
-    showHint();
+    if (state.status === "won") return;
+    hintStage = Math.min(2, hintStage + 1);
+    state = C.useHint(state);
+    if (typeof KidsAudio !== "undefined") KidsAudio.hint();
+    const l = state.level;
+    if (l.kind) {
+      say(hintStage === 1 ? `💡 线索一：${l.hint1}` : `💡 线索二：${l.hint2}`);
+    } else {
+      const unit = C.getHint(state);
+      if (hintStage === 1) {
+        say(`💡 线索一：已用绿线标出每 ${unit.length} 个一组的重复周期，看看问号在每组的第几个？`);
+      } else {
+        say(
+          `💡 线索二：每组重复「${unit.map((v) => glyph(l, v)).join(" → ")}」，问号在第 ${
+            (l.blankIndex % unit.length) + 1
+          } 个位置！`
+        );
+      }
+    }
     render();
   };
-  $("undo").hidden = true;
-  function glyph(v) {
-    return state.level.dual
-      ? ["小圆 ●", "大圆 ⬤", "小方 ▪", "大方 ■"][v]
-      : ["●", "▲", "■", "★"][v];
-  }
-  function onCell() {}
+
   function render() {
     const board = $("board");
-    board.className = "sequence";
-    board.replaceChildren();
     const l = state.level;
-    let group;
-    for (let i = 0; i < l.sequence.length; i++) {
-      if (i % l.unit.length === 0) {
-        group = document.createElement("div");
-        group.className = "pattern-group";
-        board.append(group);
+    board.replaceChildren();
+
+    if (l.kind === "matrix") {
+      board.className = "board";
+      board.style.setProperty("--cols", 3);
+      board.style.maxWidth = "330px";
+      for (let i = 0; i < l.sequence.length; i += 1) {
+        const s = document.createElement("span");
+        s.className = "cell";
+        const isBlank = i === l.blankIndex && state.status !== "won";
+        s.textContent = isBlank ? "？" : glyph(l, l.sequence[i]);
+        if (i === l.blankIndex) s.classList.add(state.status === "won" ? "filled" : "active");
+        board.append(s);
       }
-      const s = document.createElement("span");
-      s.className = "piece";
-      s.textContent = i === l.blankIndex ? "？" : glyph(l.sequence[i]);
-      if (i % l.unit.length === 0) s.style.borderLeft = "3px solid #89dab5";
-      group.append(s);
+    } else {
+      // Flat continuous sequence: NO period line-wrap or green border unless hintStage >= 1!
+      board.className = "sequence";
+      board.style.maxWidth = "";
+      for (let i = 0; i < l.sequence.length; i += 1) {
+        const s = document.createElement("span");
+        s.className = "piece";
+        const isBlank = i === l.blankIndex && state.status !== "won";
+        s.textContent = isBlank ? "？" : glyph(l, l.sequence[i]);
+        if (i === l.blankIndex) {
+          s.style.outline = "3px solid #ffd477";
+        }
+        if (!l.kind && hintStage >= 1 && i % l.unit.length === 0) {
+          s.style.borderLeft = "4px solid #69e3ab";
+          if (i > 0) s.style.marginLeft = "10px";
+        }
+        board.append(s);
+      }
     }
+
     $("controls").replaceChildren();
     l.options.forEach((v) =>
       $("controls").append(
         button(
-          glyph(v),
+          glyph(l, v),
           () => {
+            if (state.status === "won") return;
             state = C.answer(state, v);
-            say(
-              state.status === "won"
-                ? ""
-                : "再看看每组相同位置，试另一个答案。",
-            );
+            if (state.status === "won") {
+              const earned = C.starsFor(state);
+              completed.add(l.id);
+              bestStars[l.id] = Math.max(bestStars[l.id] || 0, earned);
+              persist();
+              rebuildSelect();
+              $("level").value = levelIndex;
+              const totalCount = basicLevels.length + advLevels.length;
+              const totalStars = Object.values(bestStars).reduce((a, b) => a + b, 0);
+              if (typeof KidsShell !== "undefined") {
+                KidsShell.celebrate("找对规律啦！", l.title || `第 ${levelIndex + 1} 关`, earned);
+                KidsShell.reportProgress("patterns", {
+                  completed: completed.size,
+                  total: totalCount,
+                  stars: totalStars,
+                });
+              }
+              say(`🎉 回答正确！获得 ${earned} 颗星，点「下一关」继续挑战吧！`);
+            } else {
+              if (typeof KidsAudio !== "undefined") KidsAudio.bad();
+              say("不对哦，再观察一下前后变化，或者点「提示」看看线索！");
+            }
             render();
           },
-          `选择 ${glyph(v)}`,
-        ),
-      ),
+          `选择 ${glyph(l, v)}`
+        )
+      )
     );
-    finish();
+
+    const list = currentList();
+    const curStars = bestStars[l.id] || 0;
+    const starText = curStars > 0 ? ` · ${"★".repeat(curStars)}${"☆".repeat(3 - curStars)}` : "";
+    $("progress").textContent = `第 ${levelIndex + 1} / ${list.length} 关${starText} · 总完成 ${completed.size}/${basicLevels.length + advLevels.length}`;
   }
-  function showHint() {
-    say(
-      "每组重复的是：" +
-        hint.map(glyph).join(" → ") +
-        "。问号在这一组的第 " +
-        ((state.level.blankIndex % hint.length) + 1) +
-        " 个位置。",
-    );
-  }
+
   reset();
 })();

@@ -51,8 +51,42 @@ body {
   outline: 3px solid #ffd477;
   outline-offset: 2px;
 }
-.kids-main button.selected {
+.kids-main button.selected,
+.kids-main button[aria-pressed="true"] {
+  background: #69e3ab;
+  color: #09241c;
+  font-weight: 700;
+}
+.board .peer {
+  background: #20392f;
+}
+.board .same-val {
+  background: #2d5544;
+  color: #ffe89e;
+  font-weight: 700;
+}
+.board .cell.selected {
+  background: #69e3ab;
+  color: #09241c;
   outline: 3px solid #ffd477;
+  font-weight: 800;
+}
+.cell-notes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  font-size: clamp(9px, 1.6vw, 12px);
+  line-height: 1.1;
+  color: #9fe7c5;
+  text-align: center;
+}
+.board.size-9 {
+  gap: 2px;
+  max-width: 540px;
+}
+.board.size-9 .cell {
+  font-size: clamp(13px, 2.5vw, 21px);
+  border-radius: 4px;
 }
 .board {
   display: grid;
