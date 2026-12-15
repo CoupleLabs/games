@@ -20,6 +20,7 @@ This repository contains small browser games.
 - [Hackerword](https://couplelabs.github.io/games/games/hackerword/)
 - [Invaders](https://couplelabs.github.io/games/games/invaders/)
 - [Simon](https://couplelabs.github.io/games/games/simon/)
+- [Skyfall · 荒地疾行 · 十岛空降](https://couplelabs.github.io/games/games/skyfall/)
 - [Chess Arena](https://couplelabs.github.io/games/games/chess/)
 - [Codebreaker](https://couplelabs.github.io/games/games/codebreaker/)
 - [Lights Out](https://couplelabs.github.io/games/games/lightsout/)
@@ -49,7 +50,7 @@ This repository contains small browser games.
 
 ## Game Settings and discovery
 
-The portal has 31 games, plus a **今日脑力小任务 (Daily Brain Quests)** banner that recommends three balanced daily challenges across math, logic, and spatial/English/coding skills. Search by Chinese or English name, combine a search with a category, or launch a random game from the current results. The children's filter includes 10 dedicated activities and three games with an optional children's mode. The `同机双人` (`duo`) filter lists six two-player board games (`chess`, `connect4`, `gomoku`, `reversi`, `tictactoe`, `xiangqi`), while `pong` and `memory` also offer optional on-page two-player modes. Cards display completed progress and earned `★N` star badges when available. With JavaScript disabled the directory links remain available.
+The portal has 32 games, plus a **今日脑力小任务 (Daily Brain Quests)** banner that recommends three balanced daily challenges across math, logic, and spatial/English/coding skills. Search by Chinese or English name, combine a search with a category, or launch a random game from the current results. The children's filter includes 10 dedicated activities and three games with an optional children's mode. The `同机双人` (`duo`) filter lists six two-player board games (`chess`, `connect4`, `gomoku`, `reversi`, `tictactoe`, `xiangqi`), while `pong` and `memory` also offer optional on-page two-player modes. Cards display completed progress and earned `★N` star badges when available. With JavaScript disabled the directory links remain available.
 
 Open 游戏设置 (Game Settings) to choose the default category or turn recent history on or off. By default, the three most recently opened games are remembered in this browser, including visits via direct links. Turning history off clears this list without deleting individual game progress. Local storage is optional for these portal features.
 
@@ -167,6 +168,23 @@ The optional library browser checks cover favorites, progress, Reversi, Gomoku, 
 ```bash
 PLAYWRIGHT_MODULE_PATH=/absolute/path/to/playwright GAMES_BASE_URL=http://127.0.0.1:8000 node scripts/check-library-browser.cjs
 ```
+
+## Skyfall · 荒地疾行 · 十岛空降
+
+Explore ten islands and 600-floor towers. Each island has a 400 HP guardian.
+Choose the two-hour round or switch to the [30-second round](https://couplelabs.github.io/games/games/skyfall/?mode=quick) on the start screen. Unlimited health is enabled by default. Uncheck it to take damage from enemies and disasters.
+
+- Choose “保存画面” to download the current canvas as a PNG. It only captures the game, including any displayed in-game photo.
+- Select “直接上岛” to start on the first island with the travel and weather controls available immediately. “登机出发” keeps the full flight.
+- The flight lasts ten minutes. K skips to the attack. When the door opens, press L to jump, then O to deploy the parachute. The round starts on landing.
+- Choose an island or press M to cycle destinations. Press G to travel, or F to fly and land. Enter a building to use its elevator. Each floor has separate loot.
+- Use Z for seasons, V for weather, N for day or night and X for disasters. Some opponents sleep at night. Equipping or switching guns wakes nearby sleepers. Shots carry farther.
+- Guardians stop attacking in the sea. They can crush crates, the DJ booth and the island. Reach another island to restore trees and buildings.
+- Move with WASD or the arrow keys, hold Shift to sprint and press C to jump. Aim with the mouse and drag with the right button to turn.
+- Press E to pick up nearby supplies, I to check your inventory and Q to call a drop.
+- Use J to cycle weapons, H to select grenades and B to select the golden basketball. Click or press Space to act. Jump before throwing for a jump shot.
+- Press M to change your destination, T at the beach DJ booth to start music and T anywhere to stop it. Press P to pause or resume.
+- On touchscreens, drag the view and use the on-screen controls. Use the top navigation to return to the arcade or switch games. Leaving the page ends the current round.
 
 ## 2048
 

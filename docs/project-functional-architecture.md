@@ -25,7 +25,7 @@
 
 ## 游戏模块
 
-当前有 31 个游戏：`2048`、`breakout`、`chess`、`circus`、`codebreaker`、`connect4`、`gomoku`、`hackerword`、`hangman`、`invaders`、`lightsout`、`make-ten`、`maze`、`memory`、`minesweeper`、`nonogram`、`patterns`、`pipes`、`pong`、`reversi`、`robot`、`simon`、`slider`、`snake`、`sokoban`、`sudoku`、`symmetry`、`tangram`、`tictactoe`、`traffic`、`xiangqi`。
+当前有 32 个游戏：`2048`、`breakout`、`chess`、`circus`、`codebreaker`、`connect4`、`gomoku`、`hackerword`、`hangman`、`invaders`、`lightsout`、`make-ten`、`maze`、`memory`、`minesweeper`、`nonogram`、`patterns`、`pipes`、`pong`、`reversi`、`robot`、`simon`、`skyfall`、`slider`、`snake`、`sokoban`、`sudoku`、`symmetry`、`tangram`、`tictactoe`、`traffic`、`xiangqi`。
 
 典型模块结构为：
 
@@ -56,7 +56,9 @@ games/<name>/
 
 数织每日题使用 UTC 日期对应的天数对题库长度取余，`?daily=1` 可直接进入。仅将最近完成日期写入 `mini-games:nonogram:daily:v1`，不覆盖原有普通关卡存档。
 
-首页以静态链接作为游戏目录，分类和别名由卡片的 `data-tags` 和 `data-alias` 提供。大厅使用 `mini-games:library:v1` 保存默认分类、收藏列表、历史开关和最近三个游戏标识，按进入页面的顺序去重。关闭记录或清空最近列表均不会修改收藏和单款游戏的进度。大厅优先读取数独和儿童推箱子的原有存档，其余游戏回退读取 `mini-games:progress-summary:v1` 进度汇总（如 `circus` 已接入通关数上报）。防沉迷状态与家长设置保存在 `mini-games:guardian:v1`，多标签页通过 `mini-games:guardian:lease` 租约防止重复计时；5 款实时循环游戏（`circus`、`snake`、`breakout`、`invaders`、`pong`）监听 `guardian:pause` / `guardian:resume` 暂停或恢复时钟。数字滑块用合法移动生成可解的初始布局，最佳步数按棋盘大小分别保存。
+《荒地疾行 · 十岛空降》（`games/skyfall/`）保留全彩画布和触屏控件，顶部的折叠菜单沿用站点导航样式。页面按顺序加载经典脚本，先由 `game-core.js` 提供局时、计分和投篮轨迹等纯规则，再加载地形、角色和交互模块，最后由 `app.js` 启动游戏。默认局时为两小时，`?mode=quick` 切换为 30 秒，两种模式均从落地开始计时。机舱默认飞行 600 秒，`K` 可跳过等待，`L` 跳出，`O` 开伞。`climate.js` 控制四季、昼夜和灾害，`realms.js` 处理穿梭、飞行、守卫、岛屿沉没与复原。高塔按当前楼层生成物资，避免绘制全部 600 层。
+
+首页以静态链接作为游戏目录，分类和别名由卡片的 `data-tags` 和 `data-alias` 提供。大厅使用 `mini-games:library:v1` 保存默认分类、收藏列表、历史开关和最近三个游戏标识，按进入页面的顺序去重。关闭记录或清空最近列表均不会修改收藏和单款游戏的进度。大厅优先读取数独和儿童推箱子的原有存档，其余游戏回退读取 `mini-games:progress-summary:v1` 进度汇总（如 `circus` 已接入通关数上报）。防沉迷状态与家长设置保存在 `mini-games:guardian:v1`，多标签页通过 `mini-games:guardian:lease` 租约防止重复计时；6 款实时循环游戏（`circus`、`snake`、`breakout`、`invaders`、`pong`、`skyfall`）监听 `guardian:pause` / `guardian:resume` 暂停或恢复时钟。数字滑块用合法移动生成可解的初始布局，最佳步数按棋盘大小分别保存。
 
 各游戏独立维护，共用样式会影响多个页面。新增游戏时补齐门户卡片、游戏页的访问记录脚本、相关游戏导航与 README 在线目录；发布检查从目录发现游戏，不依赖固定数量。`.pen` 文件是设计参考，不参与运行。
 

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>荒地疾行 · 十岛空降</title>
+<link rel="stylesheet" href="../../src/style.css">
+<link rel="stylesheet" href="./styles.css">
+<script defer src="../../src/library.js" data-game="skyfall"></script>
+<script defer src="../../src/guardian-core.js"></script>
+<script defer src="../../src/guardian.js"></script>
+<script defer src="game-core.js"></script>
+<script defer src="supplies.js"></script>
+<script defer src="island.js"></script>
+<script defer src="houses.js"></script>
+<script defer src="floors.js"></script>
+<script defer src="physics.js"></script>
+<script defer src="hud.js"></script>
+<script defer src="actors.js"></script>
+<script defer src="scene.js"></script>
+<script defer src="titans.js"></script>
+<script defer src="expedition.js"></script>
+<script defer src="combat.js"></script>
+<script defer src="frontier.js"></script>
+<script defer src="airborne.js"></script>
+<script defer src="basketball.js"></script>
+<script defer src="climate.js"></script>
+<script defer src="realms.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<main>
+  <div class="arcade-bar">
+    <a href="../../index.html">← 游戏大厅</a>
+    <details>
+      <summary>切换游戏</summary>
+      <nav class="nav" aria-label="选择游戏">
+        <a class="nav-item" href="../2048/index.html">$ 2048</a>
+        <a class="nav-item" href="../breakout/index.html">$ breakout</a>
+        <a class="nav-item" href="../chess/index.html">$ chess</a>
+        <a class="nav-item" href="../circus/index.html">$ circus</a>
+        <a class="nav-item" href="../codebreaker/index.html">$ codebreaker</a>
+        <a class="nav-item" href="../connect4/index.html">$ connect4</a>
+        <a class="nav-item" href="../gomoku/index.html">$ gomoku</a>
+        <a class="nav-item" href="../hackerword/index.html">$ hackerword</a>
+        <a class="nav-item" href="../hangman/index.html">$ hangman</a>
+        <a class="nav-item" href="../invaders/index.html">$ invaders</a>
+        <a class="nav-item" href="../lightsout/index.html">$ lightsout</a>
+        <a class="nav-item" href="../make-ten/index.html">$ make-ten</a>
+        <a class="nav-item" href="../maze/index.html">$ maze</a>
+        <a class="nav-item" href="../memory/index.html">$ memory</a>
+        <a class="nav-item" href="../minesweeper/index.html">$ minesweeper</a>
+        <a class="nav-item" href="../nonogram/index.html">$ nonogram</a>
+        <a class="nav-item" href="../patterns/index.html">$ patterns</a>
+        <a class="nav-item" href="../pipes/index.html">$ pipes</a>
+        <a class="nav-item" href="../pong/index.html">$ pong</a>
+        <a class="nav-item" href="../reversi/index.html">$ reversi</a>
+        <a class="nav-item" href="../robot/index.html">$ robot</a>
+        <a class="nav-item" href="../simon/index.html">$ simon</a>
+        <a class="nav-item active" href="../skyfall/index.html" aria-current="page">$ skyfall</a>
+        <a class="nav-item" href="../slider/index.html">$ slider</a>
+        <a class="nav-item" href="../snake/index.html">$ snake</a>
+        <a class="nav-item" href="../sokoban/index.html">$ sokoban</a>
+        <a class="nav-item" href="../sudoku/index.html">$ sudoku</a>
+        <a class="nav-item" href="../symmetry/index.html">$ symmetry</a>
+        <a class="nav-item" href="../tangram/index.html">$ tangram</a>
+        <a class="nav-item" href="../tictactoe/index.html">$ tictactoe</a>
+        <a class="nav-item" href="../traffic/index.html">$ traffic</a>
+        <a class="nav-item" href="../xiangqi/index.html">$ xiangqi</a>
+      </nav>
+    </details>
+  </div>
+  <header>
+    <div class="brand"><svg viewBox="0 0 48 50" aria-hidden="true"><path d="M24 1 46 10 42 33 24 49 6 33 2 10Zm0 5L7 13l3 18 14 12 14-12 3-18Z" fill-rule="evenodd"/><path d="M9 26 21 11l9 12 4-5 5 9H27l-6-8-5 7Zm4 4h22l-4 4H17zm6 7h10l-5 4z"/></svg><div><h1>荒地疾行</h1><small>十岛空降　/　SKYFALL</small></div></div>
+    <div class="stats" aria-label="本局状态">
+      <div><span>剩余时间</span><output id="time">02:00:00</output></div>
+      <div><span>得分</span><output id="score">0</output></div>
+      <div><span>移动距离</span><output id="distance">0 米</output></div>
+    </div>
+  </header>
+  <div class="vital-row"><strong id="vitals">生命 ∞　日光岛</strong><span id="photo-note" role="status"></span><label class="pick-photo"><span id="photo-label">添加图片</span><input type="file" id="photo-input" accept="image/png,image/jpeg,image/webp,image/avif"></label><button id="capture" type="button" aria-label="保存当前游戏画面为 PNG 图片">保存画面</button><button id="deploy" data-action="KeyO" hidden>开伞 O</button><button id="pause" data-action="KeyP" hidden>暂停 P</button></div>
+  <section class="stage" aria-label="第三人称海岛战场">
+    <canvas width="1120" height="630" aria-label="海岛突围游戏画面"></canvas>
+    <div class="overlay" id="overlay"><div class="card">
+      <small>10 座岛屿　/　600 层高塔　/　四季</small>
+      <h2 id="heading">两小时战斗模式</h2><p id="result">直接上岛就能飞行、穿梭和换天气。也可登机 10 分钟，K 快进，L 跳出，O 开伞。</p>
+      <label class="life-option"><input type="checkbox" id="immortal" checked> 无限生命</label>
+      <div class="launch"><button id="explore">直接上岛</button><button id="start">登机出发</button></div>
+      <a class="mode-link" id="other-mode" href="?mode=quick">玩 30 秒版</a>
+    </div></div>
+  </section>
+  <div class="kit" aria-label="装备状态"><strong id="weapon">空手</strong><output id="ammo">无装备</output><output id="grenade-status"></output><output id="loot"></output><p id="status" aria-live="polite">空投在前方</p></div>
+  <section id="world-bar" class="strip" hidden aria-label="十岛探索">
+    <strong id="climate"></strong>
+    <select id="destination" aria-label="穿梭目的地"></select>
+    <button data-action="KeyG">穿梭 G</button><button data-action="KeyE">拾取 E</button><button id="wings" data-action="KeyF">起飞 F</button>
+    <button data-action="KeyZ">季节 Z</button><button data-action="KeyV">天气 V</button>
+    <button data-action="KeyN">昼夜 N</button><button data-action="KeyX">灾害 X</button>
+  </section>
+  <form id="elevator" class="strip" hidden>
+    <strong id="floor-now"></strong><button type="button" data-floor="1">一楼</button>
+    <button type="button" data-floor="down">下层</button><button type="button" data-floor="up">上层</button>
+    <input id="floor-select" type="number" min="1" max="600" value="2" required aria-label="电梯目标楼层">
+    <button type="submit">乘电梯</button><button type="button" data-floor="600">顶楼</button>
+  </form>
+  <div class="touch" aria-label="触屏操作"><div class="pad">
+    <button class="up" data-key="KeyW" aria-label="向前">↑</button>
+    <button class="left" data-key="KeyA" aria-label="向左">←</button>
+    <button data-key="KeyS" aria-label="向后">↓</button>
+    <button data-key="KeyD" aria-label="向右">→</button>
+  </div><div class="actions">
+    <button data-action="KeyH">手雷</button><button data-action="KeyJ">换枪</button>
+    <button data-action="KeyE">拾取</button><button data-key="Space">开火 / 投掷</button>
+    <button data-action="KeyB">篮球</button><button data-action="KeyC">跳跃</button>
+    <button data-action="KeyQ">空投</button><button data-action="KeyM">导航</button>
+    <button data-action="ShiftLeft">冲刺</button><button data-action="KeyI">背包</button><button data-action="KeyT">打碟</button>
+  </div></div>
+  <div class="help"><span><kbd>K</kbd> 快进机舱</span><span><kbd>L</kbd> 跳出</span><span><kbd>F</kbd> 飞行 / 降落</span><span><kbd>G</kbd> 穿梭</span><span><kbd>O</kbd> 开降落伞</span><span><kbd>M</kbd> 切换目标岛</span><span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> 移动</span><span>鼠标瞄准 · 右键拖动转向</span><span><kbd>左键</kbd> / <kbd>空格</kbd> 开火或投掷</span><span><kbd>E</kbd> 一键拾取穿戴</span><span><kbd>C</kbd> 跳跃</span><span><kbd>Shift</kbd> 冲刺</span><span><kbd>J</kbd> 换枪</span><span><kbd>H</kbd> 手雷 · 首领 −6 格</span><span><kbd>B</kbd> 黄金篮球 −4 格 · C 跳投 −10 格</span><span><kbd>Q</kbd> 呼叫空投</span><span><kbd>I</kbd> 背包</span><span><kbd>T</kbd> 海滩打碟 · 随时停播</span><span><kbd>P</kbd> 暂停</span></div>
+</main>
+</body>
+</html>
