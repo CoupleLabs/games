@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>打砖块 · Terminal Games</title>
+  <title>数字打砖块 · Terminal Games</title>
   <link rel="stylesheet" href="../../src/style.css">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="../../src/library.js" data-game="breakout"></script>
@@ -61,9 +61,12 @@
   <main class="page breakout-page">
     <section class="panel">
       <div class="heading">
-        <h1>打砖块</h1>
-        <p>左右移动挡板接住弹球，击碎全部彩色砖块！</p>
+        <h1>数字打砖块</h1>
+        <p>看清规则，只打符合规则的数字砖！击球位置决定反弹角度。</p>
       </div>
+
+      <p id="rule" class="rule"></p>
+      <div id="levels" class="level-grid" role="group" aria-label="选择关卡"></div>
 
       <div class="scores">
         <div class="score-card">
@@ -72,30 +75,39 @@
         </div>
         <div class="score-card">
           <span class="label">生命</span>
-          <strong id="lives">3</strong>
+          <strong id="lives">❤️❤️❤️</strong>
         </div>
         <div class="score-card">
           <span class="label">状态</span>
           <strong id="status">准备</strong>
         </div>
+        <div class="score-card">
+          <span class="label">反弹角</span>
+          <strong id="angle">—</strong>
+        </div>
       </div>
 
       <div class="actions">
-        <button id="start" class="primary-btn" type="button">开始</button>
+        <button id="start" class="primary-btn" type="button">发球</button>
         <button id="left" class="primary-btn" type="button">← 左移</button>
         <button id="right" class="primary-btn" type="button">右移 →</button>
-        <button id="reset" class="primary-btn" type="button">重来</button>
+        <button id="reset" class="primary-btn" type="button">重来本关</button>
+        <button id="next" class="primary-btn next-btn" type="button" hidden>下一关 →</button>
+        <button id="sound" class="primary-btn" type="button">🔊 声音开</button>
       </div>
+
+      <p id="coach" class="coach" role="status"></p>
     </section>
 
     <section class="board-wrap">
-      <div id="board" class="board" aria-label="打砖块游戏板"></div>
+      <canvas id="canvas" width="720" height="960" aria-label="数字打砖块画布"></canvas>
     </section>
   </main>
 
   
   
 
+<script src="./levels.js"></script>
 <script src="./game-core.js"></script>
 <script src="./app.js"></script>
       </div>

@@ -220,20 +220,19 @@ Eat food to grow while avoiding walls and your own body.
 
 ### Goal
 
-Clear every firewall brick by keeping the packet ball in play.
+Break every brick matching the stage's math rule across 8 progressive Canvas stages (all bricks, even numbers, odd numbers, multiples of 5/3/4/6, and numbers greater than 50).
 
 ### Controls
 
-- Keyboard: `Arrow Left / Arrow Right` or `A / D`; `Space` to start or pause
-- Mobile: on-screen `开始/暂停`、`左移`、`右移`、`重来` buttons
+- Keyboard: `Arrow Left / Arrow Right` or `A / D` to move paddle; `Space` to launch or pause
+- Mouse/touch: drag directly on the canvas (tap during serve to launch) or hold on-screen `← 左移` / `右移 →` buttons
+- Toggle audio (`🔊 声音开` / `🔇 声音关`) and switch unlocked stages from the level grid
 
 ### Rules
 
-- Starts in ready state until you press Start or move.
-- The paddle sits near the bottom of the grid; edge bounces stay within board bounds and bricks reverse vertical direction.
-- Each brick hit adds `10` score.
-- Missing the ball costs one life.
-- Clear all bricks to win; lose all lives to end the run.
+- Continuous Canvas physics (`1/120 s` fixed step): hitting near the paddle edges sends the ball at a steeper angle (up to `±60°`), displayed as live bounce angle feedback.
+- Hitting a brick that matches the rule breaks it for `+10` score; hitting a non-matching brick flashes red and explains why (e.g. remainder on division).
+- Clearing all matching bricks wins the stage and awards 1–3 stars saved locally (`mini-games:breakout:stars:v1`) and reported to portal progress; losing all 3 lives ends the round.
 
 ## Codebreaker
 
