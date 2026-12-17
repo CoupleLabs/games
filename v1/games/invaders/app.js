@@ -13,6 +13,7 @@
 
   let game = createGame();
   let intervalId = null;
+  let guardianPaused = false;
 
   function hasInvader(row, col) {
     return game.invaders.some((invader) => invader.row === row && invader.col === col);
@@ -94,6 +95,21 @@
     game = createGame();
     render();
     startLoop();
+  });
+
+  window.addEventListener("guardian:pause", () => {
+    if (intervalId) {
+      clearInterval(intervalId);
+      intervalId = null;
+      guardianPaused = true;
+    }
+  });
+
+  window.addEventListener("guardian:resume", () => {
+    if (guardianPaused && game.status === "playing") {
+      guardianPaused = false;
+      startLoop();
+    }
   });
 
   render();

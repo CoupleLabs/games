@@ -17,6 +17,7 @@
   const controlButtons = document.querySelectorAll("[data-dir]");
 
   let state = createInitialState({ rows, cols });
+  let guardianPaused = false;
 
   boardEl.style.setProperty("--grid-size", String(cols));
 
@@ -150,6 +151,22 @@
 
   restartBtn.addEventListener("click", restartGame);
   overlayActionEl.addEventListener("click", restartGame);
+
+  window.addEventListener("guardian:pause", () => {
+    if (!state.paused && !state.gameOver) {
+      guardianPaused = true;
+      state = togglePause(state);
+      render();
+    }
+  });
+
+  window.addEventListener("guardian:resume", () => {
+    if (guardianPaused && state.paused && !state.gameOver) {
+      guardianPaused = false;
+      state = togglePause(state);
+      render();
+    }
+  });
 
   setInterval(tick, tickMs);
   render();

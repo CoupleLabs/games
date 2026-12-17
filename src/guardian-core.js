@@ -175,6 +175,7 @@
         activeMs: nonNegative(sess.activeMs),
         breakUntil: nonNegative(sess.breakUntil),
         lastActiveAt: nonNegative(sess.lastActiveAt),
+        curfewBypassUntil: nonNegative(sess.curfewBypassUntil),
       },
     };
   }
@@ -224,10 +225,11 @@
     const puzzleGoal = settings.puzzleGoal || DEFAULTS.puzzleGoal;
     const arcadeUnlocked = !settings.puzzleFirstEnabled || puzzlesSolved >= puzzleGoal;
 
+    const curfewBypassed = now < nonNegative(state.session && state.session.curfewBypassUntil);
     let status = 'ok';
     if (!settings.enabled) {
       status = 'disabled';
-    } else if (inCurfew(d, settings)) {
+    } else if (inCurfew(d, settings) && !curfewBypassed) {
       status = 'curfew';
     } else if (day.usedMs >= limitMs) {
       status = 'daily';
@@ -328,6 +330,13 @@
     const next = cloneData(data && data.settings ? data : normalize(data));
     next.session.breakUntil = 0;
     next.session.activeMs = 0;
+    return next;
+  }
+
+  function bypassCurfew(data, now = Date.now(), minutes = 30) {
+    const next = cloneData(data && data.settings ? data : normalize(data, now));
+    const dur = clamp(minutes, 1, 180, 30) * 60000;
+    next.session.curfewBypassUntil = now + dur;
     return next;
   }
 
@@ -443,6 +452,7 @@
     useGrace,
     parentGrant,
     endBreak,
+    bypassCurfew,
     recordPuzzleSolve,
     hashPin,
     setPin,

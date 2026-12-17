@@ -12,6 +12,7 @@
 
   let game = createGame();
   let intervalId = null;
+  let guardianPaused = false;
 
   function cellClass(row, col) {
     if (game.ball.x === col && game.ball.y === row) {
@@ -82,6 +83,21 @@
     game = createGame();
     render();
     startLoop();
+  });
+
+  window.addEventListener("guardian:pause", () => {
+    if (intervalId) {
+      clearInterval(intervalId);
+      intervalId = null;
+      guardianPaused = true;
+    }
+  });
+
+  window.addEventListener("guardian:resume", () => {
+    if (guardianPaused && game.status === "playing") {
+      guardianPaused = false;
+      startLoop();
+    }
   });
 
   render();

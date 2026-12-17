@@ -9,6 +9,7 @@ const {
   beginPuzzleRun,
   recordPuzzleMistake,
   recordPuzzleHint,
+  shiftPuzzleStartTime,
   finalizePuzzleRun,
   applyPuzzleResult,
   getPuzzleRecord,
@@ -113,4 +114,16 @@ test("load/save roundtrip uses STORAGE_KEY and tolerates invalid JSON", () => {
 
   const restored = loadProgress(storage);
   assert.deepEqual(getLessonRecord(restored, "lesson-z"), getLessonRecord(progress, "lesson-z"));
+});
+
+test("shiftPuzzleStartTime excludes guardian eye-care pause duration from puzzle speed scoring", () => {
+  const puzzle = { id: "p-break", baseScore: 300, parSeconds: 20, difficulty: "medium" };
+  const uninterrupted = finalizePuzzleRun(puzzle, beginPuzzleRun(puzzle, 1000), 6000);
+  let pausedRun = beginPuzzleRun(puzzle, 1000);
+  pausedRun = shiftPuzzleStartTime(pausedRun, 180000); // 3-minute guardian break
+  const afterBreak = finalizePuzzleRun(puzzle, pausedRun, 186000);
+
+  assert.equal(afterBreak.elapsedMs, uninterrupted.elapsedMs);
+  assert.equal(afterBreak.score, uninterrupted.score);
+  assert.equal(afterBreak.stars, uninterrupted.stars);
 });

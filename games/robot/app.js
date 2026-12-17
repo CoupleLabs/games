@@ -56,7 +56,15 @@
     hintUsed = false,
     celebrated = false,
     lastLevel = null,
-    epoch = 0;
+    epoch = 0,
+    runTimer = null,
+    guardianPausedRun = false;
+
+  function cancelAutoTimer() {
+    clearTimeout(runTimer);
+    runTimer = null;
+    guardianPausedRun = false;
+  }
 
   const names = {
     forward: "⬆ 前进",
@@ -213,6 +221,7 @@
   }
 
   function reset() {
+    cancelAutoTimer();
     epoch++;
     hint = null;
     celebrated = false;
@@ -285,6 +294,7 @@
   };
 
   function changed(msg = "程序已修改，机器人回到起点。") {
+    cancelAutoTimer();
     epoch++;
     celebrated = false;
     state = C.createGame(currentLevels()[levelIndex]);
@@ -558,27 +568,51 @@
     return state.status === "running";
   }
 
+  function scheduleAutoTick(token) {
+    clearTimeout(runTimer);
+    runTimer = setTimeout(() => {
+      runTimer = null;
+      if (token !== epoch || guardianPausedRun) return;
+      if (step()) scheduleAutoTick(token);
+    }, fastMode ? 145 : 320);
+  }
+
   $("run").onclick = () => {
+    cancelAutoTimer();
     const token = ++epoch;
     celebrated = false;
     state = C.createGame(currentLevels()[levelIndex]);
-    function tick() {
-      if (token !== epoch) return;
-      if (step()) setTimeout(tick, fastMode ? 145 : 320);
-    }
-    tick();
+    if (step() && !guardianPausedRun) scheduleAutoTick(token);
   };
   $("step").onclick = () => {
+    cancelAutoTimer();
     epoch++;
     step();
   };
   $("stop").onclick = () => {
+    cancelAutoTimer();
     epoch++;
     state = C.createGame(currentLevels()[levelIndex]);
     if (window.KidsAudio) window.KidsAudio.tap();
     say("已停止并回到起点，程序积木已保留。");
     render();
   };
+
+  window.addEventListener("guardian:pause", () => {
+    if (runTimer !== null) {
+      clearTimeout(runTimer);
+      runTimer = null;
+      guardianPausedRun = true;
+    }
+  });
+  window.addEventListener("guardian:resume", () => {
+    if (guardianPausedRun) {
+      guardianPausedRun = false;
+      if (state && state.status === "running") {
+        scheduleAutoTick(epoch);
+      }
+    }
+  });
 
   if (window.KidsShell) {
     window.KidsShell.mountSoundToggle($("top-toolbar"));

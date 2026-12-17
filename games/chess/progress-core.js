@@ -134,6 +134,20 @@
     };
   }
 
+  function shiftPuzzleStartTime(run, pausedDurationMs) {
+    if (!run || run.finishedAt || !Number.isFinite(run.startedAt)) {
+      return run;
+    }
+    const delta = Math.max(0, Number(pausedDurationMs) || 0);
+    if (delta <= 0) {
+      return run;
+    }
+    return {
+      ...run,
+      startedAt: run.startedAt + delta,
+    };
+  }
+
   function deriveStarsAndGrade(score, referenceBase, solved) {
     if (!solved) {
       return { stars: 0, grade: "F", ratio: 0 };
@@ -347,6 +361,7 @@
     beginPuzzleRun,
     recordPuzzleMistake,
     recordPuzzleHint,
+    shiftPuzzleStartTime,
     finalizePuzzleRun,
     applyPuzzleResult,
     getPuzzleRecord,

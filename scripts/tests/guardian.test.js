@@ -191,3 +191,15 @@ test('puzzleFirstEnabled gates arcade games until puzzleGoal is reached', () => 
   assert.equal(unlocked.arcadeUnlocked, true);
   assert.equal(unlocked.puzzlesSolved, 2);
 });
+
+test('bypassCurfew persists curfew bypass across evaluations and expires after granted minutes', () => {
+  const nightNow = localMs(2026, 12, 14, 21, 30);
+  let data = G.normalize(null, nightNow);
+  assert.equal(G.evaluate(data, nightNow, '2048').status, 'curfew');
+
+  data = G.bypassCurfew(data, nightNow, 30);
+  const restored = G.normalize(JSON.parse(JSON.stringify(data)), nightNow);
+  assert.equal(G.evaluate(restored, nightNow + 10 * 60000, 'sudoku').status, 'ok');
+  assert.equal(G.evaluate(restored, nightNow + 29 * 60000, '2048').status, 'ok');
+  assert.equal(G.evaluate(restored, nightNow + 30 * 60000, '2048').status, 'curfew');
+});

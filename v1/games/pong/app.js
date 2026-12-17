@@ -12,6 +12,7 @@
 
   let game = createGame();
   let intervalId = null;
+  let guardianPaused = false;
 
   function isPaddle(row, col) {
     const left = col === 1 && row >= game.playerY && row < game.playerY + game.paddleHeight;
@@ -82,6 +83,21 @@
     game = createGame();
     render();
     startLoop();
+  });
+
+  window.addEventListener("guardian:pause", () => {
+    if (intervalId) {
+      clearInterval(intervalId);
+      intervalId = null;
+      guardianPaused = true;
+    }
+  });
+
+  window.addEventListener("guardian:resume", () => {
+    if (guardianPaused && game.status === "playing") {
+      guardianPaused = false;
+      startLoop();
+    }
   });
 
   render();

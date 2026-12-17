@@ -40,6 +40,27 @@ test("the current catalog and game pages agree on IDs, filters and new game navi
       assert.equal(page.split('href="../' + slug + '/index.html"').length, 2, name);
     }
   }
+
+  // Legacy v1 archive pages must also load guardian inside <head> (never inside <body> so migration preview stays clean).
+  const v1Index = fs.readFileSync(path.join(root, "v1", "index.html"), "utf8");
+  const v1IndexHead = (v1Index.match(/<head[^>]*>([\s\S]*?)<\/head>/i) || ["", ""])[1];
+  const v1IndexBody = (v1Index.match(/<body[^>]*>([\s\S]*?)<\/body>/i) || ["", ""])[1];
+  assert.ok(v1IndexHead.includes('src="../src/guardian-core.js"'), "v1/index.html head loads guardian-core");
+  assert.ok(v1IndexHead.includes('src="../src/guardian.js"'), "v1/index.html head loads guardian");
+  assert.equal(v1IndexBody.includes("guardian-core.js"), false, "v1/index.html body must not contain guardian scripts");
+
+  const v1Games = fs.readdirSync(path.join(root, "v1", "games"), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+  for (const slug of v1Games) {
+    const v1Page = fs.readFileSync(path.join(root, "v1", "games", slug, "index.html"), "utf8");
+    const head = (v1Page.match(/<head[^>]*>([\s\S]*?)<\/head>/i) || ["", ""])[1];
+    const body = (v1Page.match(/<body[^>]*>([\s\S]*?)<\/body>/i) || ["", ""])[1];
+    const gcIdx = head.indexOf('src="../../../src/guardian-core.js"');
+    const gIdx = head.indexOf('src="../../../src/guardian.js" data-game="' + slug + '"');
+    assert.ok(gcIdx >= 0 && gIdx > gcIdx, `v1/games/${slug} head loads guardian with data-game`);
+    assert.equal(body.includes("guardian-core.js"), false, `v1/games/${slug} body must not contain guardian scripts`);
+    assert.equal(body.includes("guardian.js"), false, `v1/games/${slug} body must not contain guardian scripts`);
+  }
 });
 
 test("favorites survive visits and clearing or disabling recent history", (t) => {

@@ -8,6 +8,10 @@
   const gameScript = document.querySelector('script[data-game]');
   const gameId = gameScript ? gameScript.dataset.game : 'portal';
   const isGamePage = gameId !== 'portal';
+  const guardianScript = document.currentScript || document.querySelector('script[src$="src/guardian.js"]');
+  const portalHref = guardianScript && guardianScript.getAttribute('src')
+    ? guardianScript.getAttribute('src').replace(/src\/guardian\.js(?:\?.*)?$/, 'index.html')
+    : '../../index.html';
   const tabId = 'tab-' + Math.random().toString(36).slice(2, 10);
 
   let memData = Core.normalize(null, Date.now());
@@ -397,7 +401,7 @@
           <h2>先做 ${need} 道脑力小挑战吧！</h2>
           <p>家长开启了「先益智，后街机」模式（今日已完成 ${ev.puzzlesSolved}/${ev.puzzleGoal} 关）。先去通关数独、数织、图形规律、拼词或迷宫，街机游乐场就会自动解锁哦！</p>
           <div class="g-actions">
-            <a class="g-btn g-primary" href="../../index.html">去挑选益智游戏</a>
+            <a class="g-btn g-primary" href="${portalHref}">去挑选益智游戏</a>
             <button type="button" class="g-btn" id="g-parent-open">家长设置</button>
           </div>
         </div>`;
@@ -429,8 +433,8 @@
     isLocked = locked;
     if (locked) {
       window.dispatchEvent(new CustomEvent('guardian:pause'));
-      const firstBtn = overlayEl && overlayEl.querySelector('button');
-      if (firstBtn) firstBtn.focus();
+      const firstFocusable = overlayEl && overlayEl.querySelector('a[href], button:not([disabled])');
+      if (firstFocusable) firstFocusable.focus();
     } else {
       window.dispatchEvent(new CustomEvent('guardian:resume'));
     }
@@ -445,7 +449,7 @@
     const insideOverlay = overlayEl && !overlayEl.hidden && overlayEl.contains(event.target);
     if (insideOverlay && (event.key === 'Tab' || event.key === 'Enter' || event.key === ' ')) {
       if (event.key === 'Tab') {
-        const focusables = [...overlayEl.querySelectorAll('button:not([disabled])')];
+        const focusables = [...overlayEl.querySelectorAll('a[href], button:not([disabled])')];
         if (focusables.length) {
           const idx = focusables.indexOf(document.activeElement);
           const nextIdx = event.shiftKey
@@ -687,9 +691,11 @@
     });
 
     dialogEl.querySelector('#gd-bypass-curfew').addEventListener('click', () => {
-      curfewBypassUntil = Date.now() + 30 * 60000;
+      const nowBypass = Date.now();
+      curfewBypassUntil = nowBypass + 30 * 60000;
+      writeData(Core.bypassCurfew(readData(nowBypass), nowBypass, 30));
       msgEl.style.color = '#1b6e49';
-      msgEl.textContent = '已在本页临时放行 30 分钟。';
+      msgEl.textContent = '已全站临时放行宵禁 30 分钟。';
       refreshUi();
     });
 

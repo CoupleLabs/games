@@ -1583,6 +1583,27 @@
       clearPendingPromotion();
       render();
     });
+
+    let guardianPausedAt = null;
+    window.addEventListener("guardian:pause", function () {
+      if (guardianPausedAt === null) {
+        guardianPausedAt = Date.now();
+      }
+    });
+    window.addEventListener("guardian:resume", function () {
+      if (guardianPausedAt === null) {
+        return;
+      }
+      const pausedMs = Math.max(0, Date.now() - guardianPausedAt);
+      guardianPausedAt = null;
+      if (
+        state.puzzleRuntime.run &&
+        !state.puzzleRuntime.run.finishedAt &&
+        typeof progressCore.shiftPuzzleStartTime === "function"
+      ) {
+        state.puzzleRuntime.run = progressCore.shiftPuzzleStartTime(state.puzzleRuntime.run, pausedMs);
+      }
+    });
   }
 
   function init() {
