@@ -410,6 +410,22 @@
     return { a, b, answer: a * b };
   }
 
+  function verifyParentGate(data, input, currentGate) {
+    const trimmed = String(input == null ? '' : input).trim();
+    const settings = data && data.settings;
+    const hasPin = Boolean(settings && settings.pinHash && settings.pinSalt);
+    if (hasPin) {
+      if (checkPin(data, trimmed)) {
+        return { ok: true, error: '' };
+      }
+      return { ok: false, error: '密码不正确，请重试。' };
+    }
+    if (currentGate && /^\d+$/.test(trimmed) && Number(trimmed) === currentGate.answer) {
+      return { ok: true, error: '' };
+    }
+    return { ok: false, error: '答案不对，请再算一次。' };
+  }
+
   function weeklyReport(data, now = Date.now()) {
     const state = data && data.settings ? data : normalize(data, now);
     const base = toDate(now);
@@ -459,6 +475,7 @@
     clearPin,
     checkPin,
     makeGateQuestion,
+    verifyParentGate,
     weeklyReport,
   };
 });

@@ -507,26 +507,19 @@
             </div>
             <div class="gd-error" id="gd-auth-err" role="alert"></div>
           </div>
-          ${hasPin ? '<p class="gd-note">忘记密码？可使用 <button type="button" class="g-btn" id="gd-forgot">乘法题重设</button></p>' : ''}
+          ${hasPin ? '<p class="gd-note">已启用 4 位家长密码保护。如需取消或修改密码，请验证进入后在下方密码栏操作。</p>' : ''}
         </div>`;
 
       const inputEl = dialogEl.querySelector('#gd-auth-input');
       const errEl = dialogEl.querySelector('#gd-auth-err');
       const submitAuth = () => {
-        const val = inputEl.value.trim();
-        if (hasPin) {
-          if (Core.checkPin(data, val)) {
-            parentAuthed = true;
-            renderParentDialog();
-          } else {
-            errEl.textContent = '密码不正确，请重试。';
-          }
-        } else if (Number(val) === currentGate.answer) {
+        const result = Core.verifyParentGate(data, inputEl.value, currentGate);
+        if (result.ok) {
           parentAuthed = true;
           currentGate = null;
           renderParentDialog();
         } else {
-          errEl.textContent = '答案不对，请再算一次。';
+          errEl.textContent = result.error;
         }
       };
 
@@ -538,38 +531,21 @@
         }
       });
       dialogEl.querySelector('#gd-close').addEventListener('click', () => dialogEl.close());
-      const forgotBtn = dialogEl.querySelector('#gd-forgot');
-      if (forgotBtn) {
-        forgotBtn.addEventListener('click', () => {
-          currentGate = Core.makeGateQuestion();
-          dialogEl.querySelector('.gd-gate p').textContent = `找回密码验证：请计算 ${currentGate.a} × ${currentGate.b} = ?`;
-          inputEl.type = 'number';
-          inputEl.placeholder = '输入乘积';
-          inputEl.value = '';
-          errEl.textContent = '';
-          const oldBtn = dialogEl.querySelector('#gd-auth-submit');
-          const newBtn = oldBtn.cloneNode(true);
-          oldBtn.replaceWith(newBtn);
-          newBtn.addEventListener('click', () => {
-            if (Number(inputEl.value.trim()) === currentGate.answer) {
-              writeData(Core.clearPin(readData(Date.now())));
-              parentAuthed = true;
-              currentGate = null;
-              renderParentDialog();
-            } else {
-              errEl.textContent = '答案不对，请再算一次。';
-            }
-          });
-        });
-      }
       setTimeout(() => inputEl.focus(), 20);
       return;
     }
 
+    const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const manifestTitles = {};
+    if (typeof window !== 'undefined' && Array.isArray(window.GAMES_MANIFEST)) {
+      window.GAMES_MANIFEST.forEach((item) => {
+        if (item && item.id && item.title) manifestTitles[item.id] = item.title;
+      });
+    }
     const report = Core.weeklyReport(data, now);
     const rowsHtml = report.slice().reverse().map((r) => {
       const games = r.topGames.length
-        ? r.topGames.map((g) => `${g.id} ${g.minutes}分`).join(' / ')
+        ? r.topGames.map((g) => `${escapeHtml(manifestTitles[g.id] || g.id)} ${g.minutes}分`).join(' / ')
         : '—';
       return `<tr><td>${r.date}</td><td>${r.minutes} 分钟</td><td>${r.puzzlesSolved || 0} 关</td><td>${games}</td></tr>`;
     }).join('');

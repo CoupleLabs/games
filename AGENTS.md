@@ -31,4 +31,4 @@
 
 ## External account operations
 
-- Before external account operations, read and follow `/Users/guojian/Workspace/naijoug/AGENTS.md`. Preserve and follow this reference in worktrees and temporary checkouts created from this project.
+- Before external account operations, read and follow `~/Workspace/naijoug/AGENTS.md`. Preserve and follow this reference in worktrees and temporary checkouts created from this project.

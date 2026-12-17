@@ -123,6 +123,17 @@ test('PIN hashing/verification and multiplication gate question work determinist
   assert.ok(q.a >= 12 && q.a <= 39);
   assert.ok(q.b >= 11 && q.b <= 19);
   assert.equal(q.answer, q.a * q.b);
+
+  // When PIN is set, multiplication answer cannot bypass the gate
+  assert.equal(G.verifyParentGate(withPin, String(q.answer), q).ok, false);
+  assert.equal(G.verifyParentGate(withPin, '0000', q).ok, false);
+  assert.equal(G.verifyParentGate(withPin, '2580', q).ok, true);
+
+  // Without PIN, strict digit match on gate answer is required
+  assert.equal(G.verifyParentGate(base, '', q).ok, false);
+  assert.equal(G.verifyParentGate(base, 'abc', q).ok, false);
+  assert.equal(G.verifyParentGate(base, String(q.answer + 1), q).ok, false);
+  assert.equal(G.verifyParentGate(base, String(q.answer), q).ok, true);
 });
 
 test('normalize clamps out-of-range settings, prunes days older than 14 days, and weeklyReport spans 7 days', () => {
