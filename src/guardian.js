@@ -751,8 +751,9 @@
       overlayEl.hidden = true;
       setLocked(false);
       if (ev.status === 'warn' && !pillDismissed) {
-        const minLeft = Math.min(formatMinutes(ev.remainingDailyMs), formatMinutes(ev.remainingSessionMs));
-        pillTextEl.textContent = `今天还能玩 ${minLeft} 分钟`;
+        pillTextEl.textContent = ev.remainingSessionMs < ev.remainingDailyMs
+          ? `再玩 ${formatMinutes(ev.remainingSessionMs)} 分钟就要休息啦`
+          : `今天还能玩 ${formatMinutes(ev.remainingDailyMs)} 分钟`;
         pillEl.hidden = false;
       } else {
         pillEl.hidden = true;

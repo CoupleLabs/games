@@ -102,3 +102,22 @@ test('retry never overwrites a newer snapshot from another tab', () => {
   p.advance(1);
   assert.equal(p.storage.getItem(Core.STORAGE_KEY), other);
 });
+
+test('reminder distinguishes an upcoming break from the daily limit', () => {
+  const p = page({ used: 839000, session: 839000 });
+  const pill = p.elements['guardian-pill'];
+  assert.equal(pill.hidden, true);
+  p.advance(1);
+  assert.equal(p.api.status().remainingDailyMs, 31 * 60000);
+  assert.equal(pill.hidden, false);
+  assert.equal(pill.children[0].textContent, '再玩 1 分钟就要休息啦');
+});
+
+test('reminder uses the daily label when the daily limit comes first or ties', () => {
+  for (const [used, session, minutes] of [[42, 0, 3], [44, 14, 1]]) {
+    const p = page({ used: used * 60000, session: session * 60000 });
+    const pill = p.elements['guardian-pill'];
+    assert.equal(pill.hidden, false);
+    assert.equal(pill.children[0].textContent, `今天还能玩 ${minutes} 分钟`);
+  }
+});
