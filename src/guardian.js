@@ -16,6 +16,8 @@
 
   let memData = Core.normalize(null, Date.now());
   let storageAvailable = true;
+  let lastStoredRaw;
+  const storageWarning = '浏览器暂时无法保存，计时和更改仅在本页生效。';
   let lastInputAt = Date.now();
   let lastTickAt = Date.now();
   let pillDismissed = false;
@@ -26,23 +28,31 @@
   let curfewBypassUntil = 0;
 
   function readData(now) {
-    try {
-      const raw = root.localStorage.getItem(Core.STORAGE_KEY);
-      storageAvailable = true;
-      const parsed = raw ? JSON.parse(raw) : null;
-      memData = Core.normalize(parsed, now);
-      return memData;
-    } catch {
-      storageAvailable = false;
-      memData = Core.normalize(memData, now);
-      return memData;
+    // A readable but stale snapshot must not undo a failed write.
+    if (storageAvailable) {
+      try {
+        const raw = root.localStorage.getItem(Core.STORAGE_KEY);
+        memData = Core.normalize(raw ? JSON.parse(raw) : null, now);
+        lastStoredRaw = raw;
+        return memData;
+      } catch {
+        storageAvailable = false;
+      }
     }
+    memData = Core.normalize(memData, now);
+    return memData;
   }
 
   function writeData(next) {
     memData = next;
     try {
-      root.localStorage.setItem(Core.STORAGE_KEY, JSON.stringify(next));
+      // Retry only against the known snapshot, never overwrite another tab's updates.
+      if (!storageAvailable && root.localStorage.getItem(Core.STORAGE_KEY) !== lastStoredRaw) {
+        return false;
+      }
+      const raw = JSON.stringify(next);
+      root.localStorage.setItem(Core.STORAGE_KEY, raw);
+      lastStoredRaw = raw;
       storageAvailable = true;
       return true;
     } catch {
@@ -570,7 +580,7 @@
           <h2>家长控制中心</h2>
           <button type="button" class="g-btn" id="gd-close">完成</button>
         </div>
-        ${!storageAvailable ? '<p class="gd-error">浏览器当前禁止本地存储，更改仅在本页生效。</p>' : ''}
+        <p class="gd-error" id="gd-storage-warning" ${storageAvailable ? 'hidden' : ''}>${storageWarning}</p>
         <div class="gd-row">
           <label for="gd-enabled">启用全站防沉迷（取消勾选即关闭）</label>
           <input type="checkbox" id="gd-enabled" ${s.enabled ? 'checked' : ''}>
@@ -637,6 +647,13 @@
       </div>`;
 
     const msgEl = dialogEl.querySelector('#gd-msg');
+    function saveParentChange(updated, message) {
+      const saved = writeData(updated);
+      dialogEl.querySelector('#gd-storage-warning').hidden = saved;
+      msgEl.style.color = saved ? '#1b6e49' : '#c62828';
+      msgEl.textContent = saved ? message : '更改已在本页生效，未保存到浏览器。';
+      refreshUi();
+    }
 
     dialogEl.querySelector('#gd-save').addEventListener('click', () => {
       const nowSave = Date.now();
@@ -669,34 +686,22 @@
         updated = withPin;
       }
 
-      writeData(updated);
-      msgEl.style.color = '#1b6e49';
-      msgEl.textContent = '设置已保存。';
-      refreshUi();
+      saveParentChange(updated, '设置已保存。');
     });
 
     dialogEl.querySelector('#gd-grant').addEventListener('click', () => {
       const nowGrant = Date.now();
-      writeData(Core.parentGrant(readData(nowGrant), nowGrant, 10));
-      msgEl.style.color = '#1b6e49';
-      msgEl.textContent = '已为今天增加 10 分钟额度。';
-      refreshUi();
+      saveParentChange(Core.parentGrant(readData(nowGrant), nowGrant, 10), '已为今天增加 10 分钟额度。');
     });
 
     dialogEl.querySelector('#gd-end-break').addEventListener('click', () => {
-      writeData(Core.endBreak(readData(Date.now())));
-      msgEl.style.color = '#1b6e49';
-      msgEl.textContent = '已结束当前护眼休息。';
-      refreshUi();
+      saveParentChange(Core.endBreak(readData(Date.now())), '已结束当前护眼休息。');
     });
 
     dialogEl.querySelector('#gd-bypass-curfew').addEventListener('click', () => {
       const nowBypass = Date.now();
       curfewBypassUntil = nowBypass + 30 * 60000;
-      writeData(Core.bypassCurfew(readData(nowBypass), nowBypass, 30));
-      msgEl.style.color = '#1b6e49';
-      msgEl.textContent = '已全站临时放行宵禁 30 分钟。';
-      refreshUi();
+      saveParentChange(Core.bypassCurfew(readData(nowBypass), nowBypass, 30), '已全站临时放行宵禁 30 分钟。');
     });
 
     const resetPinBtn = dialogEl.querySelector('#gd-reset-pin');
@@ -746,8 +751,9 @@
       overlayEl.hidden = true;
       setLocked(false);
       if (ev.status === 'warn' && !pillDismissed) {
-        const minLeft = Math.min(formatMinutes(ev.remainingDailyMs), formatMinutes(ev.remainingSessionMs));
-        pillTextEl.textContent = `今天还能玩 ${minLeft} 分钟`;
+        pillTextEl.textContent = ev.remainingSessionMs < ev.remainingDailyMs
+          ? `再玩 ${formatMinutes(ev.remainingSessionMs)} 分钟就要休息啦`
+          : `今天还能玩 ${formatMinutes(ev.remainingDailyMs)} 分钟`;
         pillEl.hidden = false;
       } else {
         pillEl.hidden = true;
