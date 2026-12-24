@@ -11,7 +11,7 @@
 | `src/style.css` | 门户和当前游戏共用的基础样式、统一顶部返回栏（`.page-topbar`）及窄屏隐藏侧栏规则 |
 | `src/portal.js`、`src/portal.css`、`src/arcade.svg` | 首页静态卡片的搜索、筛选、随机启动、今日脑力小任务、星级徽章、设置及样式 |
 | `src/library.js` | 管理大厅偏好、进度与星级汇总（`mini-games:progress-summary:v1`）、每日三项均衡脑力任务（`dailyQuests`）与页面访问记录 |
-| `src/guardian-core.js`、`src/guardian.js` | 全站防沉迷纯逻辑（含单次护眼休息、每日上限、晚间宵禁、`session.curfewBypassUntil` 跨页临时放行与可选「先益智，后街机」`puzzle_gate`）与 DOM 护眼遮罩/家长控制面板（覆盖大厅、32 款正式游戏与 `v1/` 18 个归档页共 51 个 HTML 页面，存储键 `mini-games:guardian:v1`、`mini-games:guardian:lease`） |
+| `src/guardian-core.js`、`src/guardian-quiz.js`、`src/guardian.js` | 全站防沉迷纯逻辑（单次护眼休息、每日上限、晚间宵禁、`session.curfewBypassUntil` 跨页放行、默认课前闯关 `puzzleGateScope: 'all' \| 'arcade'`、每日一次满时答题奖励 `claimStudyBonus` 与三科答题统计）、45 题内联 SVG 图文题库（数学速算奥数 15 题、语文故事好词好句 15 题、KET 英语 15 题）与护眼遮罩/趣味小课堂弹窗/家长控制面板（覆盖大厅、32 款正式游戏与 `v1/` 18 个归档页共 51 个 HTML 页面，存储键 `mini-games:guardian:v1`、`mini-games:guardian:lease`） |
 | `src/kids-audio.js`、`src/kids-shell.js`、`src/kids-shell.css` | 零依赖轻柔 WebAudio 音效合成器（含音阶 `note` 与 `guardian:pause` 挂起）、通关彩带提示、静音按钮挂载与统一进度/益智通关上报（`KidsShell.reportProgress` 联动 `GameLibrary.report` 与 `Guardian.recordSolve`） |
 | `src/play.css` | 五子棋、黑白棋、扫雷和贪吃蛇的页面布局与共用控件样式 |
 | `src/sidebar.js` | 尚未接入页面的侧栏模块；当前游戏使用 HTML 内联导航 |

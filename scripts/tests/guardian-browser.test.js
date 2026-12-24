@@ -10,6 +10,7 @@ function page({ used = 0, session = 0, mode = 'normal' } = {}) {
   let now = new Date(2026, 11, 19, 10).getTime();
   const key = Core.localDateKey(now);
   const store = new Map([[Core.STORAGE_KEY, JSON.stringify({
+    settings: { puzzleFirstEnabled: false, quizSchemaVersion: 2 },
     days: { [key]: { usedMs: used } }, session: { activeMs: session, lastActiveAt: now },
   })]]);
   const storage = {
@@ -79,6 +80,9 @@ test('readable stale storage cannot reset play time or cancel a break', () => {
 test('normal storage and completely blocked storage both count active play', () => {
   for (const mode of ['normal', 'blocked']) {
     const p = page({ mode });
+    if (mode === 'blocked') {
+      for (let i = 0; i < Core.DEFAULTS.puzzleGoal; i++) p.api.recordSolve('sudoku');
+    }
     p.advance(65);
     assert.equal(p.api.today().usedMs, 65000);
   }

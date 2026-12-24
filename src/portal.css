@@ -69,6 +69,19 @@ h1 { font-size: clamp(44px, 6.2vw, 76px); letter-spacing: -.065em; line-height: 
 }
 .dq-head strong { color: #ffe299; font-size: 16px; }
 .dq-head span { color: var(--muted); font-size: 13px; }
+#guardian-quiz-open,
+.dq-quiz-btn {
+  background: linear-gradient(135deg, #2b2310, #172d24);
+  border-color: #f5b963;
+  color: #ffe7a8;
+  font-weight: 700;
+}
+.dq-quiz-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+  margin-left: auto;
+}
 .dq-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

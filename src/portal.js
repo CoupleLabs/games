@@ -87,6 +87,19 @@
     if ($("dq-progress")) {
       $("dq-progress").textContent = `今日已完成 ${doneCount}/3 项推荐脑力训练`;
     }
+    const quizBtn = $("dq-open-quiz");
+    if (quizBtn) {
+      const qs = (todayInfo && todayInfo.quizSubjects) || { math: 0, chinese: 0, english: 0 };
+      const qTotal = (todayInfo && todayInfo.quizSolved) || 0;
+      quizBtn.textContent = qTotal > 0
+        ? `🎓 趣味小课堂 · 已学 ${qTotal} 题（数${qs.math || 0}·语${qs.chinese || 0}·英${qs.english || 0}）`
+        : "🎓 语数英图文闯关（速算 · 故事 · KET）";
+      quizBtn.onclick = () => {
+        if (window.Guardian && typeof window.Guardian.openQuiz === "function") {
+          window.Guardian.openQuiz();
+        }
+      };
+    }
     wrap.hidden = false;
   }
 
@@ -225,6 +238,7 @@
       render();
     }
   });
+  window.addEventListener("guardian:quiz-solved", refreshQuests);
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) load();
     render();

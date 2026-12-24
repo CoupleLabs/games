@@ -16,6 +16,8 @@
   const ID_RE = /^[a-z0-9-]+$/;
   const PIN_RE = /^\d{4}$/;
   const ARCADE_GAMES = Object.freeze(['circus', 'snake', 'breakout', 'invaders', 'pong', 'skyfall']);
+  const QUIZ_SUBJECTS = Object.freeze(['math', 'chinese', 'english']);
+  const MAX_SEEN_QUIZ_IDS = 90;
 
   const DEFAULTS = Object.freeze({
     enabled: true,
@@ -26,8 +28,11 @@
     curfewStart: '21:00',
     curfewEnd: '07:30',
     graceMinutes: 2,
-    puzzleFirstEnabled: false,
-    puzzleGoal: 2,
+    puzzleFirstEnabled: true,
+    puzzleGateScope: 'all',
+    puzzleGoal: 3,
+    studyBonusMinutes: 5,
+    quizSchemaVersion: 2,
     pinHash: null,
     pinSalt: null,
   });
@@ -94,6 +99,15 @@
     return current >= start || current < end;
   }
 
+  function normalizeQuizSubjects(raw) {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    return {
+      math: Math.floor(nonNegative(src.math)),
+      chinese: Math.floor(nonNegative(src.chinese)),
+      english: Math.floor(nonNegative(src.english)),
+    };
+  }
+
   function createEmptyDay() {
     return {
       usedMs: 0,
@@ -102,6 +116,9 @@
       extraMs: 0,
       puzzlesSolved: 0,
       solvedGames: [],
+      quizSolved: 0,
+      quizSubjects: { math: 0, chinese: 0, english: 0 },
+      studyBonusUsed: false,
     };
   }
 
@@ -115,6 +132,7 @@
       : DEFAULTS.curfewEnd;
     const hasPin = typeof s.pinHash === 'string' && s.pinHash.length > 0 &&
       typeof s.pinSalt === 'string' && s.pinSalt.length > 0;
+    const puzzleGateScope = s.puzzleGateScope === 'arcade' ? 'arcade' : 'all';
     return {
       enabled: s.enabled !== false,
       sessionMinutes: clamp(s.sessionMinutes, 5, 60, DEFAULTS.sessionMinutes),
@@ -124,8 +142,11 @@
       curfewStart,
       curfewEnd,
       graceMinutes: clamp(s.graceMinutes, 0, 5, DEFAULTS.graceMinutes),
-      puzzleFirstEnabled: Boolean(s.puzzleFirstEnabled),
+      puzzleFirstEnabled: s.puzzleFirstEnabled !== false,
+      puzzleGateScope,
       puzzleGoal: clamp(s.puzzleGoal, 1, 5, DEFAULTS.puzzleGoal),
+      studyBonusMinutes: clamp(s.studyBonusMinutes, 0, 15, DEFAULTS.studyBonusMinutes),
+      quizSchemaVersion: 2,
       pinHash: hasPin ? s.pinHash : null,
       pinSalt: hasPin ? s.pinSalt : null,
     };
@@ -133,7 +154,15 @@
 
   function normalize(raw, now = Date.now()) {
     const src = raw && typeof raw === 'object' ? raw : {};
-    const settings = normalizeSettings(src.settings);
+    const isLegacyStoredV1 = Boolean(
+      src.version === 1 && (!src.settings || !src.settings.quizSchemaVersion)
+    );
+    const rawSettings = src.settings && typeof src.settings === 'object' ? src.settings : {};
+    const settings = normalizeSettings(
+      isLegacyStoredV1
+        ? { ...rawSettings, puzzleFirstEnabled: true, quizSchemaVersion: 2 }
+        : rawSettings
+    );
     const today = toDate(now);
     const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
     const cutoffMs = todayStart - RETENTION_DAYS * 86400000;
@@ -162,11 +191,17 @@
           extraMs: nonNegative(entry && entry.extraMs),
           puzzlesSolved: Math.floor(nonNegative(entry && entry.puzzlesSolved)),
           solvedGames,
+          quizSolved: Math.floor(nonNegative(entry && entry.quizSolved)),
+          quizSubjects: normalizeQuizSubjects(entry && entry.quizSubjects),
+          studyBonusUsed: Boolean(entry && entry.studyBonusUsed),
         };
       }
     }
 
     const sess = src.session && typeof src.session === 'object' ? src.session : {};
+    const rawSeen = src.quiz && Array.isArray(src.quiz.seenIds) ? src.quiz.seenIds : [];
+    const seenIds = [...new Set(rawSeen.filter((id) => typeof id === 'string' && ID_RE.test(id)))].slice(-MAX_SEEN_QUIZ_IDS);
+
     return {
       version: 1,
       settings,
@@ -176,6 +211,9 @@
         breakUntil: nonNegative(sess.breakUntil),
         lastActiveAt: nonNegative(sess.lastActiveAt),
         curfewBypassUntil: nonNegative(sess.curfewBypassUntil),
+      },
+      quiz: {
+        seenIds,
       },
     };
   }
@@ -190,6 +228,9 @@
         extraMs: d.extraMs,
         puzzlesSolved: Math.floor(nonNegative(d.puzzlesSolved)),
         solvedGames: Array.isArray(d.solvedGames) ? d.solvedGames.slice() : [],
+        quizSolved: Math.floor(nonNegative(d.quizSolved)),
+        quizSubjects: normalizeQuizSubjects(d.quizSubjects),
+        studyBonusUsed: Boolean(d.studyBonusUsed),
       };
     }
     return {
@@ -197,6 +238,9 @@
       settings: { ...data.settings },
       days,
       session: { ...data.session },
+      quiz: {
+        seenIds: Array.isArray(data.quiz && data.quiz.seenIds) ? data.quiz.seenIds.slice() : [],
+      },
     };
   }
 
@@ -223,7 +267,11 @@
     const breakRemainingMs = Math.max(0, state.session.breakUntil - now);
     const puzzlesSolved = Math.floor(nonNegative(day.puzzlesSolved));
     const puzzleGoal = settings.puzzleGoal || DEFAULTS.puzzleGoal;
+    const puzzleGateScope = settings.puzzleGateScope === 'arcade' ? 'arcade' : 'all';
     const arcadeUnlocked = !settings.puzzleFirstEnabled || puzzlesSolved >= puzzleGoal;
+    const isGatedGame = Boolean(
+      gameId && gameId !== 'portal' && (puzzleGateScope === 'arcade' ? isArcadeGame(gameId) : true)
+    );
 
     const curfewBypassed = now < nonNegative(state.session && state.session.curfewBypassUntil);
     let status = 'ok';
@@ -235,22 +283,30 @@
       status = 'daily';
     } else if (now < state.session.breakUntil) {
       status = 'break';
-    } else if (!arcadeUnlocked && isArcadeGame(gameId)) {
+    } else if (!arcadeUnlocked && isGatedGame) {
       status = 'puzzle_gate';
     } else if (remainingDailyMs <= 3 * 60000 || remainingSessionMs <= 60000) {
       status = 'warn';
     }
 
     const canGrace = status === 'daily' && !day.graceUsed && settings.graceMinutes > 0;
+    const studyBonusMinutes = clamp(settings.studyBonusMinutes, 0, 15, DEFAULTS.studyBonusMinutes);
+    const canStudyBonus = status === 'daily' && !day.studyBonusUsed && studyBonusMinutes > 0;
+    const quizSubjects = normalizeQuizSubjects(day.quizSubjects);
     return {
       status,
       remainingDailyMs,
       remainingSessionMs,
       breakRemainingMs,
       canGrace,
+      canStudyBonus,
       puzzlesSolved,
       puzzleGoal,
+      puzzleGateScope,
+      studyBonusMinutes,
       arcadeUnlocked,
+      quizSolved: Math.floor(nonNegative(day.quizSolved)),
+      quizSubjects,
     };
   }
 
@@ -359,6 +415,44 @@
     return next;
   }
 
+  function recordQuizSolve(data, payload, now = Date.now()) {
+    const next = cloneData(data && data.settings ? data : normalize(data, now));
+    const info = payload && typeof payload === 'object' ? payload : {};
+    const questionId = typeof info.questionId === 'string' && ID_RE.test(info.questionId) ? info.questionId : null;
+    const subject = QUIZ_SUBJECTS.includes(info.subject) ? info.subject : null;
+    if (!questionId || !subject) return next;
+
+    const key = localDateKey(now);
+    if (!next.days[key]) next.days[key] = createEmptyDay();
+    const day = next.days[key];
+    day.quizSolved = Math.floor(nonNegative(day.quizSolved)) + 1;
+    day.quizSubjects = normalizeQuizSubjects(day.quizSubjects);
+    day.quizSubjects[subject] += 1;
+    day.puzzlesSolved = Math.floor(nonNegative(day.puzzlesSolved)) + 1;
+    const tag = `quiz-${subject}`;
+    if (!day.solvedGames.includes(tag)) {
+      day.solvedGames.push(tag);
+    }
+
+    const seen = Array.isArray(next.quiz && next.quiz.seenIds) ? next.quiz.seenIds.filter((id) => id !== questionId) : [];
+    seen.push(questionId);
+    next.quiz = { seenIds: seen.slice(-MAX_SEEN_QUIZ_IDS) };
+    return next;
+  }
+
+  function claimStudyBonus(data, now = Date.now()) {
+    const next = cloneData(data && data.settings ? data : normalize(data, now));
+    const ev = evaluate(next, now);
+    if (!ev.canStudyBonus) return next;
+    const key = localDateKey(now);
+    if (!next.days[key]) next.days[key] = createEmptyDay();
+    const limit = dailyLimitMs(now, next.settings, next.days[key]);
+    const overshoot = Math.max(0, next.days[key].usedMs - limit);
+    next.days[key].studyBonusUsed = true;
+    next.days[key].extraMs += overshoot + next.settings.studyBonusMinutes * 60000;
+    return next;
+  }
+
   function fnv1a32(str) {
     let hash = 0x811c9dc5;
     for (let i = 0; i < str.length; i += 1) {
@@ -410,22 +504,6 @@
     return { a, b, answer: a * b };
   }
 
-  function verifyParentGate(data, input, currentGate) {
-    const trimmed = String(input == null ? '' : input).trim();
-    const settings = data && data.settings;
-    const hasPin = Boolean(settings && settings.pinHash && settings.pinSalt);
-    if (hasPin) {
-      if (checkPin(data, trimmed)) {
-        return { ok: true, error: '' };
-      }
-      return { ok: false, error: '密码不正确，请重试。' };
-    }
-    if (currentGate && /^\d+$/.test(trimmed) && Number(trimmed) === currentGate.answer) {
-      return { ok: true, error: '' };
-    }
-    return { ok: false, error: '答案不对，请再算一次。' };
-  }
-
   function weeklyReport(data, now = Date.now()) {
     const state = data && data.settings ? data : normalize(data, now);
     const base = toDate(now);
@@ -446,6 +524,8 @@
         date: key,
         minutes: Math.round(usedMs / 60000),
         puzzlesSolved: day ? Math.floor(nonNegative(day.puzzlesSolved)) : 0,
+        quizSolved: day ? Math.floor(nonNegative(day.quizSolved)) : 0,
+        quizSubjects: normalizeQuizSubjects(day && day.quizSubjects),
         topGames,
       });
     }
@@ -456,6 +536,7 @@
     STORAGE_KEY,
     LEASE_KEY,
     ARCADE_GAMES,
+    QUIZ_SUBJECTS,
     DEFAULTS,
     isArcadeGame,
     localDateKey,
@@ -470,12 +551,13 @@
     endBreak,
     bypassCurfew,
     recordPuzzleSolve,
+    recordQuizSolve,
+    claimStudyBonus,
     hashPin,
     setPin,
     clearPin,
     checkPin,
     makeGateQuestion,
-    verifyParentGate,
     weeklyReport,
   };
 });

@@ -23,18 +23,22 @@ test("the current catalog and game pages agree on IDs, filters and new game navi
   assert.equal(tagged("kids").length, 13);
   const libIndex = html.indexOf('src="./src/library.js"');
   const gcIndex = html.indexOf('src="./src/guardian-core.js"');
+  const gqIndex = html.indexOf('src="./src/guardian-quiz.js"');
   const gIndex = html.indexOf('src="./src/guardian.js"');
-  assert.ok(libIndex > 0 && gcIndex > libIndex && gIndex > gcIndex, "portal loads guardian after library");
+  assert.ok(libIndex > 0 && gcIndex > libIndex && gqIndex > gcIndex && gIndex > gqIndex, "portal loads guardian-quiz between guardian-core and guardian");
   assert.equal(html.split('src="./src/guardian-core.js"').length, 2, "portal guardian-core once");
+  assert.equal(html.split('src="./src/guardian-quiz.js"').length, 2, "portal guardian-quiz once");
   assert.equal(html.split('src="./src/guardian.js"').length, 2, "portal guardian once");
   for (const name of names) {
     const page = fs.readFileSync(path.join(root, "games", name, "index.html"), "utf8");
     const pLib = page.indexOf('src="../../src/library.js" data-game="' + name + '"');
     const pGc = page.indexOf('src="../../src/guardian-core.js"');
+    const pGq = page.indexOf('src="../../src/guardian-quiz.js"');
     const pG = page.indexOf('src="../../src/guardian.js"');
     assert.ok(pLib > 0, name);
-    assert.ok(pGc > pLib && pG > pGc, name + " loads guardian after library");
+    assert.ok(pGc > pLib && pGq > pGc && pG > pGq, name + " loads guardian-quiz between guardian-core and guardian");
     assert.equal(page.split('src="../../src/guardian-core.js"').length, 2, name + " guardian-core once");
+    assert.equal(page.split('src="../../src/guardian-quiz.js"').length, 2, name + " guardian-quiz once");
     assert.equal(page.split('src="../../src/guardian.js"').length, 2, name + " guardian once");
     for (const slug of ["slider", "reversi", "gomoku", "circus"]) {
       assert.equal(page.split('href="../' + slug + '/index.html"').length, 2, name);
@@ -46,8 +50,10 @@ test("the current catalog and game pages agree on IDs, filters and new game navi
   const v1IndexHead = (v1Index.match(/<head[^>]*>([\s\S]*?)<\/head>/i) || ["", ""])[1];
   const v1IndexBody = (v1Index.match(/<body[^>]*>([\s\S]*?)<\/body>/i) || ["", ""])[1];
   assert.ok(v1IndexHead.includes('src="../src/guardian-core.js"'), "v1/index.html head loads guardian-core");
+  assert.ok(v1IndexHead.includes('src="../src/guardian-quiz.js"'), "v1/index.html head loads guardian-quiz");
   assert.ok(v1IndexHead.includes('src="../src/guardian.js"'), "v1/index.html head loads guardian");
   assert.equal(v1IndexBody.includes("guardian-core.js"), false, "v1/index.html body must not contain guardian scripts");
+  assert.equal(v1IndexBody.includes("guardian-quiz.js"), false, "v1/index.html body must not contain guardian-quiz");
 
   const v1Games = fs.readdirSync(path.join(root, "v1", "games"), { withFileTypes: true })
     .filter((entry) => entry.isDirectory()).map((entry) => entry.name);
@@ -56,9 +62,11 @@ test("the current catalog and game pages agree on IDs, filters and new game navi
     const head = (v1Page.match(/<head[^>]*>([\s\S]*?)<\/head>/i) || ["", ""])[1];
     const body = (v1Page.match(/<body[^>]*>([\s\S]*?)<\/body>/i) || ["", ""])[1];
     const gcIdx = head.indexOf('src="../../../src/guardian-core.js"');
+    const gqIdx = head.indexOf('src="../../../src/guardian-quiz.js"');
     const gIdx = head.indexOf('src="../../../src/guardian.js" data-game="' + slug + '"');
-    assert.ok(gcIdx >= 0 && gIdx > gcIdx, `v1/games/${slug} head loads guardian with data-game`);
+    assert.ok(gcIdx >= 0 && gqIdx > gcIdx && gIdx > gqIdx, `v1/games/${slug} head loads guardian-core, guardian-quiz, and guardian with data-game`);
     assert.equal(body.includes("guardian-core.js"), false, `v1/games/${slug} body must not contain guardian scripts`);
+    assert.equal(body.includes("guardian-quiz.js"), false, `v1/games/${slug} body must not contain guardian-quiz`);
     assert.equal(body.includes("guardian.js"), false, `v1/games/${slug} body must not contain guardian scripts`);
   }
 });

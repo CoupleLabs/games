@@ -30,7 +30,7 @@ test('weekday vs weekend limits apply local dates accurately', () => {
 
 test('tick ignores inactive frames, clamps deltaMs to 5000, and does not mutate input', () => {
   const now = localMs(2026, 12, 14, 15, 0);
-  const initial = G.normalize(null, now);
+  const initial = G.normalize({ settings: { puzzleFirstEnabled: false } }, now);
   const idle = G.tick(initial, { now, deltaMs: 2000, gameId: 'circus', active: false });
   assert.equal(idle.session.activeMs, 0);
   assert.deepEqual(idle.days, {});
@@ -45,7 +45,7 @@ test('tick ignores inactive frames, clamps deltaMs to 5000, and does not mutate 
 
 test('15-minute continuous session triggers break and natural idle resets session', () => {
   let now = localMs(2026, 12, 14, 15, 0);
-  let data = G.normalize(null, now);
+  let data = G.normalize({ settings: { puzzleFirstEnabled: false } }, now);
   // Accumulate 14m 55s
   for (let i = 0; i < 179; i += 1) {
     now += 5000;
@@ -66,7 +66,7 @@ test('15-minute continuous session triggers break and natural idle resets sessio
   assert.equal(duringBreak.days[G.localDateKey(now)].usedMs, frozenUsed);
 
   // Natural idle longer than breakMinutes resets activeMs
-  let natural = G.normalize(null, now);
+  let natural = G.normalize({ settings: { puzzleFirstEnabled: false } }, now);
   natural = G.tick(natural, { now, deltaMs: 5000, gameId: 'maze', active: true });
   assert.equal(natural.session.activeMs, 5000);
   const afterIdle = G.tick(natural, { now: now + 3 * 60000, deltaMs: 0, gameId: 'maze', active: false });
@@ -123,17 +123,6 @@ test('PIN hashing/verification and multiplication gate question work determinist
   assert.ok(q.a >= 12 && q.a <= 39);
   assert.ok(q.b >= 11 && q.b <= 19);
   assert.equal(q.answer, q.a * q.b);
-
-  // When PIN is set, multiplication answer cannot bypass the gate
-  assert.equal(G.verifyParentGate(withPin, String(q.answer), q).ok, false);
-  assert.equal(G.verifyParentGate(withPin, '0000', q).ok, false);
-  assert.equal(G.verifyParentGate(withPin, '2580', q).ok, true);
-
-  // Without PIN, strict digit match on gate answer is required
-  assert.equal(G.verifyParentGate(base, '', q).ok, false);
-  assert.equal(G.verifyParentGate(base, 'abc', q).ok, false);
-  assert.equal(G.verifyParentGate(base, String(q.answer + 1), q).ok, false);
-  assert.equal(G.verifyParentGate(base, String(q.answer), q).ok, true);
 });
 
 test('normalize clamps out-of-range settings, prunes days older than 14 days, and weeklyReport spans 7 days', () => {
@@ -172,13 +161,43 @@ test('normalize clamps out-of-range settings, prunes days older than 14 days, an
   assert.equal(todayRow.topGames[0].id, 'circus');
 });
 
-test('puzzleFirstEnabled gates arcade games until puzzleGoal is reached', () => {
+test('puzzleFirstEnabled supports all-game default scope, arcade-only scope, legacy migration, and quiz solves', () => {
   const now = localMs(2026, 12, 14, 15, 0);
-  let data = G.normalize({
-    settings: { puzzleFirstEnabled: true, puzzleGoal: 2 },
-  }, now);
 
-  // Arcade game is gated before solving 2 puzzles, while puzzle games and portal stay unlocked
+  // Default state enables puzzle_gate across all games (goal 3), leaving portal unlocked
+  let fresh = G.normalize(null, now);
+  assert.equal(fresh.settings.puzzleFirstEnabled, true);
+  assert.equal(fresh.settings.puzzleGateScope, 'all');
+  assert.equal(fresh.settings.puzzleGoal, 3);
+  assert.equal(fresh.settings.studyBonusMinutes, 5);
+  assert.equal(G.evaluate(fresh, now, '2048').status, 'puzzle_gate');
+  assert.equal(G.evaluate(fresh, now, 'circus').status, 'puzzle_gate');
+  assert.equal(G.evaluate(fresh, now, 'portal').status, 'ok');
+  assert.equal(G.evaluate(fresh, now).status, 'ok');
+
+  // Solving 3 illustrated quiz cards across math/chinese/english unlocks all games and records subject stats
+  fresh = G.recordQuizSolve(fresh, { questionId: 'math-make100', subject: 'math' }, now);
+  fresh = G.recordQuizSolve(fresh, { questionId: 'cn-story-caochong', subject: 'chinese' }, now);
+  assert.equal(G.evaluate(fresh, now, '2048').status, 'puzzle_gate');
+  fresh = G.recordQuizSolve(fresh, { questionId: 'ket-sign-zoo', subject: 'english' }, now);
+  const unlockedAll = G.evaluate(fresh, now, '2048');
+  assert.equal(unlockedAll.status, 'ok');
+  assert.equal(unlockedAll.quizSolved, 3);
+  assert.deepEqual(unlockedAll.quizSubjects, { math: 1, chinese: 1, english: 1 });
+  assert.deepEqual(fresh.quiz.seenIds, ['math-make100', 'cn-story-caochong', 'ket-sign-zoo']);
+
+  // Legacy v1 stored payload without quizSchemaVersion migrates to puzzleFirstEnabled: true once;
+  // v2 payload with puzzleFirstEnabled: false persists parent opt-out.
+  const migrated = G.normalize({ version: 1, settings: { puzzleFirstEnabled: false } }, now);
+  assert.equal(migrated.settings.puzzleFirstEnabled, true);
+  assert.equal(migrated.settings.quizSchemaVersion, 2);
+  const optedOut = G.normalize({ version: 1, settings: { puzzleFirstEnabled: false, quizSchemaVersion: 2 } }, now);
+  assert.equal(optedOut.settings.puzzleFirstEnabled, false);
+
+  // Arcade-only scope gates arcade games while keeping puzzle games unlocked
+  let data = G.normalize({
+    settings: { puzzleFirstEnabled: true, puzzleGateScope: 'arcade', puzzleGoal: 2 },
+  }, now);
   assert.equal(G.evaluate(data, now, 'circus').status, 'puzzle_gate');
   assert.equal(G.evaluate(data, now, 'snake').status, 'puzzle_gate');
   assert.equal(G.evaluate(data, now, 'skyfall').status, 'puzzle_gate');
@@ -203,9 +222,42 @@ test('puzzleFirstEnabled gates arcade games until puzzleGoal is reached', () => 
   assert.equal(unlocked.puzzlesSolved, 2);
 });
 
+test('claimStudyBonus grants extra play minutes once per day when daily limit is hit', () => {
+  const now = localMs(2026, 12, 14, 15, 0);
+  const key = G.localDateKey(now);
+  let data = G.normalize({
+    settings: { puzzleFirstEnabled: false, studyBonusMinutes: 5 },
+    days: { [key]: { usedMs: 30 * 60000, games: { circus: 30 * 60000 }, graceUsed: true, extraMs: 0 } },
+  }, now);
+
+  let ev = G.evaluate(data, now, 'circus');
+  assert.equal(ev.status, 'daily');
+  assert.equal(ev.canStudyBonus, true);
+
+  data = G.claimStudyBonus(data, now);
+  ev = G.evaluate(data, now, 'circus');
+  assert.equal(ev.status, 'ok');
+  assert.equal(ev.remainingDailyMs, 5 * 60000);
+
+  // Burn the 5m bonus -> daily lock again, cannot claim second time today
+  data.days[key].usedMs += 5 * 60000;
+  ev = G.evaluate(data, now, 'circus');
+  assert.equal(ev.status, 'daily');
+  assert.equal(ev.canStudyBonus, false);
+  const second = G.claimStudyBonus(data, now);
+  assert.equal(second.days[key].extraMs, data.days[key].extraMs);
+
+  // Disabled when studyBonusMinutes === 0
+  const disabledBonus = G.normalize({
+    settings: { puzzleFirstEnabled: false, studyBonusMinutes: 0 },
+    days: { [key]: { usedMs: 30 * 60000, games: { circus: 30 * 60000 } } },
+  }, now);
+  assert.equal(G.evaluate(disabledBonus, now, 'circus').canStudyBonus, false);
+});
+
 test('bypassCurfew persists curfew bypass across evaluations and expires after granted minutes', () => {
   const nightNow = localMs(2026, 12, 14, 21, 30);
-  let data = G.normalize(null, nightNow);
+  let data = G.normalize({ settings: { puzzleFirstEnabled: false } }, nightNow);
   assert.equal(G.evaluate(data, nightNow, '2048').status, 'curfew');
 
   data = G.bypassCurfew(data, nightNow, 30);

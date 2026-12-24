@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="./src/portal.css">
   <script defer src="./src/library.js"></script>
   <script defer src="./src/guardian-core.js"></script>
+  <script defer src="./src/guardian-quiz.js"></script>
   <script defer src="./src/guardian.js"></script>
   <script defer src="./src/portal.js"></script>
 </head>
@@ -16,6 +17,7 @@
     <header class="topbar">
       <div class="logo"><span class="logo-prompt">&gt;_</span> terminal_games</div>
       <div class="topbar-actions">
+        <button id="guardian-quiz-open" hidden>🎓 趣味小课堂</button>
         <button id="guardian-parent" hidden>家长设置</button>
         <button id="settings" hidden aria-haspopup="dialog">游戏设置</button>
       </div>
@@ -35,6 +37,7 @@
       <div class="dq-head">
         <strong>🧠 今日脑力小任务</strong>
         <span id="dq-progress">均衡锻炼数感、逻辑与空间/英语思维</span>
+        <button id="dq-open-quiz" class="dq-quiz-btn" type="button">🎓 语数英图文闯关</button>
       </div>
       <div id="dq-list" class="dq-list"></div>
     </section>
