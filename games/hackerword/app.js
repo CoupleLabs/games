@@ -3,8 +3,9 @@
   const { BANK, LEVELS, createGame, submitGuess, keyStates } = HackerwordCore;
   const PREFS_KEY = "mini-games:hackerword:prefs:v1";
   const LEARNED_KEY = "mini-games:hackerword:learned:v1";
-  const TOTAL_WORDS = LEVELS.reduce((sum, lv) => sum + BANK[lv].length, 0);
-  const ALL_WORDS = new Set(LEVELS.flatMap((lv) => BANK[lv].map((e) => e.word)));
+  const ALL_LEVELS = [...LEVELS, ...(Array.isArray(BANK.ket) ? ["ket"] : [])];
+  const TOTAL_WORDS = ALL_LEVELS.reduce((sum, lv) => sum + BANK[lv].length, 0);
+  const ALL_WORDS = new Set(ALL_LEVELS.flatMap((lv) => BANK[lv].map((e) => e.word)));
   const canSpeak = "speechSynthesis" in window;
   const KEY_ROWS = [
     ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
@@ -55,8 +56,14 @@
     }
   }
 
+  function parseLevel(raw) {
+    if (raw === "ket" && Array.isArray(BANK.ket)) return "ket";
+    const num = Number(raw);
+    return LEVELS.includes(num) ? num : null;
+  }
+
   const savedPrefs = readJson(PREFS_KEY, {});
-  let level = LEVELS.includes(Number(savedPrefs.level)) ? Number(savedPrefs.level) : 3;
+  let level = parseLevel(savedPrefs.level) ?? 3;
   let showClue = savedPrefs.showClue !== false;
   let learned = (Array.isArray(readJson(LEARNED_KEY, [])) ? readJson(LEARNED_KEY, []) : []).filter(
     (w) => ALL_WORDS.has(w)
@@ -77,6 +84,23 @@
 
   function startRound() {
     const pool = BANK[level] || BANK[3];
+    try {
+      if (window.Guardian && typeof window.Guardian.mistakeKetWords === "function") {
+        const mistakeSet = new Set(
+          window.Guardian.mistakeKetWords().map((w) => String(w).toLowerCase())
+        );
+        const priority = pool.filter(
+          (e) => mistakeSet.has(e.word) && e.word !== lastSecret
+        );
+        if (priority.length > 0) {
+          const picked = priority[Math.floor(Math.random() * priority.length)];
+          lastSecret = picked.word;
+          return createGame({ secret: picked.word });
+        }
+      }
+    } catch {
+      // ignore guardian bridge errors
+    }
     let next = createGame({ level });
     if (pool.length > 1 && next.secret === lastSecret) {
       next = createGame({ level });
@@ -151,7 +175,7 @@
 
   function renderStatus() {
     for (const btn of levelBtns) {
-      btn.setAttribute("aria-pressed", String(Number(btn.dataset.level) === level));
+      btn.setAttribute("aria-pressed", String(String(btn.dataset.level) === String(level)));
     }
     attemptsEl.textContent = `${game.guesses.length}/${game.maxAttempts}`;
     secretEl.textContent = game.status === "playing" ? "*".repeat(game.length) : formatAnswer();
@@ -225,8 +249,8 @@
 
   for (const btn of levelBtns) {
     btn.addEventListener("click", () => {
-      const nextLv = Number(btn.dataset.level);
-      if (!LEVELS.includes(nextLv) || nextLv === level) return;
+      const nextLv = parseLevel(btn.dataset.level);
+      if (nextLv === null || nextLv === level) return;
       level = nextLv;
       savePrefs();
       game = startRound();

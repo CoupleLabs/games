@@ -24,6 +24,8 @@ function fixture(t) {
   write('v1/index.html', '<a href="./games/example/">Legacy</a>');
   write('v1/games/example/index.html', '<script src="./app.js"></script>');
   write('v1/games/example/app.js', '/* legacy game */');
+  write('manifest.webmanifest', '{"name":"Mini Games"}');
+  write('sw.js', '/* sw */');
   write('README.md', '[Play](https://couplelabs.github.io/games/games/example/)');
   return { root, write, readmePath: path.join(root, 'README.md') };
 }
@@ -35,6 +37,8 @@ test('packaging preserves current and legacy sources, excludes development files
   assert.equal(fs.readFileSync(path.join(output, 'games/example/app.js'), 'utf8'), '/* current game */');
   assert.equal(fs.readFileSync(path.join(output, 'v1/games/example/app.js'), 'utf8'), '/* legacy game */');
   assert.equal(fs.readFileSync(path.join(root, 'games/example/app.js'), 'utf8'), '/* current game */');
+  assert.equal(fs.readFileSync(path.join(output, 'manifest.webmanifest'), 'utf8'), '{"name":"Mini Games"}');
+  assert.equal(fs.readFileSync(path.join(output, 'sw.js'), 'utf8'), '/* sw */');
   assert.equal(fs.existsSync(path.join(output, 'games/example/tests')), false);
   assert.equal(fs.existsSync(path.join(output, 'games/example/design.pen')), false);
   assert.equal(fs.existsSync(path.join(output, 'stale.html')), false);

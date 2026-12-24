@@ -8,13 +8,14 @@
 | --- | --- |
 | `index.html` | 当前门户，链接到 `games/<name>/index.html` |
 | `games/<name>/` | 当前维护的游戏源码 |
-| `src/style.css` | 门户和当前游戏共用的基础样式、统一顶部返回栏（`.page-topbar`）及窄屏隐藏侧栏规则 |
-| `src/portal.js`、`src/portal.css`、`src/arcade.svg` | 首页静态卡片的搜索、筛选、随机启动、今日脑力小任务、星级徽章、设置及样式 |
+| `src/style.css` | 门户和当前游戏共用的基础样式、纯本地系统字体栈（零外部字体请求）、全站护眼明色主题（`html[data-theme="warm"]`）、统一顶部返回栏（`.page-topbar`）及窄屏隐藏侧栏规则 |
+| `src/portal.js`、`src/portal.css`、`src/arcade.svg`、`src/icon.svg` | 首页静态卡片的搜索、筛选、随机启动、今日脑力小任务、星级徽章、设置、PWA Service Worker 注册及样式 |
+| `manifest.webmanifest`、`sw.js` | 离线 PWA 配置文件与同源静态资源缓存脚本（构建时随 `_site/` 发布） |
 | `src/library.js` | 管理大厅偏好、进度与星级汇总（`mini-games:progress-summary:v1`）、每日三项均衡脑力任务（`dailyQuests`）与页面访问记录 |
-| `src/guardian-core.js`、`src/guardian-quiz.js`、`src/guardian.js` | 全站防沉迷纯逻辑（单次护眼休息、每日上限、晚间宵禁、`session.curfewBypassUntil` 跨页放行、默认课前闯关 `puzzleGateScope: 'all' \| 'arcade'`、每日一次满时答题奖励 `claimStudyBonus` 与三科答题统计）、45 题内联 SVG 图文题库（数学速算奥数 15 题、语文故事好词好句 15 题、KET 英语 15 题）与护眼遮罩/趣味小课堂弹窗/家长控制面板（覆盖大厅、32 款正式游戏与 `v1/` 18 个归档页共 51 个 HTML 页面，存储键 `mini-games:guardian:v1`、`mini-games:guardian:lease`） |
+| `src/guardian-core.js`、`src/guardian-quiz.js`、`src/guardian.js` | 全站防沉迷纯逻辑（单次护眼休息与单调时钟防前拨、每日上限、晚间宵禁与跨页放行、默认课前闯关 `puzzleGateScope: 'all' \| 'arcade'`、每日一次满时答题奖励、两步四则运算家长验证与 3 错 60 秒冷静期、系统时钟回拨检测 `clock`、20 条家长审计日志 `auditLog`、错题本 `mistakeIds` 与已解锁卡组 `unlockedIds`）、45 题内联 SVG 图文题库（含 8 类数学动态参数出题生成器、选项打乱与 `KET_VOCAB_MAP` 词库联动）与护眼遮罩/闭眼听故事/WebAudio 提示音/趣味小课堂/知识手账/全站护眼明暗主题（`mini-games:theme:v1`）/家长控制面板（覆盖全站 51 个 HTML 页面，存储键 `mini-games:guardian:v1`、`mini-games:guardian:lease`） |
 | `src/kids-audio.js`、`src/kids-shell.js`、`src/kids-shell.css` | 零依赖轻柔 WebAudio 音效合成器（含音阶 `note` 与 `guardian:pause` 挂起）、通关彩带提示、静音按钮挂载与统一进度/益智通关上报（`KidsShell.reportProgress` 联动 `GameLibrary.report` 与 `Guardian.recordSolve`） |
 | `src/play.css` | 五子棋、黑白棋、扫雷和贪吃蛇的页面布局与共用控件样式 |
-| `src/sidebar.js` | 尚未接入页面的侧栏模块；当前游戏使用 HTML 内联导航 |
+| `src/sidebar.js`、`scripts/sync-game-nav.js` | 32 款当前游戏的单一导航目录清单（UMD 导出 `GAMES_NAV`）及检查/同步各游戏 HTML 内联侧栏链接的工具脚本 |
 | `v1/` | 历史页面和游戏快照，继续随站点发布，不与当前版本自动同步 |
 | `scripts/build-site.js` | 将当前静态资源打包到 `_site/` |
 | `scripts/check-site.js` | 检查打包后的静态 HTML 链接、资源与 README 游戏路由 |
@@ -44,8 +45,8 @@ games/<name>/
 - 中国象棋包含独立 `ai.js`，并在 `game-core.js` 内置 6 关经全分支验证的经典杀法残局（`ENDGAME_PUZZLES`：重炮、马后炮、白脸将、铁门栓、双车错、卧槽马）与实时走法/蹩马腿/塞象眼解析（`explainPieceRule`）；页面叠加标准 SVG 九宫米字斜线、将军与上一步高亮及招法提示。人机模式执黑时前端自动翻转棋盘与上下方标注。重复局面判罚是常见长将/长捉的近似处理，复杂模糊局面保守判和，不应描述为完整竞赛裁判系统。
 - 国际象棋实战复盘在独立棋局上重放当前对局的着法。复盘中棋盘只读，复制 FEN、将军标记和最后一步高亮都对应所选局面，讲解和闯关沿用各自的记录。
 - 五子棋在 `games/gomoku/game-core.js` 沿四个轴向判定连续五子及以上，提供三档本地启发式 AI、威胁点（冲四/活三）与提示函数，历史记录供人机/双人悔棋使用。
-- 四子棋、井字棋与五子棋均在各自 `game-core.js` 中内置三档本地 AI 与战术提示（井字棋另含「消失井字棋」3 子队列变体），偏好与战胜星级分别保存在 `mini-games:<id>:prefs:v1` 和 `mini-games:<id>:ai-wins:v1` 并上报进度汇总。
-- 英语猜猜乐（`hangman`）内置 8 类 91 个小学二三年级词条与三档难度/气球提示，英语拼词侦探（`hackerword`）内置 3/4/5 字母共 72 词与三色软键盘；两者均支持浏览器 `speechSynthesis` 朗读（依赖运行环境），已学词汇保存在 `mini-games:<id>:learned:v1` 并上报大厅进度。
+- 四子棋、井字棋与五子棋均在各自 `game-core.js` 中内置三档本地 AI 与战术提示（井字棋另含「消失井字棋」3 子队列变体），接入 `kids-audio.js` / `kids-shell.js` 提供轻柔落子/获胜音效与静音开关，偏好与战胜星级分别保存在 `mini-games:<id>:prefs:v1` 和 `mini-games:<id>:ai-wins:v1` 并上报进度汇总。
+- 英语猜猜乐（`hangman`）内置 8 类 91 个小学二三年级词条与 20 个 `🎓 KET高频` 词条（共 111 词），英语拼词侦探（`hackerword`）内置 3/4/5 字母共 72 词与 20 个 `🎓 KET 6字母` 词条（共 92 词）与三色软键盘；两者均支持优先练习防沉迷 KET 错题高频词（`Guardian.mistakeKetWords`）以及浏览器 `speechSynthesis` 朗读（依赖运行环境），已学词汇保存在 `mini-games:<id>:learned:v1` 并上报大厅进度。
 - 黑白棋在 `game-core.js` 支持 `8×8`（默认）与 `6×6` 棋盘、八方向翻子、自动跳过、三档电脑（贪吃新手/稳健陪练/占角高手）与角位策略解析（`explainHint`），页面在悔棋、重开和切换模式时取消待执行的电脑落子。
 - 马戏跳火圈在 `games/circus/levels.js` 定义 5 个主题关卡及无尽加演配置，在 `games/circus/game-core.js` 以固定步长模拟抛物线水平惯性、可变跳高、落地缓冲、关卡倒计时、练习模式（`practiceMode` 冻结计时与免扣命）、双连/升降火圈与单/宽火盆；`app.js` 采用 2x 画布与帧间插值渲染，提供选关、多点触控手机手柄与可选 WebAudio 8-bit 音效/音乐。最高分与通关关卡存入 `mini-games:circus:best:v1` 和 `mini-games:circus:cleared:v1`，禁用存储时回退到页面内存。
 - 数字打砖块（`breakout`）、算术防线（`invaders`）与角度乒乓（`pong`）均采用 2x HiDPI Canvas + `1/120 s` 固定步长引擎，保留 `guardian:pause`/`guardian:resume` 监听并上报星级汇总；贪吃蛇（`snake`）保留经典模式默认契约并扩展口算觅食、倍数顺数与穿墙护航模式。
@@ -64,11 +65,13 @@ games/<name>/
 
 ## 打包与 URL
 
-正常构建不转换页面、不从 `v1` 回写当前源码。`node scripts/build-site.js` 重建 `_site/`，复制 `index.html`、`src/`、`games/` 和 `v1/`，排除 `tests/` 与 `.pen` 文件。
+正常构建不转换页面、不从 `v1` 回写当前源码。`node scripts/build-site.js` 重建 `_site/`，复制 `index.html`、`manifest.webmanifest`、`sw.js`、`src/`、`games/` 和 `v1/`，排除 `tests/` 与 `.pen` 文件。
 
 ```text
 _site/
 ├── index.html
+├── manifest.webmanifest
+├── sw.js
 ├── src/
 ├── games/<name>/
 └── v1/
@@ -86,7 +89,7 @@ _site/
 
 Pages 项目基路径为 `/games/`，源码目录也叫 `games/`，因此当前游戏 URL 包含两层 `games`。例如：[2048](https://couplelabs.github.io/games/games/2048/)。保留现有路径结构，并使用相对链接兼容本地和 Pages 部署。
 
-站点不需要 npm 安装、打包器或服务端。共享样式引用了外部 Google Fonts；静态资源检查不保证外部字体服务可用。
+站点不需要 npm 安装、打包器或服务端，且已移除所有外部字体网络请求，配合 `manifest.webmanifest` 与 `sw.js` 支持添加到主屏幕及离线访问。
 
 ## 验证与发布
 

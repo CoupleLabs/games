@@ -97,6 +97,14 @@
     hintIndex = null;
     coachText = "";
     recordAiWin();
+    if (window.KidsAudio) {
+      if (game.status === "won") {
+        if (mode === "ai" && game.winner === AI) window.KidsAudio.bad();
+        else window.KidsAudio.win();
+      } else {
+        window.KidsAudio.tap();
+      }
+    }
     render();
   }
 
@@ -217,11 +225,17 @@
       if (!hint) return;
       hintIndex = hint.index;
       coachText = hint.text;
+      if (window.KidsAudio) window.KidsAudio.hint();
       render();
     });
   }
 
   restartBtn.addEventListener("click", resetGame);
+
+  if (window.KidsShell && typeof window.KidsShell.mountSoundToggle === "function") {
+    const btnRow = restartBtn && restartBtn.parentElement;
+    if (btnRow) window.KidsShell.mountSoundToggle(btnRow);
+  }
 
   render();
 })();

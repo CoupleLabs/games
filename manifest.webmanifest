@@ -1,0 +1,18 @@
+{
+  "name": "小小益智游乐场 · Terminal Games",
+  "short_name": "益智游乐场",
+  "description": "面向 8 岁儿童的 32 款纯离线益智、棋类、英语与物理街机游戏合集，内置语数英图文防沉迷小课堂。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fdf8ee",
+  "theme_color": "#10201a",
+  "icons": [
+    {
+      "src": "./src/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

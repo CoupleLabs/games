@@ -170,6 +170,15 @@
     hintIndex = null;
     statusOverride = "";
     recordAiWin();
+    if (window.KidsAudio) {
+      if (game.over && game.line.length) {
+        const winner = game.board[game.history.at(-1)];
+        if (mode === "ai" && winner === AI) window.KidsAudio.bad();
+        else window.KidsAudio.win();
+      } else {
+        window.KidsAudio.tap();
+      }
+    }
     render();
   }
 
@@ -261,11 +270,17 @@
       if (!hint) return;
       hintIndex = hint.index;
       statusOverride = hint.text;
+      if (window.KidsAudio) window.KidsAudio.hint();
       render();
     };
   }
 
   $("restart").onclick = () => start(game.size);
+
+  if (window.KidsShell && typeof window.KidsShell.mountSoundToggle === "function") {
+    const actionsRow = $("restart") && $("restart").parentElement;
+    if (actionsRow) window.KidsShell.mountSoundToggle(actionsRow);
+  }
 
   for (const size of SIZES) {
     const button = document.createElement("button");

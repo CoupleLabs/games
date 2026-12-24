@@ -8,6 +8,14 @@ async function check(browser, width) {
     viewport: { width, height: 844 },
     hasTouch: width < 500,
   });
+  await context.addInitScript(() => {
+    try {
+      localStorage.setItem(
+        "mini-games:guardian:v1",
+        JSON.stringify({ version: 1, settings: { enabled: false, quizSchemaVersion: 2 } }),
+      );
+    } catch {}
+  });
   // External font availability should not gate local interaction tests.
   await context.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
   const page = await context.newPage();
@@ -249,10 +257,33 @@ async function check(browser, width) {
   await press("[data-filter=favorites]");
   assert.equal(await find(".game-card:visible").count(), 1);
   assert.match(await read("#save-warning"), /无法保存/);
+  const solveGuardianGate = async () => {
+    if (!(await find("#guardian-overlay:not([hidden])").count())) return;
+    for (let step = 0; step < 3; step += 1) {
+      await press('#guardian-overlay .gq-tab[data-subject="chinese"]');
+      const idx = await page.evaluate(() => {
+        const title = document.querySelector("#guardian-overlay .gq-title")?.textContent?.trim();
+        const q = window.GuardianQuiz.QUESTIONS.find((item) => item.title === title);
+        const ans = q ? q.options[q.answerIndex] : null;
+        const opts = [...document.querySelectorAll("#guardian-overlay .gq-opt")];
+        return opts.findIndex((b) => ans && b.textContent.includes(ans));
+      });
+      assert.ok(idx >= 0, "expected matching chinese quiz option");
+      await press(`#guardian-overlay .gq-opt >> nth=${idx}`);
+      if (await find("#gq-finish-gate").count()) {
+        await press("#gq-finish-gate");
+        return;
+      }
+      await press("#gq-next");
+    }
+  };
+
   await visit("snake");
+  await solveGuardianGate();
   await press("#pause");
   await page.waitForFunction(() => document.querySelector("#best").textContent === "1");
   await visit("nonogram");
+  await solveGuardianGate();
   await press("#daily");
   await press("[data-cell='0']");
   assert.equal(await find(".filled").count(), 1);

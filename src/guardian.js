@@ -5,12 +5,14 @@
   if (!root.GuardianCore || typeof document === 'undefined') return;
   const Core = root.GuardianCore;
   const Quiz = root.GuardianQuiz || null;
+  const THEME_KEY = 'mini-games:theme:v1';
+  const SOUND_MUTE_KEY = 'mini-games:sound-muted:v1';
 
   const gameScript = document.querySelector('script[data-game]');
   const gameId = gameScript ? gameScript.dataset.game : 'portal';
   const isGamePage = gameId !== 'portal';
   const guardianScript = document.currentScript || document.querySelector('script[src$="src/guardian.js"]');
-  const portalHref = guardianScript && guardianScript.getAttribute('src')
+  const portalHref = guardianScript && typeof guardianScript.getAttribute === 'function' && guardianScript.getAttribute('src')
     ? guardianScript.getAttribute('src').replace(/src\/guardian\.js(?:\?.*)?$/, 'index.html')
     : '../../index.html';
   const tabId = 'tab-' + Math.random().toString(36).slice(2, 10);
@@ -21,17 +23,23 @@
   const storageWarning = '浏览器暂时无法保存，计时和更改仅在本页生效。';
   let lastInputAt = Date.now();
   let lastTickAt = Date.now();
+  let lastMonoAt = root.performance && typeof root.performance.now === 'function' ? root.performance.now() : null;
+  let lastMoveMarkAt = 0;
+  let lastMoveX = null;
+  let lastMoveY = null;
   let pillDismissed = false;
   let isLocked = false;
-  let quizModalPaused = false;
+  let modalPaused = false;
   let currentStatus = 'ok';
   let currentGate = null;
   let parentAuthed = false;
   let curfewBypassUntil = 0;
+  let currentTheme = 'dark';
 
   let overlayQuizMode = null; // null | 'gate' | 'bonus'
   let awaitingGateDismiss = false;
   let quizState = null;
+  let notebookTab = 'all';
 
   function readData(now) {
     // A readable but stale snapshot must not undo a failed write.
@@ -64,6 +72,85 @@
     } catch {
       storageAvailable = false;
       return false;
+    }
+  }
+
+  function readTheme() {
+    try {
+      const saved = root.localStorage.getItem(THEME_KEY);
+      if (saved === 'warm' || saved === 'dark') return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return currentTheme;
+  }
+
+  function applyTheme(nextTheme) {
+    currentTheme = nextTheme === 'warm' ? 'warm' : 'dark';
+    if (document.documentElement && document.documentElement.dataset) {
+      document.documentElement.dataset.theme = currentTheme;
+    }
+    try {
+      root.localStorage.setItem(THEME_KEY, currentTheme);
+    } catch {
+      // ignore storage errors
+    }
+    syncThemeButtons();
+    return currentTheme;
+  }
+
+  function toggleTheme() {
+    return applyTheme(currentTheme === 'warm' ? 'dark' : 'warm');
+  }
+
+  function syncThemeButtons() {
+    const label = currentTheme === 'warm' ? '🌙 暗色' : '🌞 护眼明色';
+    const shortLabel = currentTheme === 'warm' ? '🌙' : '🌞';
+    const portalBtn = document.getElementById('guardian-theme-toggle');
+    if (portalBtn) portalBtn.textContent = label;
+    if (typeof document.querySelectorAll === 'function') {
+      document.querySelectorAll('.g-inline-theme').forEach((btn) => {
+        btn.textContent = shortLabel;
+        btn.setAttribute('aria-label', currentTheme === 'warm' ? '切换极客暗色主题' : '切换儿童护眼明色主题');
+        btn.title = currentTheme === 'warm' ? '切换暗色主题' : '切换护眼明色主题';
+      });
+    }
+  }
+
+  function isSoundMuted() {
+    try {
+      return root.localStorage.getItem(SOUND_MUTE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  function playChime(kind) {
+    if (isSoundMuted()) return;
+    const Ctor = root.AudioContext || root.webkitAudioContext;
+    if (!Ctor) return;
+    try {
+      const ac = new Ctor();
+      const notes = kind === 'end' ? [523.25, 659.25, 783.99] : [659.25, 523.25];
+      notes.forEach((freq, idx) => {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        const t = ac.currentTime + idx * 0.14;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(0.06, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(t);
+        osc.stop(t + 0.26);
+      });
+      if (typeof setTimeout === 'function') {
+        setTimeout(() => { try { ac.close(); } catch {} }, 900);
+      }
+    } catch {
+      // ignore audio restrictions
     }
   }
 
@@ -105,6 +192,19 @@
     const m = Math.floor(sec / 60);
     const s = sec % 60;
     return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function formatAuditTime(ts) {
+    try {
+      const d = new Date(ts);
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      return `${mm}-${dd} ${hh}:${mi}`;
+    } catch {
+      return '';
+    }
   }
 
   function escapeHtml(str) {
@@ -152,6 +252,13 @@
     return ev;
   }
 
+  function anyStudyModalOpen() {
+    return Boolean(
+      (quizDialogEl && quizDialogEl.open) ||
+      (notebookDialogEl && notebookDialogEl.open)
+    );
+  }
+
   // Inject warm kid-friendly guardian CSS (kept self-contained, no extra CSS file).
   const styleEl = document.createElement('style');
   styleEl.textContent = `
@@ -181,6 +288,33 @@
       color: #4a3419;
       font-size: 12px;
     }
+    .g-inline-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      max-width: 100%;
+    }
+    .g-inline-btn {
+      all: unset;
+      box-sizing: border-box;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font: 600 12px/1.3 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #232a1d;
+      color: #ffe299;
+      border: 1px solid #d99b38;
+      white-space: nowrap;
+    }
+    html[data-theme="warm"] .g-inline-btn {
+      background: #fff3d6;
+      color: #6b3f00;
+      border-color: #e2b870;
+    }
+    .g-inline-btn:focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
     #guardian-overlay {
       position: fixed;
       inset: 0;
@@ -325,6 +459,9 @@
       gap: 6px;
       margin-bottom: 10px;
     }
+    .gq-tabs.gn-tabs {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
     .gq-tab {
       all: unset;
       box-sizing: border-box;
@@ -336,7 +473,7 @@
       min-height: 36px;
       padding: 4px 6px;
       border-radius: 10px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       background: #f7efe0;
       color: #5c4632;
@@ -364,6 +501,14 @@
       color: #1e6091;
       background: #e6f4ff;
       padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .gq-review-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #b45309;
+      background: #fef3c7;
+      padding: 3px 8px;
       border-radius: 999px;
     }
     .gq-tools {
@@ -533,13 +678,49 @@
       padding-top: 8px;
       border-top: 1px solid #f1e4cf;
     }
+    .gn-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 10px 0 12px;
+    }
+    .gn-item {
+      border: 1.5px solid #edd9b8;
+      border-radius: 14px;
+      background: #ffffff;
+      padding: 12px;
+    }
+    .gn-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .gn-item-head strong { font-size: 14.5px; color: #2b1d12; }
+    .gn-mini-svg svg {
+      width: 100%;
+      height: auto;
+      max-height: 112px;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .gn-empty {
+      text-align: center;
+      padding: 24px 12px;
+      color: #6e5740;
+      font-size: 14px;
+    }
     @media (max-width: 520px) {
       .gq-options { grid-template-columns: 1fr; }
+      .gq-tabs.gn-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .g-card.gq-card { padding: 14px 13px 16px; }
       .gq-title { font-size: 16.5px; }
     }
     #guardian-dialog,
-    #guardian-quiz-dialog {
+    #guardian-quiz-dialog,
+    #guardian-notebook-dialog {
       margin: auto;
       padding: 0;
       border: 2px solid #e7c188;
@@ -553,11 +734,13 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       z-index: 2147483001;
     }
-    #guardian-quiz-dialog {
+    #guardian-quiz-dialog,
+    #guardian-notebook-dialog {
       width: min(560px, 95vw);
     }
     #guardian-dialog::backdrop,
-    #guardian-quiz-dialog::backdrop {
+    #guardian-quiz-dialog::backdrop,
+    #guardian-notebook-dialog::backdrop {
       background: rgba(25, 18, 10, 0.55);
     }
     .gd-body {
@@ -571,6 +754,15 @@
     }
     .gd-head h2 { margin: 0; font-size: 19px; color: #2b1d12; }
     .gd-note { font-size: 12px; color: #6e5740; line-height: 1.5; margin: 0 0 12px; }
+    .gd-warn-tip {
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      color: #9a3412;
+      margin: 0 0 10px;
+    }
     .gd-error { font-size: 13px; color: #c62828; min-height: 18px; margin: 6px 0; }
     .gd-row {
       display: flex;
@@ -618,6 +810,17 @@
       border-bottom: 1px solid #f0e3ce;
     }
     .gd-table th { color: #7a6045; font-weight: 600; }
+    .gd-audit {
+      list-style: none;
+      margin: 6px 0 0;
+      padding: 8px 10px;
+      background: #fffaf0;
+      border: 1px solid #f0dec2;
+      border-radius: 10px;
+      font-size: 12px;
+      color: #5a432e;
+    }
+    .gd-audit li { padding: 3px 0; }
     .gd-foot {
       display: flex;
       justify-content: flex-end;
@@ -631,6 +834,18 @@
   let overlayEl;
   let dialogEl;
   let quizDialogEl;
+  let notebookDialogEl;
+
+  function onStudyDialogClosed() {
+    stopSpeech();
+    if (modalPaused && !anyStudyModalOpen()) {
+      modalPaused = false;
+      if (!isLocked) {
+        window.dispatchEvent(new CustomEvent('guardian:resume'));
+      }
+    }
+    refreshUi();
+  }
 
   function ensureDom() {
     if (pillEl) return;
@@ -665,18 +880,14 @@
     quizDialogEl = document.createElement('dialog');
     quizDialogEl.id = 'guardian-quiz-dialog';
     quizDialogEl.setAttribute('aria-label', '趣味知识小课堂');
-    quizDialogEl.addEventListener('close', () => {
-      stopSpeech();
-      if (quizModalPaused) {
-        quizModalPaused = false;
-        if (!isLocked) {
-          window.dispatchEvent(new CustomEvent('guardian:resume'));
-        }
-      }
-      refreshUi();
-    });
+    quizDialogEl.addEventListener('close', onStudyDialogClosed);
 
-    document.body.append(pillEl, overlayEl, dialogEl, quizDialogEl);
+    notebookDialogEl = document.createElement('dialog');
+    notebookDialogEl.id = 'guardian-notebook-dialog';
+    notebookDialogEl.setAttribute('aria-label', '我的知识手账');
+    notebookDialogEl.addEventListener('close', onStudyDialogClosed);
+
+    document.body.append(pillEl, overlayEl, dialogEl, quizDialogEl, notebookDialogEl);
   }
 
   function createQuizState(mode, preferredSubject) {
@@ -691,12 +902,14 @@
           ? preferredSubject
           : Quiz.recommendSubject(ev.quizSubjects));
     const seenIds = (data.quiz && data.quiz.seenIds) || [];
-    const question = Quiz.pickQuestion({ subject, seenIds });
+    const mistakeIds = (data.quiz && data.quiz.mistakeIds) || [];
+    const question = Quiz.pickQuestion({ subject, seenIds, mistakeIds, dynamic: true, shuffle: true });
     return {
       mode,
       subject,
       question,
       answered: false,
+      wrongTries: 0,
       wrongIndexes: new Set(),
       hintOpen: false,
       cooldownUntil: 0,
@@ -711,14 +924,19 @@
     stopSpeech();
     const data = readData(Date.now());
     const seenIds = (data.quiz && data.quiz.seenIds) || [];
+    const mistakeIds = (data.quiz && data.quiz.mistakeIds) || [];
     const targetSubject = Quiz.VALID_SUBJECTS.includes(nextSubject) ? nextSubject : state.subject;
     state.subject = targetSubject;
     state.question = Quiz.pickQuestion({
       subject: targetSubject,
       seenIds,
-      excludeId: excludeCurrent && state.question ? state.question.id : null,
+      mistakeIds,
+      excludeId: excludeCurrent && state.question ? (state.question.baseId || state.question.id) : null,
+      dynamic: true,
+      shuffle: true,
     });
     state.answered = false;
+    state.wrongTries = 0;
     state.wrongIndexes = new Set();
     state.hintOpen = false;
     state.cooldownUntil = 0;
@@ -784,7 +1002,7 @@
       }
       takeawayHtml = `
         <div class="gq-takeaway" role="status">
-          <div class="gq-takeaway-head">🌟 答对啦！真会动脑筋！</div>
+          <div class="gq-takeaway-head">🌟 答对啦！已收入知识手账！</div>
           <div class="gq-explain">${escapeHtml(q.explanation)}</div>
           <div class="gq-tip-box"><strong>📌 ${escapeHtml(q.takeawayTitle)}</strong>${escapeHtml(q.takeawayText)}</div>
         </div>
@@ -797,12 +1015,18 @@
     const swapBtn = !state.answered
       ? `<button type="button" class="g-btn g-sm" id="gq-swap">换一题 ↻</button>`
       : '';
+    const reviewTag = q.isReview
+      ? '<span class="gq-review-badge">🔄 错题温故知新</span>'
+      : '';
 
     let footerHtml = '';
     if (isPractice) {
       footerHtml = `
-        <span style="font-size:12px;color:#6e5740;">今日进度：数 ${qs.math} · 语 ${qs.chinese} · 英 ${qs.english}（不扣游戏时长）</span>
-        <button type="button" class="g-btn g-sm" id="gq-close-practice">完成学习</button>`;
+        <span style="font-size:12px;color:#6e5740;">今日：数${qs.math}·语${qs.chinese}·英${qs.english}（不扣时长）</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="g-btn g-sm" id="gq-open-notebook">📚 知识手账</button>
+          <button type="button" class="g-btn g-sm" id="gq-close-practice">完成学习</button>
+        </div>`;
     } else if (isBonus) {
       footerHtml = `
         <button type="button" class="g-btn g-sm" id="gq-back-daily">返回休息页</button>
@@ -825,7 +1049,10 @@
         </div>
         <div class="gq-tabs" role="tablist" aria-label="学科选择">${tabsHtml}</div>
         <div class="gq-meta">
-          <span class="gq-cat">${escapeHtml(q.category)}</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="gq-cat">${escapeHtml(q.category)}</span>
+            ${reviewTag}
+          </div>
           <div class="gq-tools">${speakBtn}${swapBtn}</div>
         </div>
         <h2 class="gq-title">${escapeHtml(q.title)}</h2>
@@ -842,7 +1069,6 @@
         <div class="gq-footer">${footerHtml}</div>
       </div>`;
 
-    // Bind subject tabs
     container.querySelectorAll('.gq-tab[data-subject]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (isBonus) return;
@@ -854,9 +1080,7 @@
     });
 
     const speakEl = container.querySelector('#gq-speak');
-    if (speakEl) {
-      speakEl.addEventListener('click', () => speakText(q.speechText, q.speechLang));
-    }
+    if (speakEl) speakEl.addEventListener('click', () => speakText(q.speechText, q.speechLang));
 
     const swapEl = container.querySelector('#gq-swap');
     if (swapEl) {
@@ -874,20 +1098,23 @@
       });
     }
 
-    // Bind option choices
     container.querySelectorAll('.gq-opt[data-opt]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (state.answered || Date.now() < state.cooldownUntil) return;
         const idx = Number(btn.dataset.opt);
-        const res = Quiz.checkAnswer(q.id, idx);
+        const res = Quiz.checkAnswer(q, idx);
+        const nowClick = Date.now();
         if (res.correct) {
           stopSpeech();
           state.answered = true;
           state.feedback = '';
-          const nowSolve = Date.now();
-          const updated = Core.recordQuizSolve(readData(nowSolve), { questionId: q.id, subject: q.subject }, nowSolve);
+          const updated = Core.recordQuizSolve(
+            readData(nowClick),
+            { questionId: q.baseId || q.id, subject: q.subject, wrongTries: state.wrongTries },
+            nowClick
+          );
           writeData(updated);
-          window.dispatchEvent(new CustomEvent('guardian:quiz-solved', { detail: { questionId: q.id, subject: q.subject } }));
+          window.dispatchEvent(new CustomEvent('guardian:quiz-solved', { detail: { questionId: q.baseId || q.id, subject: q.subject } }));
           if (isGate || isBonus) {
             awaitingGateDismiss = true;
           }
@@ -895,10 +1122,12 @@
           const primaryBtn = container.querySelector('#gq-finish-gate, #gq-claim-bonus, #gq-next');
           if (primaryBtn) primaryBtn.focus();
         } else {
+          state.wrongTries += 1;
           state.wrongIndexes.add(idx);
           state.hintOpen = true;
-          state.cooldownUntil = Date.now() + 800;
+          state.cooldownUntil = nowClick + 800;
           state.feedback = '再想一想，看看插图和巧思提示，你能做出来！';
+          writeData(Core.recordQuizMistake(readData(nowClick), q.baseId || q.id, nowClick));
           renderQuizCard(container, state);
           setTimeout(() => {
             if (!state.answered && container.isConnected) {
@@ -962,6 +1191,14 @@
       });
     }
 
+    const nbBtn = container.querySelector('#gq-open-notebook');
+    if (nbBtn) {
+      nbBtn.addEventListener('click', () => {
+        if (quizDialogEl && quizDialogEl.open) quizDialogEl.close();
+        openNotebook();
+      });
+    }
+
     const closePractice = () => {
       stopSpeech();
       if (quizDialogEl && quizDialogEl.open) quizDialogEl.close();
@@ -975,6 +1212,105 @@
     if (parentBtn) parentBtn.addEventListener('click', openParent);
   }
 
+  function renderNotebookDialog() {
+    if (!Quiz) return;
+    ensureDom();
+    const data = readData(Date.now());
+    const quizInfo = data.quiz || { unlockedIds: [], mistakeIds: [] };
+    const unlockedSet = new Set(quizInfo.unlockedIds || []);
+    const mistakeSet = new Set(quizInfo.mistakeIds || []);
+
+    const tabs = [
+      { id: 'all', label: `全部 (${unlockedSet.size})` },
+      { id: 'math', label: '🧮 数学' },
+      { id: 'chinese', label: '📖 语文' },
+      { id: 'english', label: '🔤 KET' },
+      { id: 'mistakes', label: `🔄 错题 (${mistakeSet.size})` },
+    ];
+
+    let items = [];
+    if (notebookTab === 'mistakes') {
+      items = Quiz.QUESTIONS.filter((q) => mistakeSet.has(q.id));
+    } else {
+      items = Quiz.QUESTIONS.filter((q) => unlockedSet.has(q.id) && (notebookTab === 'all' || q.subject === notebookTab));
+    }
+
+    const tabsHtml = tabs.map((t) =>
+      `<button type="button" class="gq-tab${notebookTab === t.id ? ' is-active' : ''}" data-nb-tab="${t.id}">${t.label}</button>`
+    ).join('');
+
+    const listHtml = items.length
+      ? items.map((q) => `
+          <article class="gn-item">
+            <div class="gn-item-head">
+              <strong>${escapeHtml(q.title)}</strong>
+              <span class="gq-cat">${escapeHtml(q.category)}</span>
+            </div>
+            <div class="gn-mini-svg">${q.svg}</div>
+            <div class="gq-tip-box"><strong>📌 ${escapeHtml(q.takeawayTitle)}</strong>${escapeHtml(q.takeawayText)}</div>
+            <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+              ${canSpeak() && q.speechText ? `<button type="button" class="g-btn g-sm" data-nb-speak="${q.id}">🔊 朗读</button>` : ''}
+              ${mistakeSet.has(q.id) ? `<button type="button" class="g-btn g-sm g-primary" data-nb-practice="${q.subject}">去巩固这题 →</button>` : ''}
+            </div>
+          </article>`).join('')
+      : `<div class="gn-empty">
+           <p>${notebookTab === 'mistakes' ? '太棒啦！目前没有待巩固错题 🎉' : '还没有收集到这一类的知识卡，去小课堂闯关就能点亮哦！'}</p>
+           <button type="button" class="g-btn g-primary" id="gn-go-quiz">🎓 去小课堂闯关</button>
+         </div>`;
+
+    notebookDialogEl.innerHTML = `
+      <div class="gd-body">
+        <div class="gd-head">
+          <h2>📚 我的知识手账（已收集 ${unlockedSet.size} / ${Quiz.QUESTIONS.length}）</h2>
+          <button type="button" class="g-btn g-sm" id="gn-close">关闭</button>
+        </div>
+        <div class="gq-tabs gn-tabs">${tabsHtml}</div>
+        <div class="gn-list">${listHtml}</div>
+      </div>`;
+
+    notebookDialogEl.querySelector('#gn-close').addEventListener('click', () => notebookDialogEl.close());
+    notebookDialogEl.querySelectorAll('[data-nb-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        notebookTab = btn.dataset.nbTab;
+        renderNotebookDialog();
+      });
+    });
+    notebookDialogEl.querySelectorAll('[data-nb-speak]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const q = Quiz.getQuestionById(btn.dataset.nbSpeak);
+        if (q) speakText(q.speechText, q.speechLang);
+      });
+    });
+    notebookDialogEl.querySelectorAll('[data-nb-practice]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sub = btn.dataset.nbPractice;
+        notebookDialogEl.close();
+        openQuiz(sub);
+      });
+    });
+    const goQuiz = notebookDialogEl.querySelector('#gn-go-quiz');
+    if (goQuiz) {
+      goQuiz.addEventListener('click', () => {
+        notebookDialogEl.close();
+        openQuiz(Quiz.VALID_SUBJECTS.includes(notebookTab) ? notebookTab : undefined);
+      });
+    }
+  }
+
+  function openNotebook(initialTab) {
+    if (!Quiz) return;
+    ensureDom();
+    if (initialTab) notebookTab = initialTab;
+    renderNotebookDialog();
+    if (!notebookDialogEl.open) {
+      if (!isLocked && !modalPaused) {
+        modalPaused = true;
+        window.dispatchEvent(new CustomEvent('guardian:pause'));
+      }
+      notebookDialogEl.showModal();
+    }
+  }
+
   function renderOverlay(data, ev, now) {
     ensureDom();
     const key = Core.localDateKey(now);
@@ -986,15 +1322,30 @@
       .map(([id, ms]) => `${id}（${Math.max(1, Math.round(ms / 60000))}分）`)
       .join('、');
 
-    if (ev.status === 'break') {
+    if (ev.status === 'clock') {
       overlayQuizMode = null;
+      overlayEl.innerHTML = `
+        <div class="g-card">
+          <span class="g-badge">时间校准提醒</span>
+          <h2>⏰ 检测到设备时间被调慢啦</h2>
+          <p>请先把系统日期和时间恢复准确，或请家长验证后校准同步计时。</p>
+          <div class="g-actions">
+            <button type="button" class="g-btn g-primary" id="g-parent-open">家长解锁校准</button>
+          </div>
+        </div>`;
+    } else if (ev.status === 'break') {
+      overlayQuizMode = null;
+      const listenBtn = canSpeak() && Quiz
+        ? '<button type="button" class="g-btn g-primary" id="g-listen-story">🎧 闭眼听成语/历史小故事</button>'
+        : '';
       overlayEl.innerHTML = `
         <div class="g-card">
           <span class="g-badge">护眼休息时间</span>
           <h2>休息一下，眼睛看看远处</h2>
-          <p>已经连续玩了一会儿啦，起身活动一下，看看 6 米外的远处，保护亮晶晶的眼睛。</p>
+          <p>🔔 请放心离开屏幕远眺 6 米外，<strong>休息结束时会自动响铃叫你回来</strong>，不用盯着倒计时看哦！</p>
           <div class="g-breath" id="g-countdown">${formatCountdown(ev.breakRemainingMs)}</div>
           <div class="g-actions">
+            ${listenBtn}
             <button type="button" class="g-btn" id="g-parent-open">家长解锁</button>
           </div>
         </div>`;
@@ -1054,6 +1405,16 @@
         </div>`;
     }
 
+    const listenEl = overlayEl.querySelector('#g-listen-story');
+    if (listenEl && Quiz) {
+      listenEl.addEventListener('click', () => {
+        const stories = Quiz.getQuestionsBySubject('chinese');
+        const pick = stories[Math.floor(Math.random() * stories.length)];
+        if (pick) {
+          speakText(`${pick.title}。${pick.storyOrContext}。${pick.takeawayText}`, 'zh-CN');
+        }
+      });
+    }
     const studyBonusEl = overlayEl.querySelector('#g-study-bonus');
     if (studyBonusEl && Quiz) {
       studyBonusEl.addEventListener('click', () => {
@@ -1092,7 +1453,7 @@
       if (firstFocusable) firstFocusable.focus();
     } else {
       stopSpeech();
-      if (!(quizDialogEl && quizDialogEl.open)) {
+      if (!anyStudyModalOpen()) {
         window.dispatchEvent(new CustomEvent('guardian:resume'));
       }
     }
@@ -1103,7 +1464,8 @@
     if (!isLocked) return;
     const insideParentDialog = dialogEl && dialogEl.open && dialogEl.contains(event.target);
     const insideQuizDialog = quizDialogEl && quizDialogEl.open && quizDialogEl.contains(event.target);
-    if (insideParentDialog || insideQuizDialog) return;
+    const insideNotebookDialog = notebookDialogEl && notebookDialogEl.open && notebookDialogEl.contains(event.target);
+    if (insideParentDialog || insideQuizDialog || insideNotebookDialog) return;
 
     const insideOverlay = overlayEl && !overlayEl.hidden && overlayEl.contains(event.target);
     if (insideOverlay && (event.key === 'Tab' || event.key === 'Enter' || event.key === ' ')) {
@@ -1128,18 +1490,21 @@
     ensureDom();
     const now = Date.now();
     const data = readData(now);
+    const ev = effectiveEval(data, now);
     const s = data.settings;
 
     if (!parentAuthed) {
       const hasPin = Boolean(s.pinHash && s.pinSalt);
+      const lockSec = Math.ceil((ev.authLockRemainingMs || 0) / 1000);
+      const authLocked = lockSec > 0;
       if (!hasPin && !currentGate) {
         currentGate = Core.makeGateQuestion();
       }
       const gatePrompt = hasPin
         ? '请输入 4 位家长密码（PIN）进入设置：'
-        : `家长验证：请计算 ${currentGate.a} × ${currentGate.b} = ?`;
+        : `家长验证：请计算 ${currentGate.prompt} = ?`;
       const inputType = hasPin ? 'password' : 'number';
-      const placeholder = hasPin ? '4 位数字' : '输入乘积';
+      const placeholder = hasPin ? '4 位数字' : '输入结果';
 
       dialogEl.innerHTML = `
         <div class="gd-body">
@@ -1151,31 +1516,47 @@
           <div class="gd-gate">
             <p>${gatePrompt}</p>
             <div class="gd-gate-line">
-              <input id="gd-auth-input" type="${inputType}" inputmode="numeric" placeholder="${placeholder}" autocomplete="off">
-              <button type="button" class="g-btn g-primary" id="gd-auth-submit">验证进入</button>
+              <input id="gd-auth-input" type="${inputType}" inputmode="numeric" placeholder="${placeholder}" autocomplete="off"${authLocked ? ' disabled' : ''}>
+              <button type="button" class="g-btn g-primary" id="gd-auth-submit"${authLocked ? ' disabled' : ''}>验证进入</button>
             </div>
-            <div class="gd-error" id="gd-auth-err" role="alert"></div>
+            <div class="gd-error" id="gd-auth-err" role="alert">${authLocked ? `连续验证失败次数过多，请等待 ${lockSec} 秒后再试。` : ''}</div>
           </div>
-          ${hasPin ? '<p class="gd-note">忘记密码？可使用 <button type="button" class="g-btn" id="gd-forgot">乘法题重设</button></p>' : ''}
+          ${hasPin ? '<p class="gd-note">🔒 已启用 4 位家长 PIN 保护。修改或清除密码请先验证进入控制中心操作。</p>' : ''}
         </div>`;
 
       const inputEl = dialogEl.querySelector('#gd-auth-input');
       const errEl = dialogEl.querySelector('#gd-auth-err');
       const submitAuth = () => {
+        const nowTry = Date.now();
+        const latest = readData(nowTry);
+        const latestEv = effectiveEval(latest, nowTry);
+        if (latestEv.authLockRemainingMs > 0) {
+          renderParentDialog();
+          return;
+        }
         const val = inputEl.value.trim();
-        if (hasPin) {
-          if (Core.checkPin(data, val)) {
-            parentAuthed = true;
-            renderParentDialog();
-          } else {
-            errEl.textContent = '密码不正确，请重试。';
-          }
-        } else if (Number(val) === currentGate.answer) {
+        const ok = hasPin
+          ? Core.checkPin(latest, val)
+          : (/^\d+$/.test(val) && Number(val) === currentGate.answer);
+        if (ok) {
+          const cleared = Core.syncClock(Core.clearAuthFailures(latest), nowTry);
+          writeData(cleared);
           parentAuthed = true;
           currentGate = null;
+          refreshUi();
           renderParentDialog();
         } else {
-          errEl.textContent = '答案不对，请再算一次。';
+          const failed = Core.recordAuthFailure(latest, nowTry);
+          writeData(failed);
+          const nextEv = effectiveEval(failed, nowTry);
+          if (nextEv.authLockRemainingMs > 0) {
+            renderParentDialog();
+          } else {
+            const left = Math.max(1, 3 - (failed.session.authFailures || 0));
+            errEl.textContent = hasPin
+              ? `密码不正确（还可再试 ${left} 次）。`
+              : `答案不对，请再算一次（还可再试 ${left} 次）。`;
+          }
         }
       };
 
@@ -1187,31 +1568,9 @@
         }
       });
       dialogEl.querySelector('#gd-close').addEventListener('click', () => dialogEl.close());
-      const forgotBtn = dialogEl.querySelector('#gd-forgot');
-      if (forgotBtn) {
-        forgotBtn.addEventListener('click', () => {
-          currentGate = Core.makeGateQuestion();
-          dialogEl.querySelector('.gd-gate p').textContent = `找回密码验证：请计算 ${currentGate.a} × ${currentGate.b} = ?`;
-          inputEl.type = 'number';
-          inputEl.placeholder = '输入乘积';
-          inputEl.value = '';
-          errEl.textContent = '';
-          const oldBtn = dialogEl.querySelector('#gd-auth-submit');
-          const newBtn = oldBtn.cloneNode(true);
-          oldBtn.replaceWith(newBtn);
-          newBtn.addEventListener('click', () => {
-            if (Number(inputEl.value.trim()) === currentGate.answer) {
-              writeData(Core.clearPin(readData(Date.now())));
-              parentAuthed = true;
-              currentGate = null;
-              renderParentDialog();
-            } else {
-              errEl.textContent = '答案不对，请再算一次。';
-            }
-          });
-        });
+      if (!authLocked) {
+        setTimeout(() => inputEl.focus(), 20);
       }
-      setTimeout(() => inputEl.focus(), 20);
       return;
     }
 
@@ -1227,6 +1586,12 @@
       return `<tr><td>${r.date}</td><td>${r.minutes}分</td><td>${subjectSummary}</td><td>${games}</td></tr>`;
     }).join('');
 
+    const auditItems = (data.auditLog || []).slice(-6).reverse();
+    const auditHtml = auditItems.length
+      ? `<h3 style="font-size:14px;margin:12px 0 4px;color:#3d2c1e;">🛡️ 近期家长操作记录</h3>
+         <ul class="gd-audit">${auditItems.map((item) => `<li>${escapeHtml(formatAuditTime(item.at))} · ${escapeHtml(item.action)}</li>`).join('')}</ul>`
+      : '';
+
     dialogEl.innerHTML = `
       <div class="gd-body">
         <div class="gd-head">
@@ -1234,6 +1599,7 @@
           <button type="button" class="g-btn" id="gd-close">完成</button>
         </div>
         <p class="gd-error" id="gd-storage-warning" ${storageAvailable ? 'hidden' : ''}>${storageWarning}</p>
+        ${!s.pinHash ? '<p class="gd-warn-tip">💡 建议设置 4 位家长 PIN，防止学会速算技巧的小朋友自行算题进入家长设置。</p>' : ''}
         <div class="gd-row">
           <label for="gd-enabled">启用全站防沉迷（取消勾选即关闭）</label>
           <input type="checkbox" id="gd-enabled" ${s.enabled ? 'checked' : ''}>
@@ -1286,7 +1652,7 @@
           <input type="number" id="gd-study-bonus" min="0" max="15" value="${s.studyBonusMinutes != null ? s.studyBonusMinutes : 5}">
         </div>
         <div class="gd-row">
-          <label for="gd-pin">${s.pinHash ? '修改 4 位 PIN（留空不变）' : '设置 4 位家长 PIN（可选）'}</label>
+          <label for="gd-pin">${s.pinHash ? '修改 4 位 PIN（留空不变）' : '设置 4 位家长 PIN（强烈建议）'}</label>
           <input type="password" id="gd-pin" inputmode="numeric" maxlength="4" placeholder="4 位数字">
         </div>
 
@@ -1295,6 +1661,7 @@
           <button type="button" class="g-btn" id="gd-end-break">结束当前休息</button>
           <button type="button" class="g-btn" id="gd-bypass-curfew">本次忽略宵禁(30分)</button>
           ${Quiz ? '<button type="button" class="g-btn g-amber" id="gd-preview-quiz">🎓 预览图文题库</button>' : ''}
+          ${Quiz ? '<button type="button" class="g-btn" id="gd-open-notebook">📚 查看知识手账</button>' : ''}
           ${s.pinHash ? '<button type="button" class="g-btn" id="gd-reset-pin">清除 PIN</button>' : ''}
         </div>
         <div class="gd-error" id="gd-msg" role="status" style="color:#1b6e49;"></div>
@@ -1304,6 +1671,7 @@
           <thead><tr><th>日期</th><th>时长</th><th>语数英/益智</th><th>常玩游戏</th></tr></thead>
           <tbody>${rowsHtml}</tbody>
         </table>
+        ${auditHtml}
 
         <div class="gd-foot">
           <button type="button" class="g-btn g-primary" id="gd-save">保存设置</button>
@@ -1312,8 +1680,10 @@
       </div>`;
 
     const msgEl = dialogEl.querySelector('#gd-msg');
-    function saveParentChange(updated, message) {
-      const saved = writeData(updated);
+    function saveParentChange(updated, message, auditAction) {
+      const nowAction = Date.now();
+      const withAudit = auditAction ? Core.appendAudit(Core.syncClock(updated, nowAction), auditAction, nowAction) : updated;
+      const saved = writeData(withAudit);
       const warnEl = dialogEl.querySelector('#gd-storage-warning');
       if (warnEl) warnEl.hidden = saved;
       msgEl.style.color = saved ? '#1b6e49' : '#c62828';
@@ -1323,12 +1693,13 @@
 
     dialogEl.querySelector('#gd-save').addEventListener('click', () => {
       const nowSave = Date.now();
+      const enabledChecked = dialogEl.querySelector('#gd-enabled').checked;
       let updated = readData(nowSave);
       updated = Core.normalize({
         ...updated,
         settings: {
           ...updated.settings,
-          enabled: dialogEl.querySelector('#gd-enabled').checked,
+          enabled: enabledChecked,
           sessionMinutes: Number(dialogEl.querySelector('#gd-session').value),
           breakMinutes: Number(dialogEl.querySelector('#gd-break').value),
           weekdayMinutes: Number(dialogEl.querySelector('#gd-weekday').value),
@@ -1345,6 +1716,7 @@
       }, nowSave);
 
       const newPin = dialogEl.querySelector('#gd-pin').value.trim();
+      let auditText = enabledChecked ? '保存了防沉迷设置' : '关闭了全站防沉迷总开关';
       if (newPin) {
         const withPin = Core.setPin(updated, newPin);
         if (!withPin) {
@@ -1353,29 +1725,30 @@
           return;
         }
         updated = withPin;
+        auditText = '更新了设置与 4 位家长 PIN';
       }
 
       awaitingGateDismiss = false;
       overlayQuizMode = null;
       quizState = null;
-      saveParentChange(updated, '设置已保存。');
+      saveParentChange(updated, '设置已保存。', auditText);
     });
 
     dialogEl.querySelector('#gd-grant').addEventListener('click', () => {
       const nowGrant = Date.now();
       awaitingGateDismiss = false;
       overlayQuizMode = null;
-      saveParentChange(Core.parentGrant(readData(nowGrant), nowGrant, 10), '已为今天增加 10 分钟额度。');
+      saveParentChange(Core.parentGrant(readData(nowGrant), nowGrant, 10), '已为今天增加 10 分钟额度。', '今日临时加时 +10 分钟');
     });
 
     dialogEl.querySelector('#gd-end-break').addEventListener('click', () => {
-      saveParentChange(Core.endBreak(readData(Date.now())), '已结束当前护眼休息。');
+      saveParentChange(Core.endBreak(readData(Date.now())), '已结束当前护眼休息。', '提前结束了护眼休息');
     });
 
     dialogEl.querySelector('#gd-bypass-curfew').addEventListener('click', () => {
       const nowBypass = Date.now();
       curfewBypassUntil = nowBypass + 30 * 60000;
-      saveParentChange(Core.bypassCurfew(readData(nowBypass), nowBypass, 30), '已全站临时放行宵禁 30 分钟。');
+      saveParentChange(Core.bypassCurfew(readData(nowBypass), nowBypass, 30), '已全站临时放行宵禁 30 分钟。', '开启了 30 分钟宵禁临时放行');
     });
 
     const previewQuizBtn = dialogEl.querySelector('#gd-preview-quiz');
@@ -1386,10 +1759,19 @@
       });
     }
 
+    const openNbBtn = dialogEl.querySelector('#gd-open-notebook');
+    if (openNbBtn) {
+      openNbBtn.addEventListener('click', () => {
+        dialogEl.close();
+        openNotebook('all');
+      });
+    }
+
     const resetPinBtn = dialogEl.querySelector('#gd-reset-pin');
     if (resetPinBtn) {
       resetPinBtn.addEventListener('click', () => {
-        writeData(Core.clearPin(readData(Date.now())));
+        const nowClear = Date.now();
+        writeData(Core.appendAudit(Core.clearPin(readData(nowClear)), '清除了家长 PIN', nowClear));
         renderParentDialog();
       });
     }
@@ -1416,8 +1798,8 @@
     const practiceState = createQuizState('practice', preferredSubject);
     renderQuizCard(quizDialogEl, practiceState);
     if (!quizDialogEl.open) {
-      if (!isLocked) {
-        quizModalPaused = true;
+      if (!isLocked && !modalPaused) {
+        modalPaused = true;
         window.dispatchEvent(new CustomEvent('guardian:pause'));
       }
       quizDialogEl.showModal();
@@ -1429,7 +1811,9 @@
     const now = Date.now();
     const data = readData(now);
     const ev = effectiveEval(data, now);
+    const prevStatus = currentStatus;
     const rawLocked =
+      ev.status === 'clock' ||
       ev.status === 'break' ||
       ev.status === 'daily' ||
       ev.status === 'curfew' ||
@@ -1453,20 +1837,35 @@
         }
         renderOverlay(data, ev, now);
         overlayEl.hidden = false;
+        if (ev.status === 'break' && prevStatus !== 'break') {
+          playChime('start');
+        }
       } else {
         updateCountdownOnly(ev);
       }
       setLocked(true);
     } else {
+      if (prevStatus === 'break') {
+        playChime('end');
+      }
       awaitingGateDismiss = false;
       overlayQuizMode = null;
       quizState = null;
       overlayEl.hidden = true;
       setLocked(false);
-      if (ev.status === 'warn' && !pillDismissed) {
-        pillTextEl.textContent = ev.remainingSessionMs < ev.remainingDailyMs
-          ? `再玩 ${formatMinutes(ev.remainingSessionMs)} 分钟就要休息啦`
-          : `今天还能玩 ${formatMinutes(ev.remainingDailyMs)} 分钟`;
+      const minRem = Math.min(ev.remainingDailyMs, ev.remainingSessionMs);
+      const urgentCountdown = ev.status === 'warn' && minRem <= 15000 && minRem > 0;
+      if (ev.status === 'warn' && (urgentCountdown || !pillDismissed)) {
+        if (urgentCountdown) {
+          const sec = Math.max(1, Math.ceil(minRem / 1000));
+          pillTextEl.textContent = ev.remainingSessionMs < ev.remainingDailyMs
+            ? `⏳ 还有 ${sec} 秒进入护眼休息，准备收尾啦`
+            : `⏳ 今日时间还有 ${sec} 秒结束`;
+        } else {
+          pillTextEl.textContent = ev.remainingSessionMs < ev.remainingDailyMs
+            ? `再玩 ${formatMinutes(ev.remainingSessionMs)} 分钟就要休息啦`
+            : `今天还能玩 ${formatMinutes(ev.remainingDailyMs)} 分钟`;
+        }
         pillEl.hidden = false;
       } else {
         pillEl.hidden = true;
@@ -1475,20 +1874,82 @@
     currentStatus = ev.status;
   }
 
-  function loopTick() {
+  function pollGamepadInput(now) {
+    if (!root.navigator || typeof root.navigator.getGamepads !== 'function') return;
+    try {
+      const pads = root.navigator.getGamepads() || [];
+      for (const pad of pads) {
+        if (!pad) continue;
+        if (pad.buttons && pad.buttons.some((b) => b && b.pressed)) {
+          lastInputAt = now;
+          return;
+        }
+        if (pad.axes && pad.axes.some((a) => Math.abs(a) > 0.25)) {
+          lastInputAt = now;
+          return;
+        }
+      }
+    } catch {
+      // ignore gamepad errors
+    }
+  }
+
+  function flushActiveTick(minDeltaMs = 100) {
     const now = Date.now();
     const deltaMs = now - lastTickAt;
+    if (deltaMs < minDeltaMs) return;
     lastTickAt = now;
 
     const data = readData(now);
     const preEval = effectiveEval(data, now);
     const preLocked =
+      preEval.status === 'clock' ||
       preEval.status === 'break' ||
       preEval.status === 'daily' ||
       preEval.status === 'curfew' ||
       preEval.status === 'puzzle_gate' ||
       awaitingGateDismiss ||
-      Boolean(quizDialogEl && quizDialogEl.open);
+      anyStudyModalOpen();
+
+    if (isGamePage && !preLocked && document.visibilityState === 'visible') {
+      const hasLease = acquireOrRenewLease(now);
+      const active = now - lastInputAt < 60000;
+      if (hasLease && active) {
+        const updated = Core.tick(data, { now, deltaMs, gameId, active: true });
+        writeData(updated);
+      }
+    }
+  }
+
+  function loopTick() {
+    const now = Date.now();
+    const deltaMs = now - lastTickAt;
+    lastTickAt = now;
+    pollGamepadInput(now);
+
+    let data = readData(now);
+    let preEval = effectiveEval(data, now);
+
+    // Monotonic clock guard: jumping OS wall clock forward while open cannot skip an active break.
+    if (lastMonoAt !== null && root.performance && typeof root.performance.now === 'function') {
+      const nowMono = root.performance.now();
+      const monoDelta = nowMono - lastMonoAt;
+      lastMonoAt = nowMono;
+      if (preEval.status === 'break' && deltaMs - monoDelta > 60000) {
+        data = Core.shiftBreakUntil(data, deltaMs - monoDelta);
+        writeData(data);
+        preEval = effectiveEval(data, now);
+      }
+    }
+
+    const preLocked =
+      preEval.status === 'clock' ||
+      preEval.status === 'break' ||
+      preEval.status === 'daily' ||
+      preEval.status === 'curfew' ||
+      preEval.status === 'puzzle_gate' ||
+      awaitingGateDismiss ||
+      anyStudyModalOpen();
 
     if (isGamePage && !preLocked && document.visibilityState === 'visible') {
       const hasLease = acquireOrRenewLease(now);
@@ -1510,12 +1971,30 @@
     window.addEventListener(evt, markInput, { passive: true });
   }
 
+  window.addEventListener('pointermove', (event) => {
+    const now = Date.now();
+    if (now - lastMoveMarkAt < 1500) return;
+    const x = event && typeof event.clientX === 'number' ? event.clientX : null;
+    const y = event && typeof event.clientY === 'number' ? event.clientY : null;
+    if (x !== null && y !== null && lastMoveX !== null && Math.abs(x - lastMoveX) + Math.abs(y - lastMoveY) < 4) {
+      return;
+    }
+    lastMoveX = x;
+    lastMoveY = y;
+    lastMoveMarkAt = now;
+    lastInputAt = now;
+  }, { passive: true });
+
   document.addEventListener('visibilitychange', () => {
-    lastTickAt = Date.now();
     if (document.visibilityState === 'hidden') {
+      flushActiveTick(100);
       stopSpeech();
       releaseLease();
     } else {
+      lastTickAt = Date.now();
+      if (root.performance && typeof root.performance.now === 'function') {
+        lastMonoAt = root.performance.now();
+      }
       refreshUi();
     }
   });
@@ -1524,12 +2003,51 @@
     if (event.key === Core.STORAGE_KEY || event.key === null) {
       refreshUi();
     }
+    if (event.key === THEME_KEY) {
+      applyTheme(readTheme());
+    }
   });
 
-  window.addEventListener('beforeunload', () => {
+  window.addEventListener('pagehide', () => {
+    flushActiveTick(100);
     stopSpeech();
     releaseLease();
   });
+
+  window.addEventListener('beforeunload', () => {
+    flushActiveTick(100);
+    stopSpeech();
+    releaseLease();
+  });
+
+  // Mount quick classroom/notebook/theme tools in topbar on game pages without overflowing 320px viewports
+  function mountInlineHeaderTools() {
+    if (!isGamePage || !Quiz || typeof document.querySelector !== 'function') return;
+    const header = document.querySelector('.page-topbar, .circus-topbar');
+    if (!header || typeof header.appendChild !== 'function') return;
+    const wrap = document.createElement('span');
+    wrap.className = 'g-inline-tools';
+
+    const quizBtn = document.createElement('button');
+    quizBtn.type = 'button';
+    quizBtn.className = 'g-inline-btn';
+    quizBtn.textContent = '🎓 小课堂';
+    quizBtn.addEventListener('click', () => openQuiz());
+
+    const nbBtn = document.createElement('button');
+    nbBtn.type = 'button';
+    nbBtn.className = 'g-inline-btn';
+    nbBtn.textContent = '📚 手账';
+    nbBtn.addEventListener('click', () => openNotebook('all'));
+
+    const themeBtn = document.createElement('button');
+    themeBtn.type = 'button';
+    themeBtn.className = 'g-inline-btn g-inline-theme';
+    themeBtn.addEventListener('click', toggleTheme);
+
+    wrap.append(quizBtn, nbBtn, themeBtn);
+    header.appendChild(wrap);
+  }
 
   // Wire portal buttons if present
   const portalParentBtn = document.getElementById('guardian-parent');
@@ -1541,6 +2059,16 @@
   if (portalQuizBtn && Quiz) {
     portalQuizBtn.hidden = false;
     portalQuizBtn.addEventListener('click', () => openQuiz());
+  }
+  const portalNotebookBtn = document.getElementById('guardian-notebook-open');
+  if (portalNotebookBtn && Quiz) {
+    portalNotebookBtn.hidden = false;
+    portalNotebookBtn.addEventListener('click', () => openNotebook('all'));
+  }
+  const portalThemeBtn = document.getElementById('guardian-theme-toggle');
+  if (portalThemeBtn) {
+    portalThemeBtn.hidden = false;
+    portalThemeBtn.addEventListener('click', toggleTheme);
   }
 
   function recordSolve(solvedId = gameId) {
@@ -1569,11 +2097,20 @@
         quizSubjects: { math: 0, chinese: 0, english: 0 },
       };
     },
+    mistakeKetWords: () => {
+      if (!Quiz || typeof Quiz.getMistakeKetWords !== 'function') return [];
+      const d = readData(Date.now());
+      return Quiz.getMistakeKetWords((d.quiz && d.quiz.mistakeIds) || []);
+    },
     recordSolve,
     openParent,
     openQuiz,
+    openNotebook,
+    toggleTheme,
   };
 
+  mountInlineHeaderTools();
+  applyTheme(readTheme());
   refreshUi();
   setInterval(loopTick, 1000);
 })(globalThis);

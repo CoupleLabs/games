@@ -18,6 +18,26 @@
   const ARCADE_GAMES = Object.freeze(['circus', 'snake', 'breakout', 'invaders', 'pong', 'skyfall']);
   const QUIZ_SUBJECTS = Object.freeze(['math', 'chinese', 'english']);
   const MAX_SEEN_QUIZ_IDS = 90;
+  const MAX_AUDIT_ENTRIES = 20;
+  const AUTH_LOCK_MS = 60000;
+  const MAX_AUTH_FAILURES = 3;
+  const CLOCK_ROLLBACK_TOLERANCE_MS = 120000;
+
+  function canonicalQuizId(id) {
+    if (typeof id !== 'string') return null;
+    const base = id.replace(/-dyn-\d+$/, '');
+    return ID_RE.test(base) ? base : null;
+  }
+
+  function normalizeIdList(raw, limit = MAX_SEEN_QUIZ_IDS) {
+    if (!Array.isArray(raw)) return [];
+    const out = [];
+    for (const item of raw) {
+      const id = canonicalQuizId(item);
+      if (id && !out.includes(id)) out.push(id);
+    }
+    return out.slice(-limit);
+  }
 
   const DEFAULTS = Object.freeze({
     enabled: true,
@@ -199,8 +219,18 @@
     }
 
     const sess = src.session && typeof src.session === 'object' ? src.session : {};
-    const rawSeen = src.quiz && Array.isArray(src.quiz.seenIds) ? src.quiz.seenIds : [];
-    const seenIds = [...new Set(rawSeen.filter((id) => typeof id === 'string' && ID_RE.test(id)))].slice(-MAX_SEEN_QUIZ_IDS);
+    const rawQuiz = src.quiz && typeof src.quiz === 'object' ? src.quiz : {};
+    const seenIds = normalizeIdList(rawQuiz.seenIds, MAX_SEEN_QUIZ_IDS);
+    const unlockedIds = normalizeIdList(
+      Array.isArray(rawQuiz.unlockedIds) ? rawQuiz.unlockedIds : seenIds,
+      MAX_SEEN_QUIZ_IDS
+    );
+    const mistakeIds = normalizeIdList(rawQuiz.mistakeIds, MAX_SEEN_QUIZ_IDS);
+    const rawAudit = Array.isArray(src.auditLog) ? src.auditLog : [];
+    const auditLog = rawAudit
+      .filter((item) => item && typeof item === 'object' && nonNegative(item.at) >= cutoffMs && typeof item.action === 'string' && item.action.trim())
+      .map((item) => ({ at: nonNegative(item.at), action: item.action.trim().slice(0, 80) }))
+      .slice(-MAX_AUDIT_ENTRIES);
 
     return {
       version: 1,
@@ -211,10 +241,16 @@
         breakUntil: nonNegative(sess.breakUntil),
         lastActiveAt: nonNegative(sess.lastActiveAt),
         curfewBypassUntil: nonNegative(sess.curfewBypassUntil),
+        authFailures: Math.floor(nonNegative(sess.authFailures)),
+        authLockUntil: nonNegative(sess.authLockUntil),
+        maxObservedAt: nonNegative(sess.maxObservedAt),
       },
       quiz: {
         seenIds,
+        unlockedIds,
+        mistakeIds,
       },
+      auditLog,
     };
   }
 
@@ -233,14 +269,26 @@
         studyBonusUsed: Boolean(d.studyBonusUsed),
       };
     }
+    const q = data.quiz && typeof data.quiz === 'object' ? data.quiz : {};
     return {
       version: 1,
       settings: { ...data.settings },
       days,
-      session: { ...data.session },
-      quiz: {
-        seenIds: Array.isArray(data.quiz && data.quiz.seenIds) ? data.quiz.seenIds.slice() : [],
+      session: {
+        activeMs: nonNegative(data.session && data.session.activeMs),
+        breakUntil: nonNegative(data.session && data.session.breakUntil),
+        lastActiveAt: nonNegative(data.session && data.session.lastActiveAt),
+        curfewBypassUntil: nonNegative(data.session && data.session.curfewBypassUntil),
+        authFailures: Math.floor(nonNegative(data.session && data.session.authFailures)),
+        authLockUntil: nonNegative(data.session && data.session.authLockUntil),
+        maxObservedAt: nonNegative(data.session && data.session.maxObservedAt),
       },
+      quiz: {
+        seenIds: Array.isArray(q.seenIds) ? q.seenIds.slice() : [],
+        unlockedIds: Array.isArray(q.unlockedIds) ? q.unlockedIds.slice() : [],
+        mistakeIds: Array.isArray(q.mistakeIds) ? q.mistakeIds.slice() : [],
+      },
+      auditLog: Array.isArray(data.auditLog) ? data.auditLog.map((e) => ({ at: e.at, action: e.action })) : [],
     };
   }
 
@@ -274,9 +322,14 @@
     );
 
     const curfewBypassed = now < nonNegative(state.session && state.session.curfewBypassUntil);
+    const maxObservedAt = nonNegative(state.session && state.session.maxObservedAt);
+    const clockRolledBack = maxObservedAt > 0 && now < maxObservedAt - CLOCK_ROLLBACK_TOLERANCE_MS;
+    const authLockRemainingMs = Math.max(0, nonNegative(state.session && state.session.authLockUntil) - now);
     let status = 'ok';
     if (!settings.enabled) {
       status = 'disabled';
+    } else if (clockRolledBack) {
+      status = 'clock';
     } else if (inCurfew(d, settings) && !curfewBypassed) {
       status = 'curfew';
     } else if (day.usedMs >= limitMs) {
@@ -298,6 +351,7 @@
       remainingDailyMs,
       remainingSessionMs,
       breakRemainingMs,
+      authLockRemainingMs,
       canGrace,
       canStudyBonus,
       puzzlesSolved,
@@ -331,6 +385,7 @@
 
     const pre = evaluate(next, now, gameId);
     if (
+      pre.status === 'clock' ||
       pre.status === 'curfew' ||
       pre.status === 'daily' ||
       pre.status === 'break' ||
@@ -351,6 +406,7 @@
     }
     next.session.activeMs += deltaMs;
     next.session.lastActiveAt = now;
+    next.session.maxObservedAt = Math.max(nonNegative(next.session.maxObservedAt), now);
 
     if (next.session.activeMs >= settings.sessionMinutes * 60000) {
       next.session.breakUntil = now + breakMs;
@@ -415,12 +471,24 @@
     return next;
   }
 
+  function recordQuizMistake(data, questionId, now = Date.now()) {
+    const next = cloneData(data && data.settings ? data : normalize(data, now));
+    const baseId = canonicalQuizId(questionId);
+    if (!baseId) return next;
+    const mistakes = Array.isArray(next.quiz && next.quiz.mistakeIds) ? next.quiz.mistakeIds.slice() : [];
+    if (!mistakes.includes(baseId)) {
+      mistakes.push(baseId);
+    }
+    next.quiz.mistakeIds = mistakes.slice(-MAX_SEEN_QUIZ_IDS);
+    return next;
+  }
+
   function recordQuizSolve(data, payload, now = Date.now()) {
     const next = cloneData(data && data.settings ? data : normalize(data, now));
     const info = payload && typeof payload === 'object' ? payload : {};
-    const questionId = typeof info.questionId === 'string' && ID_RE.test(info.questionId) ? info.questionId : null;
+    const baseId = canonicalQuizId(info.questionId);
     const subject = QUIZ_SUBJECTS.includes(info.subject) ? info.subject : null;
-    if (!questionId || !subject) return next;
+    if (!baseId || !subject) return next;
 
     const key = localDateKey(now);
     if (!next.days[key]) next.days[key] = createEmptyDay();
@@ -434,9 +502,67 @@
       day.solvedGames.push(tag);
     }
 
-    const seen = Array.isArray(next.quiz && next.quiz.seenIds) ? next.quiz.seenIds.filter((id) => id !== questionId) : [];
-    seen.push(questionId);
-    next.quiz = { seenIds: seen.slice(-MAX_SEEN_QUIZ_IDS) };
+    const seen = Array.isArray(next.quiz && next.quiz.seenIds) ? next.quiz.seenIds.filter((id) => id !== baseId) : [];
+    seen.push(baseId);
+    const unlocked = Array.isArray(next.quiz && next.quiz.unlockedIds) ? next.quiz.unlockedIds.slice() : [];
+    if (!unlocked.includes(baseId)) unlocked.push(baseId);
+    let mistakes = Array.isArray(next.quiz && next.quiz.mistakeIds) ? next.quiz.mistakeIds.slice() : [];
+    if (Number(info.wrongTries) > 0) {
+      if (!mistakes.includes(baseId)) mistakes.push(baseId);
+    } else {
+      mistakes = mistakes.filter((id) => id !== baseId);
+    }
+    next.quiz = {
+      seenIds: seen.slice(-MAX_SEEN_QUIZ_IDS),
+      unlockedIds: unlocked.slice(-MAX_SEEN_QUIZ_IDS),
+      mistakeIds: mistakes.slice(-MAX_SEEN_QUIZ_IDS),
+    };
+    next.session.maxObservedAt = Math.max(nonNegative(next.session.maxObservedAt), now);
+    return next;
+  }
+
+  function recordAuthFailure(data, now = Date.now()) {
+    const next = cloneData(data && data.settings ? data : normalize(data, now));
+    if (now < nonNegative(next.session.authLockUntil)) return next;
+    const count = Math.floor(nonNegative(next.session.authFailures)) + 1;
+    if (count >= MAX_AUTH_FAILURES) {
+      next.session.authFailures = 0;
+      next.session.authLockUntil = now + AUTH_LOCK_MS;
+    } else {
+      next.session.authFailures = count;
+    }
+    return next;
+  }
+
+  function clearAuthFailures(data) {
+    const next = cloneData(data && data.settings ? data : normalize(data));
+    next.session.authFailures = 0;
+    next.session.authLockUntil = 0;
+    return next;
+  }
+
+  function shiftBreakUntil(data, deltaMs) {
+    const next = cloneData(data && data.settings ? data : normalize(data));
+    const shift = Number(deltaMs) || 0;
+    if (next.session.breakUntil > 0 && Number.isFinite(shift)) {
+      next.session.breakUntil = Math.max(0, Math.round(next.session.breakUntil + shift));
+    }
+    return next;
+  }
+
+  function syncClock(data, now = Date.now()) {
+    const next = cloneData(data && data.settings ? data : normalize(data, now));
+    next.session.maxObservedAt = Math.max(0, Number(now) || 0);
+    return next;
+  }
+
+  function appendAudit(data, action, now = Date.now()) {
+    const next = cloneData(data && data.settings ? data : normalize(data, now));
+    const label = String(action || '').trim().slice(0, 80);
+    if (!label) return next;
+    const list = Array.isArray(next.auditLog) ? next.auditLog.slice() : [];
+    list.push({ at: nonNegative(now), action: label });
+    next.auditLog = list.slice(-MAX_AUDIT_ENTRIES);
     return next;
   }
 
@@ -499,9 +625,10 @@
   }
 
   function makeGateQuestion(rand = Math.random) {
-    const a = 12 + Math.floor(rand() * 28); // 12..39
-    const b = 11 + Math.floor(rand() * 9);  // 11..19
-    return { a, b, answer: a * b };
+    const a = 13 + Math.floor(rand() * 17); // 13..29
+    const b = 12 + Math.floor(rand() * 8);  // 12..19 (excludes 11)
+    const c = 17 + Math.floor(rand() * 33); // 17..49
+    return { a, b, c, prompt: `${a} × ${b} + ${c}`, answer: a * b + c };
   }
 
   function weeklyReport(data, now = Date.now()) {
@@ -551,8 +678,14 @@
     endBreak,
     bypassCurfew,
     recordPuzzleSolve,
+    recordQuizMistake,
     recordQuizSolve,
     claimStudyBonus,
+    recordAuthFailure,
+    clearAuthFailures,
+    shiftBreakUntil,
+    syncClock,
+    appendAudit,
     hashPin,
     setPin,
     clearPin,

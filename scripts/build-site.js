@@ -13,6 +13,12 @@ function buildSite(rootDir = path.resolve(__dirname, '..')) {
       filter: (source) => path.basename(source) !== 'tests' && !source.endsWith('.pen'),
     });
   }
+  for (const optionalFile of ['manifest.webmanifest', 'sw.js']) {
+    const srcPath = path.join(rootDir, optionalFile);
+    if (fs.existsSync(srcPath)) {
+      fs.cpSync(srcPath, path.join(outputDir, optionalFile));
+    }
+  }
   return outputDir;
 }
 

@@ -10,6 +10,52 @@
     linear-gradient(90deg,#46ffad09 1px, transparent 1px), #090e0d;
   background-size: auto, 32px 32px, 32px 32px, auto;
 }
+html[data-theme="warm"] .home-body {
+  --mint: #15803d;
+  --muted: #6e5740;
+  --line: #e4d1b3;
+  color-scheme: light;
+  color: #2f2014;
+  background:
+    radial-gradient(ellipse 420px 240px at 70% 180px, rgba(251, 191, 36, 0.18), transparent),
+    linear-gradient(rgba(180, 120, 40, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(180, 120, 40, 0.06) 1px, transparent 1px), #fdf8ee;
+  background-size: auto, 32px 32px, 32px 32px, auto;
+}
+html[data-theme="warm"] .home-body button,
+html[data-theme="warm"] .home-body select,
+html[data-theme="warm"] .home-body input[type=search] {
+  background: #fffdf8;
+  color: #2f2014;
+  border-color: #dec7a3;
+}
+html[data-theme="warm"] .home-body .home-start,
+html[data-theme="warm"] .home-body button[aria-pressed=true] {
+  background: #15803d;
+  border-color: #15803d;
+  color: #ffffff;
+}
+html[data-theme="warm"] .home-body .home-copy p { color: #5c4632; }
+html[data-theme="warm"] .home-body .daily-quests {
+  background: linear-gradient(135deg, #fff6e0, #eefbf3);
+  border-color: #e4c99b;
+}
+html[data-theme="warm"] .home-body .dq-head strong { color: #9a5b00; }
+html[data-theme="warm"] .home-body .quest-card,
+html[data-theme="warm"] .home-body .game-card {
+  background: #fffdf8;
+  border-color: #e6d4b8;
+  color: #6e5740;
+}
+html[data-theme="warm"] .home-body .quest-card strong,
+html[data-theme="warm"] .home-body .game-card strong { color: #2b1d12; }
+html[data-theme="warm"] .home-body .game-card:hover { background: #fff6e5; }
+html[data-theme="warm"] .home-body #guardian-quiz-open,
+html[data-theme="warm"] .home-body .dq-quiz-btn {
+  background: linear-gradient(135deg, #fff1cc, #dcfce7);
+  border-color: #d99b38;
+  color: #6b3f00;
+}
 [hidden] { display: none !important; }
 .home-shell { width: min(1160px, 92%); margin: auto; padding-bottom: 48px; }
 .topbar, .tools, #filters, .launch, dialog footer, dialog label, .game-command {

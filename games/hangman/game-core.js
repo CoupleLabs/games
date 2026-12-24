@@ -14,6 +14,7 @@
     nature: "自然",
     transport: "交通",
     play: "玩耍",
+    ket: "KET高频",
   };
 
   const BANK = [
@@ -116,12 +117,34 @@
     { word: "SWIM", zh: "游泳", emoji: "🏊", category: "play" },
     { word: "RUN", zh: "跑步", emoji: "🏃", category: "play" },
     { word: "JUMP", zh: "跳", emoji: "🤸", category: "play" },
+    // ket (20)
+    { word: "MUSEUM", zh: "博物馆", emoji: "🏛️", category: "ket" },
+    { word: "LIBRARY", zh: "图书馆", emoji: "📚", category: "ket" },
+    { word: "TICKET", zh: "票", emoji: "🎫", category: "ket" },
+    { word: "GLOVES", zh: "手套", emoji: "🧤", category: "ket" },
+    { word: "TENNIS", zh: "网球", emoji: "🎾", category: "ket" },
+    { word: "RACKET", zh: "球拍", emoji: "🏸", category: "ket" },
+    { word: "ROCKET", zh: "火箭", emoji: "🚀", category: "ket" },
+    { word: "ISLAND", zh: "岛屿", emoji: "🏝️", category: "ket" },
+    { word: "BRIDGE", zh: "桥", emoji: "🌉", category: "ket" },
+    { word: "MARKET", zh: "市场", emoji: "🛍️", category: "ket" },
+    { word: "PICNIC", zh: "野餐", emoji: "🧺", category: "ket" },
+    { word: "CAMERA", zh: "照相机", emoji: "📷", category: "ket" },
+    { word: "CASTLE", zh: "城堡", emoji: "🏰", category: "ket" },
+    { word: "GUITAR", zh: "吉他", emoji: "🎸", category: "ket" },
+    { word: "DOCTOR", zh: "医生", emoji: "🩺", category: "ket" },
+    { word: "WINTER", zh: "冬天", emoji: "⛄", category: "ket" },
+    { word: "JACKET", zh: "夹克", emoji: "🧥", category: "ket" },
+    { word: "FOREST", zh: "森林", emoji: "🌲", category: "ket" },
+    { word: "AIRPORT", zh: "机场", emoji: "🛫", category: "ket" },
+    { word: "VILLAGE", zh: "村庄", emoji: "🏘️", category: "ket" },
   ];
 
   const LEVELS = {
     easy: { maxWrong: 8, revealFirst: true, minLen: 3, maxLen: 4, freeClue: true },
     normal: { maxWrong: 6, revealFirst: false, minLen: 3, maxLen: 99, freeClue: true },
     hard: { maxWrong: 6, revealFirst: false, minLen: 5, maxLen: 99, freeClue: false },
+    ket: { maxWrong: 7, revealFirst: false, minLen: 5, maxLen: 99, freeClue: true, category: "ket" },
   };
 
   function normalizeEntry(item) {
@@ -145,7 +168,9 @@
     const cfg = LEVELS[level] || LEVELS.normal;
     const list = Array.isArray(bank) ? bank : BANK;
     return list.filter((item) => {
-      const len = normalizeEntry(item).word.length;
+      const entry = normalizeEntry(item);
+      if (cfg.category && entry.category !== cfg.category) return false;
+      const len = entry.word.length;
       return len >= cfg.minLen && len <= cfg.maxLen;
     });
   }

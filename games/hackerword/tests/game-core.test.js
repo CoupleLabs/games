@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
   BANK,
+  KET_BANK,
   LEVELS,
   WORDS,
   createGame,
@@ -72,4 +73,20 @@ test("keyStates prioritizes hit over trace over miss", () => {
   const states = keyStates(game);
   assert.equal(states.p, "hit");
   assert.equal(states.n, "miss");
+});
+
+test("KET_BANK has 20 unique 6-letter lowercase entries and createGame supports level ket", () => {
+  assert.equal(KET_BANK.length, 20);
+  assert.equal(BANK.ket, KET_BANK);
+  const seen = new Set();
+  for (const entry of KET_BANK) {
+    assert.match(entry.word, /^[a-z]{6}$/);
+    assert.equal(seen.has(entry.word), false, `duplicate ket word ${entry.word}`);
+    seen.add(entry.word);
+    assert.ok(entry.zh.length > 0 && entry.emoji.length > 0);
+  }
+  const game = createGame({ level: "ket", randomFn: () => 0 });
+  assert.equal(game.length, 6);
+  assert.equal(game.secret, "museum");
+  assert.equal(game.entry.zh, "博物馆");
 });

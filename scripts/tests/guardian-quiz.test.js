@@ -72,3 +72,50 @@ test('recommendSubject, pickQuestion, and checkAnswer work deterministically', (
 
   assert.equal(Q.checkAnswer('non-existent', 0).valid, false);
 });
+
+test('shuffleQuestion preserves correct option mapping and checkAnswer accepts live question object', () => {
+  const base = Q.getQuestionById('ket-sign-zoo');
+  const expectedText = base.options[base.answerIndex];
+  const shuffled = Q.shuffleQuestion(base, () => 0.1);
+  assert.equal(shuffled.options.length, base.options.length);
+  assert.equal(shuffled.options[shuffled.answerIndex], expectedText);
+  assert.equal(Q.checkAnswer(shuffled, shuffled.answerIndex).correct, true);
+  assert.equal(Q.checkAnswer(shuffled, (shuffled.answerIndex + 1) % shuffled.options.length).correct, false);
+});
+
+test('all 8 dynamic math generators produce valid SVG, unique options, and accurate answers', () => {
+  const keys = Object.keys(Q.DYNAMIC_MATH_GENERATORS);
+  assert.equal(keys.length, 8);
+  for (const key of keys) {
+    for (const seed of [0.05, 0.42, 0.89]) {
+      let step = 0;
+      const rand = () => {
+        step += 1;
+        return (seed + step * 0.17) % 1;
+      };
+      const dyn = Q.generateDynamicMathQuestion(key, rand);
+      assert.ok(dyn, `expected dynamic question for ${key}`);
+      assert.equal(dyn.baseId, key);
+      assert.match(dyn.id, new RegExp(`^${key}-dyn-\\d+$`));
+      assert.ok(dyn.svg.startsWith('<svg ') && dyn.svg.includes('viewBox="0 0 320 140"') && dyn.svg.endsWith('</svg>'));
+      assert.equal(new Set(dyn.options).size, dyn.options.length, `unique options for ${key}`);
+      assert.ok(dyn.answerIndex >= 0 && dyn.answerIndex < dyn.options.length);
+      assert.equal(Q.checkAnswer(dyn, dyn.answerIndex).correct, true);
+    }
+  }
+});
+
+test('pickQuestion prioritizes mistakeIds with isReview flag and getMistakeKetWords maps KET mistakes', () => {
+  const reviewed = Q.pickQuestion({
+    subject: 'english',
+    mistakeIds: ['ket-chat-museum', 'ket-hobby-tennis'],
+    rand: () => 0,
+  });
+  assert.equal(reviewed.isReview, true);
+  assert.equal(reviewed.baseId, 'ket-chat-museum');
+
+  const words = Q.getMistakeKetWords(['ket-chat-museum', 'ket-hobby-tennis']);
+  assert.ok(words.includes('MUSEUM'));
+  assert.ok(words.includes('TENNIS'));
+  assert.ok(words.includes('RACKET'));
+});

@@ -120,9 +120,12 @@ test('PIN hashing/verification and multiplication gate question work determinist
   assert.equal(G.checkPin(withPin, '0000'), false);
 
   const q = G.makeGateQuestion(() => 0.5);
-  assert.ok(q.a >= 12 && q.a <= 39);
-  assert.ok(q.b >= 11 && q.b <= 19);
-  assert.equal(q.answer, q.a * q.b);
+  assert.ok(q.a >= 13 && q.a <= 29);
+  assert.ok(q.b >= 12 && q.b <= 19);
+  assert.notEqual(q.b, 11);
+  assert.ok(q.c >= 17 && q.c <= 49);
+  assert.equal(q.answer, q.a * q.b + q.c);
+  assert.equal(q.prompt, `${q.a} × ${q.b} + ${q.c}`);
 });
 
 test('normalize clamps out-of-range settings, prunes days older than 14 days, and weeklyReport spans 7 days', () => {
@@ -265,4 +268,75 @@ test('bypassCurfew persists curfew bypass across evaluations and expires after g
   assert.equal(G.evaluate(restored, nightNow + 10 * 60000, 'sudoku').status, 'ok');
   assert.equal(G.evaluate(restored, nightNow + 29 * 60000, '2048').status, 'ok');
   assert.equal(G.evaluate(restored, nightNow + 30 * 60000, '2048').status, 'curfew');
+});
+
+test('auth lockout enforces 3-strike 60s freeze and clearAuthFailures resets counter', () => {
+  const now = localMs(2026, 12, 14, 15, 0);
+  let data = G.normalize({ settings: { puzzleFirstEnabled: false } }, now);
+  data = G.recordAuthFailure(data, now);
+  assert.equal(data.session.authFailures, 1);
+  assert.equal(G.evaluate(data, now).authLockRemainingMs, 0);
+
+  data = G.recordAuthFailure(data, now + 1000);
+  assert.equal(data.session.authFailures, 2);
+  assert.equal(G.evaluate(data, now + 1000).authLockRemainingMs, 0);
+
+  data = G.recordAuthFailure(data, now + 2000);
+  assert.equal(data.session.authFailures, 0);
+  assert.equal(G.evaluate(data, now + 2000).authLockRemainingMs, 60000);
+  assert.equal(G.evaluate(data, now + 62000).authLockRemainingMs, 0);
+
+  data = G.recordAuthFailure(data, now + 70000);
+  data = G.clearAuthFailures(data);
+  assert.equal(data.session.authFailures, 0);
+  assert.equal(data.session.authLockUntil, 0);
+});
+
+test('backward clock rollback triggers clock lock and syncClock / shiftBreakUntil / appendAudit work', () => {
+  const t0 = localMs(2026, 12, 14, 15, 0);
+  let data = G.normalize({ settings: { puzzleFirstEnabled: false } }, t0);
+  data = G.tick(data, { now: t0, deltaMs: 5000, gameId: 'snake', active: true });
+  assert.equal(data.session.maxObservedAt, t0);
+
+  // Rolling clock backward by 5 minutes triggers clock lock
+  const rolledBack = t0 - 5 * 60000;
+  assert.equal(G.evaluate(data, rolledBack, 'snake').status, 'clock');
+
+  // Parent syncClock recalibrates baseline
+  data = G.syncClock(data, rolledBack);
+  assert.equal(data.session.maxObservedAt, rolledBack);
+  assert.equal(G.evaluate(data, rolledBack, 'snake').status, 'ok');
+
+  // shiftBreakUntil pushes break deadline forward when OS clock jumps ahead
+  data = G.normalize({
+    settings: { puzzleFirstEnabled: false },
+    session: { breakUntil: t0 + 180000, maxObservedAt: t0 },
+  }, t0);
+  const shifted = G.shiftBreakUntil(data, 120000);
+  assert.equal(shifted.session.breakUntil, t0 + 300000);
+
+  // appendAudit caps at 20 entries and keeps newest last
+  let audited = G.normalize(null, t0);
+  for (let i = 0; i < 25; i += 1) {
+    audited = G.appendAudit(audited, `action-${i}`, t0 + i * 1000);
+  }
+  assert.equal(audited.auditLog.length, 20);
+  assert.equal(audited.auditLog[0].action, 'action-5');
+  assert.equal(audited.auditLog[19].action, 'action-24');
+});
+
+test('recordQuizMistake tracks mistakes and first-try recordQuizSolve clears them and unlocks notebook card', () => {
+  const now = localMs(2026, 12, 14, 15, 0);
+  let data = G.normalize(null, now);
+  data = G.recordQuizMistake(data, 'math-make100-dyn-123', now);
+  assert.deepEqual(data.quiz.mistakeIds, ['math-make100']);
+
+  // Solving after wrong tries keeps it in mistakeIds for spaced review, while unlocking card
+  data = G.recordQuizSolve(data, { questionId: 'math-make100-dyn-456', subject: 'math', wrongTries: 1 }, now);
+  assert.ok(data.quiz.unlockedIds.includes('math-make100'));
+  assert.ok(data.quiz.mistakeIds.includes('math-make100'));
+
+  // Solving cleanly on first try clears it from mistakeIds
+  data = G.recordQuizSolve(data, { questionId: 'math-make100-dyn-789', subject: 'math', wrongTries: 0 }, now);
+  assert.equal(data.quiz.mistakeIds.includes('math-make100'), false);
 });

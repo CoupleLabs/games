@@ -38,6 +38,14 @@ const screenshots =
           viewport: { width, height: width === 1440 ? 900 : 844 },
           hasTouch: width < 500,
         });
+        await context.addInitScript(() => {
+          try {
+            localStorage.setItem(
+              "mini-games:guardian:v1",
+              JSON.stringify({ version: 1, settings: { enabled: false, quizSchemaVersion: 2 } }),
+            );
+          } catch {}
+        });
         const page = await context.newPage();
         const errors = [];
         page.on("pageerror", (e) => errors.push(e.message));

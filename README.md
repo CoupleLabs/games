@@ -63,14 +63,14 @@ Use the star beside a game to add or remove a favorite. 收藏 shows your favori
 
 大厅、全部 32 款正式游戏页以及 `v1/` 全部 18 个历史归档页（全站共 51 个 HTML 页面）均内置轻量化防沉迷、护眼提醒与**语数英图文趣味小课堂**（`src/guardian-core.js`、`src/guardian-quiz.js`、`src/guardian.js`），默认参数面向 8 岁儿童：
 
-- **每日课前趣味闯关（默认开启，可配置范围）**：内置 45 张定制彩色 SVG 插画题卡，覆盖**🧮 数学巧算与奥数**（15 题：凑整百、高斯配对、`25×4`、乘 11、头同尾合十、植树/锯木头/鸡兔同笼/排队重叠/移多补少/蜗牛爬井/等量代换/数线段等，附「速算口诀/奥数锦囊」）、**📖 语文故事与好词好句**（15 题：历史小故事、成语故事、拟人/比喻/五感/动词好词好句工坊与寓言，附「好词好句百宝箱」与 `🔊 朗读`）、**🔤 KET 趣味英语**（15 题：剑桥 KET Part 1 真实路牌告示、情景对话、方位地图、钟表时间、比较级、过去时与核心词汇，附英式 `🔊 朗读` 与「KET 满分锦囊」）。默认每日首次进游戏答对 3 题解锁全站畅玩，答错自动弹出启发小提示并短冷却防盲点；家长可切换「全部游戏 / 仅街机游戏 / 关闭」。
-- **单次连续游玩**：15 分钟后进入 3 分钟护眼休息（20-20-20 远眺引导）。
+- **每日课前趣味闯关（默认开启，可配置范围）**：内置 45 张定制彩色 SVG 插画题卡，覆盖**🧮 数学巧算与奥数**（15 题，其中 8 类高频题型支持**动态参数随机出题**并实时重绘 SVG 图示，选项自动随机打乱防背位置，附「速算口诀/奥数锦囊」）、**📖 语文故事与好词好句**（15 题，附「好词好句百宝箱」与 `🔊 朗读`）、**🔤 KET 趣味英语**（15 题，附英式 `🔊 朗读` 与「KET 满分锦囊」）。答错的题目自动加入错题本并优先复现（带「🔄 错题复习」标签），答对即解锁收藏进 **📚 我的知识手账**；KET 错题高频词还会自动优先推送到 `Hangman` 与 `Hackerword` 练习。默认每日首次进游戏答对 3 题解锁全站畅玩；家长可切换「全部游戏 / 仅街机游戏 / 关闭」。
+- **单次连续游玩与防盯屏**：15 分钟后进入 3 分钟护眼休息（20-20-20 远眺引导），休息开始与结束提供轻柔 WebAudio 提示音，支持点击「🎧 闭眼听成语/历史小故事」在不看屏幕的情况下收听故事；距锁定最后 15 秒顶部胶囊切换醒目倒计时提醒。同时监测鼠标/触控移动、手柄输入，并在页面隐藏或关闭瞬间回写精确游玩时长。
 - **每日上限与知识充电加时**：工作日 30 分钟、周末 45 分钟，到点后提供 1 次 2 分钟收尾缓冲（「打完这一关」），以及每日限 1 次的「🎓 语数英闯关 3 题 · 奖励 +5 分钟」（家长可设为 0–15 分钟，0 为关闭）。
-- **晚间宵禁**：21:00 – 次日 07:30 暂停游玩；家长在控制中心点击「本次忽略宵禁(30分)」后将在全站跨页持久化放行 30 分钟。
-- **随时可学且不扣时长**：首页顶栏与今日脑力任务区提供「🎓 趣味小课堂」入口，学习弹窗打开时自动暂停游戏且不计入每日游玩时长。
-- **家长控制中心**：可通过大厅右上角「家长设置」或锁定界面「家长解锁」进入（未设 PIN 时通过动态两位数乘法题验证，支持设置 4 位家长 PIN），可修改各项时长、闯关范围/题数与答题奖励时长、预览图文题库、临时加时、查看近 7 天时长与语/数/英答题统计，或关闭全站防沉迷总开关。
+- **晚间宵禁与防篡改加固**：21:00 – 次日 07:30 暂停游玩（家长点击「本次忽略宵禁(30分)」后全站跨页放行 30 分钟）。锁屏界面已移除“忘记密码”自解绕过，未设 PIN 时家长验证升级为两步四则运算（`a × b + c`，避开 `×11` 速算题），连续输错 3 次触发 60 秒冷静期锁定；并内置系统时间回拨检测、护眼休息单调时钟防护与最近 20 条家长操作审计日志。
+- **随时可学、护眼主题与离线 PWA**：首页与所有游戏页顶栏均提供紧凑快捷按钮（`🎓 小课堂`、`📚 手账`、`🌞 护眼明色 / 🌙 暗色` 全站主题切换）；学习弹窗打开时自动暂停游戏且不计入每日游玩时长。站点移除外部 Google Fonts 依赖并接入离线 PWA（`manifest.webmanifest`、`sw.js`、`src/icon.svg`），可添加到手机主屏幕离线畅玩。
+- **家长控制中心**：可通过大厅右上角「家长设置」或锁定界面「家长解锁」进入（支持设置 4 位家长 PIN），可修改各项时长、闯关范围/题数与答题奖励时长、预览图文题库、临时加时、查看近 7 天时长、语/数/英答题统计与家长操作日志，或关闭全站防沉迷总开关。
 
-> 本站使用当前浏览器的 `localStorage`（`mini-games:guardian:v1`）保存时长和设置。如果浏览器无法读取或保存记录，当前页面仍会在内存中计时并按时暂停。保存失败后，若原记录没有变化，下一次写入时会重试。未保存的更改仅在当前页面生效。
+> 本站使用当前浏览器的 `localStorage`（`mini-games:guardian:v1`）保存时长、知识手账与设置。如果浏览器无法读取或保存记录，当前页面仍会在内存中计时并按时暂停。保存失败后，若原记录没有变化，下一次写入时会重试。未保存的更改仅在当前页面生效。
 
 ## 马戏跳火圈
 
@@ -78,7 +78,7 @@ Use the star beside a game to add or remove a favorite. 收藏 shows your favori
 
 ## 五子棋
 
-支持人机对战（轻松、标准、高手三档电脑，默认执黑先行）与同机双人，黑先白后。支持 9×9、13×13、15×15 棋盘，提供可开关的「危险警报」（高亮对手冲四与活三威胁点）与「💡 提示」走法建议。点击交叉点落子，或用 Tab 进入棋盘、方向键选点、回车或空格落子。横、竖、斜向连续五子及以上获胜，无禁手。满盘无人获胜则平局。同机双人每次悔一步，人机模式回到最近一次玩家落子局面；击败各档电脑的星级记录在本地。
+支持人机对战（轻松、标准、高手三档电脑，默认执黑先行）与同机双人，黑先白后。支持 9×9、13×13、15×15 棋盘，提供可开关的「危险警报」（高亮对手冲四与活三威胁点）、「💡 提示」走法建议以及轻柔落子/获胜音效与静音开关。点击交叉点落子，或用 Tab 进入棋盘、方向键选点、回车或空格落子。横、竖、斜向连续五子及以上获胜，无禁手。满盘无人获胜则平局。同机双人每次悔一步，人机模式回到最近一次玩家落子局面；击败各档电脑的星级记录在本地。
 
 ## 黑白棋
 
@@ -109,6 +109,9 @@ node --test games/2048/tests/*.test.js
 # All current games and site tooling (also run by CI)
 node --test games/*/tests/*.test.js scripts/tests/*.test.js
 
+# Check or synchronize inline sidebar links across all current games
+node scripts/sync-game-nav.js --check
+
 # Package the site, then validate its local links and the Online catalog above
 node scripts/build-site.js
 node scripts/check-site.js
@@ -118,7 +121,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory _site
 ```
 
 The build recreates `_site/` from current sources without rewriting them. It keeps
-`games/`, `src/`, and `v1/` in place, excluding tests and `.pen` design files.
+`games/`, `src/`, `v1/`, `manifest.webmanifest`, and `sw.js` in place, excluding tests and `.pen` design files.
 The link check resolves static HTML `href`/`src` attributes under the production
 `/games/` base path, checks every current game's homepage/README entry, and includes
 legacy HTML pages. It does not execute browser JavaScript or check remote services.
@@ -151,7 +154,7 @@ review any generated changes before copying them into current sources.
 
 ## Children’s puzzle rollout and browser checks
 
-The collection now includes 10 new children's puzzles and junior modes for Memory, Simon, and Sokoban. See the [implementation record](docs/plans/2026-09-30-kids-puzzles/IMPLEMENTATION.md) for scope, staged commits, and verification. These features are implemented locally; an Online link alone does not mean this branch has been deployed.
+The collection includes 10 children's puzzles and junior modes for Memory, Simon, and Sokoban, all merged on `main` and published with the site. See the [implementation record](docs/plans/2026-09-30-kids-puzzles/IMPLEMENTATION.md) for historical scope, staged commits, and verification.
 
 Optional browser regression checks use an externally available Playwright installation and Chromium; they are separate from the dependency-free Node tests and are not loaded by CI's test glob. Start the HTTP server above, then run:
 
@@ -172,7 +175,7 @@ PLAYWRIGHT_MODULE_PATH=/absolute/path/to/playwright GAMES_BASE_URL=http://127.0.
 
 ## Skyfall · 荒地疾行 · 十岛空降
 
-3D 海岛空降与科学探索街机。涵盖 10 座主题岛屿、600 层摩天高塔与四季昼夜气象系统，内置 **10 项循序渐进的「十岛科考任务」**（结合心算加减乘除计算目标电梯楼层、8 方位指南针跨岛航行、四季昼夜声学观察与 `9.81 m/s²` 抛物线黄金投篮实验）及实时气象/防灾科普提示。支持 [10 分钟少儿科考版](https://couplelabs.github.io/games/games/skyfall/?mode=kids)、[30 秒闪电版](https://couplelabs.github.io/games/games/skyfall/?mode=quick) 与默认自由长局版；默认勾选「护航无限生命」，并完整接入全站防沉迷护眼暂停（`guardian:pause` / `guardian:resume`）与「先益智，后街机」门禁。
+3D 海岛空降与科学探索街机。涵盖 10 座主题岛屿、600 层摩天高塔与四季昼夜气象系统，内置 **10 项循序渐进的「十岛科考任务」**（结合心算加减乘除计算目标电梯楼层、8 方位指南针跨岛航行、四季昼夜声学观察与 `9.81 m/s²` 抛物线黄金投篮实验）及实时气象/防灾科普提示。支持 [10 分钟少儿科考版](https://couplelabs.github.io/games/games/skyfall/?mode=kids)、[30 秒闪电版](https://couplelabs.github.io/games/games/skyfall/?mode=quick) 与默认自由长局版；默认勾选「护航无限生命」，并完整接入全站防沉迷护眼暂停（`guardian:pause` / `guardian:resume`）与全站课前趣味闯关门禁（支持家长切换为仅限街机）。
 
 - 点击「直接上岛」立即在日光岛开启飞行、跨岛穿梭与四季气象控制；点击「登机跳伞」体验完整航线（`K` 快进、`L` 跳伞、`O` 开伞，落地开始计时）。
 - 走进房屋可使用电梯面板（输入 1–600 层），结合上方科考任务心算算式直达目标楼层并收集楼层专属补给。
@@ -289,12 +292,12 @@ Beat the CPU or a same-device partner to `7` points by aiming bounce angles with
 
 ### Goal
 
-Spell the hidden 3-, 4-, or 5-letter Grade 2–3 English word (72 words across three lengths) in six attempts.
+Spell the hidden 3-, 4-, 5-letter Grade 2–3 English word (72 words across three lengths) or 6-letter Cambridge KET vocabulary word (`🎓 KET 6字母`, 20 words; 92 words total) in six attempts.
 
 ### Controls
 
 - On-screen QWERTY soft keyboard (`提交` / `删除`) with live color state tracking, or physical keyboard (`A-Z`, `Backspace`, `Enter`)
-- Switch word length (`3 字母` / `4 字母` / `5 字母`), toggle Chinese + Emoji clues, and use `🔊 读一读` after a round finishes (speech depends on browser `speechSynthesis` support)
+- Switch word length (`3 字母` / `4 字母` / `5 字母` / `🎓 KET 6字母`), toggle Chinese + Emoji clues, and use `🔊 读一读` after a round finishes (speech depends on browser `speechSynthesis` support); KET mistakes from Guardian quizzes are prioritized automatically
 
 ### Rules
 
@@ -334,7 +337,7 @@ Get three of your marks in a row.
 ### Controls
 
 - Click a cell to place mark; switch between 人机对战 (`轻松`/`标准`/`高手`) and 同机双人, or between 经典 and 消失井字棋
-- Use `💡 提示` for win/block/fork/position hints and `重新开始` for a new round
+- Use `💡 提示` for win/block/fork/position hints, `重新开始` for a new round, and the sound toggle for gentle WebAudio feedback
 
 ### Rules
 
@@ -374,7 +377,7 @@ Drop discs and connect `4` in a row before your opponent.
 ### Controls
 
 - Click any column cell to drop a disc; switch between 人机对战 (`轻松`/`标准`/`高手`, human plays Red first) and 同机双人
-- Use `悔棋` to undo (rewinds to human turn in AI mode), `💡 提示` for win/block/safe column advice, or `重新开始` for a new match
+- Use `悔棋` to undo (rewinds to human turn in AI mode), `💡 提示` for win/block/safe column advice, `重新开始` for a new match, and the sound toggle for gentle WebAudio feedback
 
 ### Rules
 
@@ -387,19 +390,19 @@ Drop discs and connect `4` in a row before your opponent.
 
 ### Goal
 
-Guess the hidden elementary English word (91 Grade 2–3 words across 8 topics) before all balloons pop.
+Guess the hidden elementary English word (91 Grade 2–3 words across 8 topics + 20 `🎓 KET高频` words, 111 total) before all balloons pop.
 
 ### Controls
 
 - Keyboard: `A-Z` or on-screen letter keyboard
-- Choose difficulty: `轻松` (3–4 letters, 8 balloons, first letter revealed, clue shown), `标准` (all lengths, 6 balloons, clue shown), or `挑战` (5+ letters, 6 balloons, optional `💡 看提示` spending 1 balloon)
-- Use `🔊 读一读` to hear pronunciation (always enabled in `轻松`, enabled after round end otherwise; depends on browser `speechSynthesis` support)
+- Choose difficulty: `轻松` (3–4 letters, 8 balloons, first letter revealed, clue shown), `标准` (all lengths, 6 balloons, clue shown), `挑战` (5+ letters, 6 balloons, optional `💡 看提示` spending 1 balloon), or `🎓 KET高频` (20 Cambridge KET words, 7 balloons, clue & audio enabled, prioritizing Guardian KET mistake words)
+- Use `🔊 读一读` to hear pronunciation (always enabled in `轻松` and `🎓 KET高频`, enabled after round end otherwise; depends on browser `speechSynthesis` support)
 
 ### Rules
 
 - Repeated guesses are ignored; correct guesses reveal all matching letters.
 - Wrong guesses pop one balloon (`🎈` → `💥`); reach `0` balloons and the answer with Chinese meaning is revealed.
-- Learned words are tracked locally (`已学会 N / 91 个单词`) and reported to portal progress.
+- Learned words are tracked locally (`已学会 N / 111 个单词`) and reported to portal progress.
 
 ## Simon
 

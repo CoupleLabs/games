@@ -84,22 +84,45 @@
       { word: "white", zh: "白色", emoji: "⚪" },
       { word: "happy", zh: "开心", emoji: "😄" },
     ],
+    ket: [
+      { word: "museum", zh: "博物馆", emoji: "🏛️" },
+      { word: "ticket", zh: "票", emoji: "🎫" },
+      { word: "gloves", zh: "手套", emoji: "🧤" },
+      { word: "tennis", zh: "网球", emoji: "🎾" },
+      { word: "racket", zh: "球拍", emoji: "🏸" },
+      { word: "rocket", zh: "火箭", emoji: "🚀" },
+      { word: "island", zh: "岛屿", emoji: "🏝️" },
+      { word: "bridge", zh: "桥", emoji: "🌉" },
+      { word: "market", zh: "市场", emoji: "🛍️" },
+      { word: "picnic", zh: "野餐", emoji: "🧺" },
+      { word: "camera", zh: "照相机", emoji: "📷" },
+      { word: "castle", zh: "城堡", emoji: "🏰" },
+      { word: "guitar", zh: "吉他", emoji: "🎸" },
+      { word: "doctor", zh: "医生", emoji: "🩺" },
+      { word: "winter", zh: "冬天", emoji: "⛄" },
+      { word: "jacket", zh: "夹克", emoji: "🧥" },
+      { word: "forest", zh: "森林", emoji: "🌲" },
+      { word: "borrow", zh: "借入", emoji: "📖" },
+      { word: "return", zh: "归还", emoji: "↩️" },
+      { word: "planet", zh: "行星", emoji: "🪐" },
+    ],
   };
 
+  const KET_BANK = BANK.ket;
   const LEVELS = [3, 4, 5];
   const WORDS = BANK[5].map((e) => e.word);
   const MAX_ATTEMPTS = 6;
   const PRIORITY = { miss: 1, trace: 2, hit: 3 };
 
   const ENTRY_BY_WORD = new Map();
-  for (const lv of LEVELS) {
+  for (const lv of [...LEVELS, "ket"]) {
     for (const entry of BANK[lv]) {
       ENTRY_BY_WORD.set(entry.word, entry);
     }
   }
 
   function pickEntry(randomFn = Math.random, level = 5) {
-    const lv = LEVELS.includes(level) ? level : 5;
+    const lv = level === "ket" ? "ket" : LEVELS.includes(level) ? level : 5;
     const list = BANK[lv];
     const fn = typeof randomFn === "function" ? randomFn : Math.random;
     const index = Math.floor(fn() * list.length);
@@ -116,7 +139,8 @@
       const secret = String(options.secret).toLowerCase();
       entry = ENTRY_BY_WORD.get(secret) || { word: secret, zh: "", emoji: "" };
     } else {
-      const lv = LEVELS.includes(options.level) ? options.level : 5;
+      const lv =
+        options.level === "ket" ? "ket" : LEVELS.includes(options.level) ? options.level : 5;
       entry = pickEntry(options.randomFn, lv);
     }
 
@@ -200,6 +224,7 @@
 
   return {
     BANK,
+    KET_BANK,
     LEVELS,
     WORDS,
     MAX_ATTEMPTS,

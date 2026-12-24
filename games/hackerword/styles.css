@@ -31,12 +31,13 @@
 
 .mode-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 14px;
 }
 
 .chip {
-  flex: 1;
+  flex: 1 1 auto;
   padding: 8px 6px;
   border-radius: 8px;
   border: 1px solid #355246;
@@ -266,14 +267,17 @@
   }
 
   .grid {
-    grid-template-columns: repeat(var(--len, 5), 48px);
-    gap: 8px;
+    grid-template-columns: repeat(var(--len, 5), minmax(0, 46px));
+    gap: 6px;
+    width: 100%;
   }
 
   .tile {
-    width: 48px;
-    height: 48px;
-    font-size: 20px;
+    width: 100%;
+    max-width: 46px;
+    aspect-ratio: 1;
+    height: auto;
+    font-size: 19px;
   }
 
   .kb-row {

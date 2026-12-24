@@ -73,6 +73,10 @@ test("filterByLevel filters easy (3-4) and hard (>=5) pools with >= 15 entries e
   const hard = filterByLevel(BANK, "hard");
   assert.ok(hard.length >= 15);
   assert.ok(hard.every((e) => e.word.length >= 5));
+
+  const ket = filterByLevel(BANK, "ket");
+  assert.equal(ket.length, 20);
+  assert.ok(ket.every((e) => e.category === "ket" && e.word.length >= 5));
 });
 
 test("revealFirst reveals the first letter in initial mask", () => {

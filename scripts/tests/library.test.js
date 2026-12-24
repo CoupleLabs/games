@@ -18,6 +18,8 @@ test("the current catalog and game pages agree on IDs, filters and new game navi
   const names = fs.readdirSync(path.join(root, "games"), { withFileTypes: true })
     .filter((entry) => entry.isDirectory()).map((entry) => entry.name);
   assert.deepEqual(cards.map((c) => c[1]).sort(), names.sort());
+  const sidebar = require("../../src/sidebar");
+  assert.deepEqual(sidebar.GAMES_NAV.slice().sort(), names.slice().sort(), "src/sidebar.js GAMES_NAV covers all games");
   const tagged = (tag) => cards.filter((c) => c[2].split(" ").includes(tag)).map((c) => c[1]).sort();
   assert.deepEqual(tagged("duo"), ["chess", "connect4", "gomoku", "reversi", "tictactoe", "xiangqi"]);
   assert.equal(tagged("kids").length, 13);

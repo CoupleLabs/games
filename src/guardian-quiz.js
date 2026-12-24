@@ -1292,6 +1292,375 @@
     },
   ]);
 
+  const KET_VOCAB_MAP = Object.freeze({
+    'ket-sign-zoo': ['MONKEY', 'VISITOR'],
+    'ket-sign-pool': ['SWIM', 'ADULT'],
+    'ket-sign-library': ['LIBRARY', 'RETURN', 'BORROW'],
+    'ket-sign-trip': ['MUSEUM', 'PICNIC'],
+    'ket-chat-museum': ['MUSEUM', 'CASTLE'],
+    'ket-chat-price': ['TICKET', 'MARKET'],
+    'ket-chat-borrow': ['BORROW', 'PENCIL'],
+    'ket-map-between': ['BRIDGE', 'MARKET'],
+    'ket-time-quarter': ['CLOCK', 'WINTER'],
+    'ket-comp-whale': ['ISLAND', 'FOREST'],
+    'ket-qword-whose': ['JACKET', 'CAMERA'],
+    'ket-tense-past': ['FOREST', 'PICNIC'],
+    'ket-vocab-astronaut': ['ROCKET', 'PLANET'],
+    'ket-vocab-weather': ['GLOVES', 'WINTER', 'JACKET'],
+    'ket-hobby-tennis': ['TENNIS', 'RACKET'],
+  });
+
+  function canonicalId(id) {
+    return typeof id === 'string' ? id.replace(/-dyn-\d+$/, '') : '';
+  }
+
+  function pickInt(min, max, rand) {
+    const fn = typeof rand === 'function' ? rand : Math.random;
+    return min + Math.floor(Math.max(0, Math.min(0.999999, fn())) * (max - min + 1));
+  }
+
+  function uniqueNumericOptions(answer, candidates, suffix = '') {
+    const list = [answer];
+    for (const c of candidates) {
+      if (Number.isFinite(c) && c > 0 && !list.includes(c)) {
+        list.push(c);
+      }
+      if (list.length === 4) break;
+    }
+    let delta = 1;
+    while (list.length < 4) {
+      const next = answer + delta;
+      if (!list.includes(next)) list.push(next);
+      delta += 1;
+    }
+    return list.map((n) => `${n}${suffix}`);
+  }
+
+  let dynSeq = 1;
+
+  const DYNAMIC_MATH_GENERATORS = Object.freeze({
+    'math-make100'(rand) {
+      const a = [96, 97, 98, 99][pickInt(0, 3, rand)];
+      const borrow = 100 - a;
+      const b = pickInt(24, 76, rand);
+      const rem = b - borrow;
+      const ans = 100 + rem;
+      const options = uniqueNumericOptions(ans, [ans - 10, ans + borrow, ans + 10]);
+      return {
+        id: `math-make100-dyn-${dynSeq++}`,
+        baseId: 'math-make100',
+        subject: 'math',
+        category: '速算妙招 · 凑整百搬家法',
+        title: `给 ${a} 借 ${borrow} 凑成整百 100`,
+        svg: svgWrap(`${a}加${b}借${borrow}凑100示意图`, '#fff9ee',
+          `<rect x="18" y="34" width="94" height="72" rx="12" fill="#ffe0b2" stroke="#f57c00" stroke-width="2"/>` +
+          `<text x="65" y="66" text-anchor="middle" font-size="24" font-weight="800" fill="#bf360c">${a}</text>` +
+          `<text x="65" y="92" text-anchor="middle" font-size="12" fill="#8d4900">还差 ${borrow} 到 100</text>` +
+          `<path d="M188 38 C160 12, 128 12, 102 34" fill="none" stroke="#2e7d32" stroke-width="3" stroke-dasharray="5 3"/>` +
+          `<polygon points="100,36 109,34 105,26" fill="#2e7d32"/>` +
+          `<circle cx="146" cy="20" r="13" fill="#43a047"/><text x="146" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">+${borrow}</text>` +
+          `<rect x="146" y="42" width="76" height="64" rx="12" fill="#dcedc8" stroke="#558b2f" stroke-width="2"/>` +
+          `<text x="184" y="69" text-anchor="middle" font-size="20" font-weight="800" fill="#33691e">${b}</text>` +
+          `<text x="184" y="92" text-anchor="middle" font-size="12" fill="#33691e">= ${borrow} + ${rem}</text>` +
+          `<text x="236" y="79" text-anchor="middle" font-size="20" font-weight="800" fill="#6d4c41">→</text>` +
+          `<rect x="250" y="36" width="56" height="70" rx="12" fill="#fff3e0" stroke="#ef6c00" stroke-width="2"/>` +
+          `<text x="278" y="66" text-anchor="middle" font-size="15" font-weight="800" fill="#e65100">100</text>` +
+          `<text x="278" y="90" text-anchor="middle" font-size="14" font-weight="700" fill="#2e7d32">+${rem}</text>`
+        ),
+        storyOrContext: `速算小达人遇到 ${a} + ${b} 时，先把接近整百的 ${a} 凑成 100！看看左边图：${a} 离 100 只差 ${borrow}。`,
+        prompt: `用「借数凑整百」巧算，${a} + ${b} 等于多少？`,
+        options,
+        answerIndex: 0,
+        hint: `把 ${b} 拆成 ${borrow} 和 ${rem}，把 ${borrow} 借给 ${a} 凑成 100，再算 100 + ${rem}！`,
+        explanation: `${a} + ${b} = (${a} + ${borrow}) + (${b} - ${borrow}) = 100 + ${rem} = ${ans}。`,
+        takeawayTitle: '速算口诀',
+        takeawayText: `接近整百先找差（${a} 差 ${borrow}），从旁借来凑成百，整百加余最省力！`,
+        speechText: `用借数凑整百巧算，${a}加${b}等于多少？`,
+        speechLang: 'zh-CN',
+      };
+    },
+    'math-25x4'(rand) {
+      const k = pickInt(3, 9, rand);
+      const n = 4 * k;
+      const ans = k * 100;
+      const options = uniqueNumericOptions(ans, [ans - 50, ans + 50, ans + 100]);
+      const boxes = Math.min(k, 3);
+      return {
+        id: `math-25x4-dyn-${dynSeq++}`,
+        baseId: 'math-25x4',
+        subject: 'math',
+        category: '速算妙招 · 黄金乘法朋友',
+        title: `25 找 4 变百宝箱：25 × ${n}`,
+        svg: svgWrap(`25乘${n}拆成4乘${k}凑100示意图`, '#fffdf2',
+          `<rect x="18" y="28" width="116" height="84" rx="12" fill="#fff3cd" stroke="#f59e0b" stroke-width="2"/>` +
+          `<text x="76" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="#b45309">25 × ${n}</text>` +
+          `<text x="76" y="82" text-anchor="middle" font-size="13" fill="#78350f">${n} 拆成 4 × ${k}</text>` +
+          `<text x="76" y="101" text-anchor="middle" font-size="12" font-weight="700" fill="#d97706">25 × 4 = 100！</text>` +
+          `<text x="150" y="75" text-anchor="middle" font-size="20" font-weight="800" fill="#92400e">→</text>` +
+          Array.from({ length: boxes }, (_, i) => {
+            const x = 168 + i * 44;
+            return `<rect x="${x}" y="34" width="38" height="62" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>` +
+              `<text x="${x + 19}" y="58" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">25×4</text>` +
+              `<text x="${x + 19}" y="80" text-anchor="middle" font-size="14" font-weight="800" fill="#15803d">100</text>`;
+          }).join('') +
+          `<text x="234" y="116" text-anchor="middle" font-size="12.5" font-weight="800" fill="#15803d">一共 ${k} 个 100 宝箱！</text>`
+        ),
+        storyOrContext: `25 的黄金好朋友是 4（25 × 4 = 100）！遇到 25 × ${n}，先把 ${n} 拆成 4 × ${k}。`,
+        prompt: `用「25 找 4 凑整百」巧算，25 × ${n} 等于多少？`,
+        options,
+        answerIndex: 0,
+        hint: `把 ${n} 拆成 4 × ${k}，先算 25 × 4 = 100，再算 100 × ${k}！`,
+        explanation: `25 × ${n} = (25 × 4) × ${k} = 100 × ${k} = ${ans}。`,
+        takeawayTitle: '速算口诀',
+        takeawayText: '看见 25 快找 4（25×4=100），看见 125 快找 8（125×8=1000），拆出好友秒变整百！',
+        speechText: `用25找4凑整百巧算，25乘${n}等于多少？`,
+        speechLang: 'zh-CN',
+      };
+    },
+    'math-mul11'(rand) {
+      const d1 = pickInt(2, 7, rand);
+      const d2 = pickInt(1, 9 - d1, rand);
+      const n = d1 * 10 + d2;
+      const mid = d1 + d2;
+      const ans = d1 * 100 + mid * 10 + d2;
+      const options = uniqueNumericOptions(ans, [ans - 10, ans + 10, d1 * 100 + d2 * 10 + d2]);
+      return {
+        id: `math-mul11-dyn-${dynSeq++}`,
+        baseId: 'math-mul11',
+        subject: 'math',
+        category: '速算妙招 · 乘 11 魔法口诀',
+        title: `两位数乘 11：${n} × 11 秒算`,
+        svg: svgWrap(`${n}乘11两边一拉中间相加图解`, '#f6f3ff',
+          `<rect x="20" y="42" width="84" height="56" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>` +
+          `<text x="62" y="77" text-anchor="middle" font-size="22" font-weight="800" fill="#5b21b6">${n} × 11</text>` +
+          `<text x="122" y="76" text-anchor="middle" font-size="20" font-weight="800" fill="#6d28d9">→</text>` +
+          `<rect x="142" y="34" width="44" height="72" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>` +
+          `<text x="164" y="78" text-anchor="middle" font-size="26" font-weight="800" fill="#1d4ed8">${d1}</text>` +
+          `<rect x="196" y="34" width="52" height="72" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>` +
+          `<text x="222" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">${d1} + ${d2}</text>` +
+          `<text x="222" y="92" text-anchor="middle" font-size="22" font-weight="800" fill="#d97706">?</text>` +
+          `<rect x="258" y="34" width="44" height="72" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>` +
+          `<text x="280" y="78" text-anchor="middle" font-size="26" font-weight="800" fill="#1d4ed8">${d2}</text>`
+        ),
+        storyOrContext: `两位数乘 11 魔法：把 ${n} 的十位 ${d1} 和个位 ${d2} 往两边拉开，把它们的和放进正中间！`,
+        prompt: `用「两边一拉，中间相加」口诀，${n} × 11 等于多少？`,
+        options,
+        answerIndex: 0,
+        hint: `百位是 ${d1}，个位是 ${d2}，十位填上 ${d1} + ${d2} 的和！`,
+        explanation: `两边拉开 ${d1} 和 ${d2}，中间相加 ${d1} + ${d2} = ${mid}，拼起来就是 ${ans}！`,
+        takeawayTitle: '速算口诀',
+        takeawayText: '两位数乘 11：两边一拉，中间相加；中间满十，向前进一！',
+        speechText: `用两边一拉中间相加口诀，${n}乘11等于多少？`,
+        speechLang: 'zh-CN',
+      };
+    },
+    'math-sub100'(rand) {
+      const tens = pickInt(2, 8, rand);
+      const ones = pickInt(1, 9, rand);
+      const n = tens * 10 + ones;
+      const ans = 100 - n;
+      const options = uniqueNumericOptions(ans, [ans + 10, ans - 10, (10 - tens) * 10 + (10 - ones)]);
+      return {
+        id: `math-sub100-dyn-${dynSeq++}`,
+        baseId: 'math-sub100',
+        subject: 'math',
+        category: '速算妙招 · 整百减法免退位',
+        title: `100 找零钱：100 - ${n}`,
+        svg: svgWrap(`100减${n}凑九凑十图解`, '#fff7f5',
+          `<rect x="18" y="24" width="110" height="92" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>` +
+          `<text x="73" y="56" text-anchor="middle" font-size="20" font-weight="800" fill="#be123c">100 - ${n}</text>` +
+          `<text x="73" y="82" text-anchor="middle" font-size="12" fill="#881337">100 = 90 + 10</text>` +
+          `<text x="73" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9f1239">告别连续借位！</text>` +
+          `<rect x="146" y="22" width="154" height="44" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>` +
+          `<text x="223" y="49" text-anchor="middle" font-size="15" font-weight="800" fill="#0369a1">十位凑 9：9 - ${tens} = ?</text>` +
+          `<rect x="146" y="74" width="154" height="44" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>` +
+          `<text x="223" y="101" text-anchor="middle" font-size="15" font-weight="800" fill="#15803d">个位凑 10：10 - ${ones} = ?</text>`
+        ),
+        storyOrContext: `拿 100 元买 ${n} 元的文具，不用列竖式连续借位：十位和 ${tens} 凑成 9，个位和 ${ones} 凑成 10！`,
+        prompt: `用「前位凑九，末位凑十」速算法，100 - ${n} 等于多少？`,
+        options,
+        answerIndex: 0,
+        hint: `十位算 9 - ${tens} = ${9 - tens}，个位算 10 - ${ones} = ${10 - ones}！`,
+        explanation: `十位 9 - ${tens} = ${9 - tens}，个位 10 - ${ones} = ${10 - ones}，合起来是 ${ans}（验算：${n} + ${ans} = 100）。`,
+        takeawayTitle: '速算口诀',
+        takeawayText: '整百减两位数不用借位愁：十位去凑九，个位去凑十！',
+        speechText: `用前位凑九末位凑十的方法，100减${n}等于多少？`,
+        speechLang: 'zh-CN',
+      };
+    },
+    'math-head-tail10'(rand) {
+      const t = pickInt(2, 7, rand);
+      const u = pickInt(2, 8, rand);
+      const v = 10 - u;
+      const a = t * 10 + u;
+      const b = t * 10 + v;
+      const front = t * (t + 1);
+      const back = u * v;
+      const ans = front * 100 + back;
+      const options = uniqueNumericOptions(ans, [t * t * 100 + back, ans + 100, ans - 10]);
+      const backStr = String(back).padStart(2, '0');
+      return {
+        id: `math-head-tail10-dyn-${dynSeq++}`,
+        baseId: 'math-head-tail10',
+        subject: 'math',
+        category: '速算妙招 · 头同尾合十',
+        title: `${a} × ${b}：头同尾合十秒算`,
+        svg: svgWrap(`${a}乘${b}头同尾合十图解`, '#fff8f0',
+          `<rect x="18" y="34" width="90" height="72" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>` +
+          `<text x="63" y="65" text-anchor="middle" font-size="21" font-weight="800" fill="#9a3412">${a} × ${b}</text>` +
+          `<text x="63" y="87" text-anchor="middle" font-size="11" fill="#7c2d12">头都是${t}，尾${u}+${v}=10</text>` +
+          `<rect x="122" y="24" width="90" height="92" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>` +
+          `<text x="167" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">头×(头+1)</text>` +
+          `<text x="167" y="74" text-anchor="middle" font-size="18" font-weight="800" fill="#1d4ed8">${t} × ${t + 1} = ${front}</text>` +
+          `<text x="167" y="98" text-anchor="middle" font-size="12" fill="#1e3a8a">写前面</text>` +
+          `<rect x="220" y="24" width="84" height="92" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>` +
+          `<text x="262" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">尾×尾</text>` +
+          `<text x="262" y="74" text-anchor="middle" font-size="18" font-weight="800" fill="#15803d">${u} × ${v} = ${backStr}</text>` +
+          `<text x="262" y="98" text-anchor="middle" font-size="12" fill="#14532d">写后面</text>`
+        ),
+        storyOrContext: `观察 ${a} × ${b}：十位都是 ${t}（头同），个位 ${u} + ${v} = 10（尾合十）！`,
+        prompt: `用「头同尾合十」巧乘口诀，${a} × ${b} 等于多少？`,
+        options,
+        answerIndex: 0,
+        hint: `前半部分算 ${t} × (${t} + 1) = ${front}，后半部分算 ${u} × ${v} = ${backStr}，拼起来！`,
+        explanation: `${t} × ${t + 1} = ${front} 放前面，${u} × ${v} = ${backStr} 放后面，合起来就是 ${ans}！`,
+        takeawayTitle: '速算口诀',
+        takeawayText: '头同尾合十巧乘：头乘（头加一）写前面，尾乘尾（占两位，不足补 0）写后面！',
+        speechText: `用头同尾合十巧乘，${a}乘${b}等于多少？`,
+        speechLang: 'zh-CN',
+      };
+    },
+    'math-trees'(rand) {
+      const step = [4, 5, 6][pickInt(0, 2, rand)];
+      const intervals = pickInt(3, 6, rand);
+      const totalLen = step * intervals;
+      const ans = intervals + 1;
+      const options = uniqueNumericOptions(ans, [intervals, intervals + 2, Math.max(1, intervals - 1)], ' 棵');
+      const dx = 240 / intervals;
+      return {
+        id: `math-trees-dyn-${dynSeq++}`,
+        baseId: 'math-trees',
+        subject: 'math',
+        category: '奥数经典 · 植树间隔问题',
+        title: `${totalLen} 米小路种树：两端都种几棵？`,
+        svg: svgWrap(`${totalLen}米小路每隔${step}米种一棵树两端都种示意图`, '#f1faee',
+          `<line x1="40" y1="98" x2="280" y2="98" stroke="#8d6e63" stroke-width="6" stroke-linecap="round"/>` +
+          Array.from({ length: intervals }, (_, i) => {
+            const x1 = 40 + i * dx;
+            const x2 = x1 + dx;
+            return `<text x="${(x1 + x2) / 2}" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1">${step}米</text>`;
+          }).join('') +
+          Array.from({ length: ans }, (_, i) => {
+            const x = 40 + i * dx;
+            return `<rect x="${x - 3.5}" y="72" width="7" height="26" fill="#795548"/><circle cx="${x}" cy="58" r="14" fill="#43a047"/>`;
+          }).join('') +
+          `<text x="160" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#1b5e20">总长 ${totalLen} 米 · 每隔 ${step} 米 · 两端都种</text>`
+        ),
+        storyOrContext: `在长 ${totalLen} 米的小路一侧每隔 ${step} 米种 1 棵小树，起点和终点（两端）都要种！`,
+        prompt: `先算间隔数再数树：${totalLen} 米小路两端都种，一共要种几棵树？`,
+        options,
+        answerIndex: 0,
+        hint: `${totalLen} ÷ ${step} = ${intervals} 是间隔数，别忘了起点多出的第 1 棵树！`,
+        explanation: `间隔数 = ${totalLen} ÷ ${step} = ${intervals}（个），两端都种树：棵数 = 间隔数 + 1 = ${intervals} + 1 = ${ans}（棵）！`,
+        takeawayTitle: '奥数锦囊',
+        takeawayText: '植树问题看手指：5 根手指 4 个缝；两端都种树，棵数 = 间隔数 + 1！',
+        speechText: `${totalLen}米小路每隔${step}米种一棵树，两端都种，一共要种几棵树？`,
+        speechLang: 'zh-CN',
+      };
+    },
+    'math-chicken-rabbit'(rand) {
+      const heads = pickInt(5, 8, rand);
+      const rabbits = pickInt(1, heads - 2, rand);
+      const legs = 2 * heads + 2 * rabbits;
+      const lifted = 2 * heads;
+      const remLegs = legs - lifted;
+      const options = uniqueNumericOptions(rabbits, [heads - rabbits, rabbits + 1, Math.max(1, rabbits - 1)], ' 只');
+      return {
+        id: `math-chicken-rabbit-dyn-${dynSeq++}`,
+        baseId: 'math-chicken-rabbit',
+        subject: 'math',
+        category: '奥数经典 · 鸡兔同笼抬腿法',
+        title: `吹哨抬两腿：${heads} 只动物 ${legs} 条腿`,
+        svg: svgWrap(`鸡兔同笼${heads}只动物${legs}条腿抬腿法示意图`, '#fffaf0',
+          `<rect x="20" y="20" width="280" height="32" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>` +
+          `<text x="160" y="41" text-anchor="middle" font-size="13" font-weight="800" fill="#9a3412">共 ${heads} 只鸡兔 · 一共 ${legs} 条腿</text>` +
+          `<rect x="24" y="64" width="128" height="58" rx="10" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>` +
+          `<text x="88" y="88" text-anchor="middle" font-size="12.5" font-weight="800" fill="#713f12">📣 吹哨各抬 2 条腿</text>` +
+          `<text x="88" y="109" text-anchor="middle" font-size="12" fill="#854d0e">抬起 ${heads}×2 = ${lifted} 条腿</text>` +
+          `<rect x="168" y="64" width="128" height="58" rx="10" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>` +
+          `<text x="232" y="88" text-anchor="middle" font-size="12.5" font-weight="800" fill="#831843">🐇 地上还剩 ${remLegs} 条腿</text>` +
+          `<text x="232" y="109" text-anchor="middle" font-size="12" fill="#9d174d">每只小兔剩 2 条腿！</text>`
+        ),
+        storyOrContext: `草地上鸡和兔一共有 ${heads} 只，数一数共 ${legs} 条腿。吹哨让每只动物都抬起 2 条腿，一共抬起了 ${lifted} 条腿！`,
+        prompt: `地上还剩 ${remLegs} 条腿全是小兔的（每只兔剩 2 条），请问有几只小兔？`,
+        options,
+        answerIndex: 0,
+        hint: `总腿数 ${legs} 减去抬起的 ${lifted} 条腿还剩 ${remLegs} 条，每只小兔占 2 条，${remLegs} ÷ 2 = ?`,
+        explanation: `抬起 ${heads} × 2 = ${lifted} 条腿，地上剩 ${legs} - ${lifted} = ${remLegs} 条腿，每只兔剩 2 条，所以兔子有 ${remLegs} ÷ 2 = ${rabbits} 只！`,
+        takeawayTitle: '奥数锦囊',
+        takeawayText: '鸡兔同笼不用慌，一声哨响抬两腿；总腿减去双倍头，剩腿除二就是兔！',
+        speechText: `鸡和兔共${heads}只，共${legs}条腿，用抬腿法算一算有几只小兔？`,
+        speechLang: 'zh-CN',
+      };
+    },
+    'math-queue-overlap'(rand) {
+      const leftRank = pickInt(3, 8, rand);
+      const rightRank = pickInt(4, 9, rand);
+      const ans = leftRank + rightRank - 1;
+      const options = uniqueNumericOptions(ans, [leftRank + rightRank, ans - 1, ans + 2], ' 人');
+      return {
+        id: `math-queue-overlap-dyn-${dynSeq++}`,
+        baseId: 'math-queue-overlap',
+        subject: 'math',
+        category: '奥数经典 · 排队重叠问题',
+        title: `排队报数：左第 ${leftRank}、右第 ${rightRank}`,
+        svg: svgWrap(`排队从左数第${leftRank}从右数第${rightRank}示意图`, '#f4f8ff',
+          `<rect x="24" y="24" width="136" height="32" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>` +
+          `<text x="92" y="45" text-anchor="middle" font-size="13" font-weight="800" fill="#1d4ed8">从左数排第 ${leftRank} →</text>` +
+          `<rect x="160" y="88" width="136" height="32" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>` +
+          `<text x="228" y="109" text-anchor="middle" font-size="13" font-weight="800" fill="#be123c">← 从右数排第 ${rightRank}</text>` +
+          `<circle cx="160" cy="68" r="18" fill="#fbbf24" stroke="#d97706" stroke-width="2.5"/>` +
+          `<text x="160" y="73" text-anchor="middle" font-size="13" font-weight="800" fill="#78350f">★小明</text>` +
+          `<text x="244" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">小明被数了 2 次！</text>`
+        ),
+        storyOrContext: `做早操站成一排，小明发现从左边数自己排在第 ${leftRank} 个，从右边数自己排在第 ${rightRank} 个。`,
+        prompt: `别把主角数两遍！小明这一排一共有多少个小朋友？`,
+        options,
+        answerIndex: 0,
+        hint: `${leftRank} + ${rightRank} 把中间的小明左右各算了 1 次，记得减掉重复的 1！`,
+        explanation: `${leftRank} + ${rightRank} - 1 = ${ans}（人）。小明被重复数了 1 次，所以减 1！`,
+        takeawayTitle: '奥数锦囊',
+        takeawayText: '排队问题画圆圈：左右都数到自己，两数相加再减 1！',
+        speechText: `小明从左数排第${leftRank}，从右数排第${rightRank}，这一排一共有多少人？`,
+        speechLang: 'zh-CN',
+      };
+    },
+  });
+
+  function generateDynamicMathQuestion(baseId, rand = Math.random) {
+    const gen = DYNAMIC_MATH_GENERATORS[canonicalId(baseId)];
+    return gen ? gen(rand) : null;
+  }
+
+  function shuffleQuestion(q, rand = Math.random) {
+    if (!q || !Array.isArray(q.options) || q.options.length <= 1) return q;
+    const fn = typeof rand === 'function' ? rand : Math.random;
+    const indexed = q.options.map((text, idx) => ({ text, isAnswer: idx === q.answerIndex }));
+    for (let i = indexed.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.max(0, Math.min(0.999999, fn())) * (i + 1));
+      const tmp = indexed[i];
+      indexed[i] = indexed[j];
+      indexed[j] = tmp;
+    }
+    const newAnswerIndex = indexed.findIndex((item) => item.isAnswer);
+    return {
+      ...q,
+      baseId: q.baseId || canonicalId(q.id),
+      options: indexed.map((item) => item.text),
+      answerIndex: newAnswerIndex,
+    };
+  }
+
   function getQuestionsBySubject(subject) {
     if (!subject || !VALID_SUBJECTS.includes(subject)) {
       return QUESTIONS.slice();
@@ -1301,7 +1670,22 @@
 
   function getQuestionById(id) {
     if (typeof id !== 'string') return null;
-    return QUESTIONS.find((q) => q.id === id) || null;
+    const base = canonicalId(id);
+    return QUESTIONS.find((q) => q.id === id || q.id === base) || null;
+  }
+
+  function getMistakeKetWords(mistakeIds) {
+    if (!Array.isArray(mistakeIds)) return [];
+    const out = [];
+    for (const rawId of mistakeIds) {
+      const words = KET_VOCAB_MAP[canonicalId(rawId)];
+      if (Array.isArray(words)) {
+        for (const w of words) {
+          if (!out.includes(w)) out.push(w);
+        }
+      }
+    }
+    return out;
   }
 
   function recommendSubject(quizSubjects) {
@@ -1320,27 +1704,44 @@
 
   function pickQuestion(options = {}) {
     const subject = VALID_SUBJECTS.includes(options.subject) ? options.subject : 'math';
-    const seenSet = new Set(Array.isArray(options.seenIds) ? options.seenIds : []);
-    const excludeId = typeof options.excludeId === 'string' ? options.excludeId : null;
+    const seenSet = new Set(Array.isArray(options.seenIds) ? options.seenIds.map(canonicalId) : []);
+    const mistakeSet = new Set(Array.isArray(options.mistakeIds) ? options.mistakeIds.map(canonicalId) : []);
+    const excludeBase = typeof options.excludeId === 'string' ? canonicalId(options.excludeId) : null;
     const rand = typeof options.rand === 'function' ? options.rand : Math.random;
+    const shouldShuffle = options.shuffle !== false;
+    const useDynamic = Boolean(options.dynamic);
 
     const pool = getQuestionsBySubject(subject);
-    let candidates = pool.filter((q) => !seenSet.has(q.id) && q.id !== excludeId);
-    if (!candidates.length) {
-      candidates = pool.filter((q) => !seenSet.has(q.id));
+    let isReview = false;
+    let candidates = pool.filter((q) => mistakeSet.has(q.id) && q.id !== excludeBase);
+    if (candidates.length) {
+      isReview = true;
+    } else {
+      candidates = pool.filter((q) => !seenSet.has(q.id) && q.id !== excludeBase);
+      if (!candidates.length) {
+        candidates = pool.filter((q) => !seenSet.has(q.id));
+      }
+      if (!candidates.length) {
+        candidates = pool.filter((q) => q.id !== excludeBase);
+      }
+      if (!candidates.length) {
+        candidates = pool;
+      }
     }
-    if (!candidates.length) {
-      candidates = pool.filter((q) => q.id !== excludeId);
+
+    const idx = Math.max(0, Math.min(candidates.length - 1, Math.floor(Math.max(0, Math.min(0.999999, rand())) * candidates.length)));
+    let chosen = candidates[idx];
+    if (useDynamic && subject === 'math' && DYNAMIC_MATH_GENERATORS[chosen.id]) {
+      chosen = generateDynamicMathQuestion(chosen.id, rand) || chosen;
     }
-    if (!candidates.length) {
-      candidates = pool;
-    }
-    const idx = Math.max(0, Math.min(candidates.length - 1, Math.floor(rand() * candidates.length)));
-    return candidates[idx];
+    const baseCopy = { ...chosen, baseId: chosen.baseId || canonicalId(chosen.id), isReview };
+    return shouldShuffle ? shuffleQuestion(baseCopy, rand) : baseCopy;
   }
 
-  function checkAnswer(questionId, optionIndex) {
-    const q = getQuestionById(questionId);
+  function checkAnswer(questionOrId, optionIndex) {
+    const q = questionOrId && typeof questionOrId === 'object' && Array.isArray(questionOrId.options)
+      ? questionOrId
+      : getQuestionById(questionOrId);
     if (!q) {
       return { valid: false, correct: false, answerIndex: -1, hint: '', explanation: '', takeawayTitle: '', takeawayText: '' };
     }
@@ -1361,8 +1762,13 @@
     SUBJECTS,
     VALID_SUBJECTS,
     QUESTIONS,
+    KET_VOCAB_MAP,
+    DYNAMIC_MATH_GENERATORS,
     getQuestionsBySubject,
     getQuestionById,
+    getMistakeKetWords,
+    generateDynamicMathQuestion,
+    shuffleQuestion,
     recommendSubject,
     pickQuestion,
     checkAnswer,

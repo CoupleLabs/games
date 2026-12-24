@@ -72,15 +72,29 @@
   function startRound() {
     const cfg = LEVELS[level] || LEVELS.easy;
     const pool = filterByLevel(BANK, level);
+    let candidatePool = pool;
+    try {
+      if (window.Guardian && typeof window.Guardian.mistakeKetWords === "function") {
+        const mistakeSet = new Set(
+          window.Guardian.mistakeKetWords().map((w) => String(w).toUpperCase())
+        );
+        const priority = pool.filter(
+          (e) => mistakeSet.has(e.word) && e.word !== lastWord
+        );
+        if (priority.length > 0) candidatePool = priority;
+      }
+    } catch {
+      // ignore guardian bridge errors
+    }
     const make = () =>
       createGame({
-        words: pool,
+        words: candidatePool,
         maxWrong: cfg.maxWrong,
         revealFirst: cfg.revealFirst,
         clueShown: cfg.freeClue,
       });
     let next = make();
-    if (pool.length > 1 && next.word === lastWord) {
+    if (candidatePool.length > 1 && next.word === lastWord) {
       next = make();
     }
     lastWord = next.word;
@@ -188,7 +202,7 @@
     renderKeyboard();
     if (speakBtn) {
       speakBtn.hidden = !canSpeak;
-      speakBtn.disabled = !(level === "easy" || game.status !== "playing");
+      speakBtn.disabled = !(level === "easy" || level === "ket" || game.status !== "playing");
     }
   }
 
@@ -215,7 +229,7 @@
 
   if (speakBtn) {
     speakBtn.addEventListener("click", () => {
-      if (level === "easy" || game.status !== "playing") {
+      if (level === "easy" || level === "ket" || game.status !== "playing") {
         speakWord(game.word);
       }
     });
